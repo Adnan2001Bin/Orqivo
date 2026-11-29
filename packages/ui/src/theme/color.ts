@@ -71,3 +71,53 @@ export function isGreenHue(hex: string): boolean {
   const h = hueOf(hex);
   return h !== null && h >= 75 && h <= 170;
 }
+
+const toHex2 = (v: number) =>
+  Math.round(Math.min(1, Math.max(0, v)) * 255)
+    .toString(16)
+    .padStart(2, '0');
+const fromLinear = (c: number) =>
+  c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+
+/** Convert a computed CSS color (`rgb()`, `color(srgb …)`, `oklab()`, hex) to `#rrggbb`, or null
+ *  for anything else. Reads no canvas, so browsers that add canvas noise (Brave) get exact values. */
+export function cssColorToHex(css: string): string | null {
+  const s = css.trim().toLowerCase();
+  if (isHexColor(s)) {
+    const { r, g, b } = parseHex(s);
+    return '#' + [r, g, b].map((v) => toHex2(v / 255)).join('');
+  }
+  const nums = (body: string) =>
+    body
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map((n) => (n.endsWith('%') ? parseFloat(n) / 100 : parseFloat(n)));
+  let m = /^rgba?\(([^)]+)\)$/.exec(s);
+  if (m?.[1]) {
+    const [r = 0, g = 0, b = 0] = nums(m[1]);
+    return '#' + [r, g, b].map((v) => toHex2(v / 255)).join('');
+  }
+  m = /^color\(srgb ([^)]+)\)$/.exec(s);
+  if (m?.[1]) {
+    const [r = 0, g = 0, b = 0] = nums(m[1]);
+    return '#' + [r, g, b].map(toHex2).join('');
+  }
+  m = /^oklab\(([^)]+)\)$/.exec(s);
+  if (m?.[1]) {
+    const [L = 0, A = 0, B = 0] = nums(m[1]);
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+    const mm = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+    const k = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+    return (
+      '#' +
+      [
+        4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * k,
+        -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * k,
+        -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * k,
+      ]
+        .map((c) => toHex2(fromLinear(c)))
+        .join('')
+    );
+  }
+  return null;
+}

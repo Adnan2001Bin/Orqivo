@@ -108,7 +108,8 @@ export function Segmented<T extends string>({
       }}
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-none overflow-hidden rounded-ctl border border-line bg-surface',
+        // w-fit: hug the options even inside a stretching flex column
+        'inline-flex w-fit flex-none overflow-hidden rounded-ctl border border-line bg-surface',
         className,
       )}
     >

@@ -1,8 +1,11 @@
-import { PALETTE, STUDIO_TOKENS, useTheme } from '@orqivo/ui';
+import { cssColorToHex, PALETTE, STUDIO_TOKENS, useTheme } from '@orqivo/ui';
 import { useEffect, useRef, useState } from 'react';
 
-/** Resolve a CSS color (may be color-mix / light-dark) to #rrggbb by painting it on a 1px canvas. */
+/** Resolve a computed CSS color to #rrggbb. Parses rgb()/color(srgb)/oklab() exactly; only other
+ *  formats are painted on a 1px canvas (which Brave adds noise to, so it's the fallback). */
 function toHex(color: string): string {
+  const exact = cssColorToHex(color);
+  if (exact) return exact;
   const cv = document.createElement('canvas');
   cv.width = cv.height = 1;
   const ctx = cv.getContext('2d', { willReadFrequently: true });

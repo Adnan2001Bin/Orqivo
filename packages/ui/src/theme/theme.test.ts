@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, isGreenHue, isHexColor, parseHex, readableTextOn } from './color';
+import {
+  contrastRatio,
+  cssColorToHex,
+  isGreenHue,
+  isHexColor,
+  parseHex,
+  readableTextOn,
+} from './color';
 import {
   ACCENTS,
   DEFAULT_THEME,
@@ -37,6 +44,17 @@ describe('color helpers', () => {
       expect(isGreenHue(ACCENTS[id].color as string), id).toBe(false);
     }
     expect(isGreenHue('#ededed')).toBe(false); // grey has no hue
+  });
+
+  it('converts computed CSS colors to hex without a canvas', () => {
+    expect(cssColorToHex('rgb(20, 25, 34)')).toBe('#141922');
+    expect(cssColorToHex('rgba(255, 90, 31, 0.5)')).toBe('#ff5a1f');
+    expect(cssColorToHex('color(srgb 1 0.5 0)')).toBe('#ff8000');
+    expect(cssColorToHex('#3DDC84')).toBe('#3ddc84');
+    expect(cssColorToHex('oklab(1 0 0)')).toBe('#ffffff');
+    expect(cssColorToHex('oklab(0 0 0)')).toBe('#000000');
+    expect(cssColorToHex('oklab(0.627955 0.224863 0.125846)')).toBe('#ff0000');
+    expect(cssColorToHex('hsl(0 0% 0%)')).toBeNull();
   });
 
   it('computes WCAG contrast', () => {
