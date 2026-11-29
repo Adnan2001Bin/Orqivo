@@ -38,6 +38,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@orqivo/mock':
+        specifier: workspace:*
+        version: link:../../packages/mock
       '@orqivo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -133,8 +136,15 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/shared:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       eslint:
         specifier: 10.16.0

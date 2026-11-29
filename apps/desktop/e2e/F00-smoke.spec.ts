@@ -40,3 +40,19 @@ test.describe('F00 smoke', () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 });
+
+test.describe('F00 smoke · mock backend (C03)', () => {
+  test('URL hooks run a scenario deterministically on the mock playground', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    await page.goto('/dev/mock?scenario=s3&speed=instant&seed=1&reset=1');
+    const tasks = page.getByRole('list', { name: 'Tasks' });
+    await expect(tasks.getByText('T-142')).toBeVisible();
+    // S3 creates T-143 (File Organizer) and fails on the read-only Downloads folder
+    await tasks.getByText('T-143').click();
+    const detail = page.getByLabel('Task T-143');
+    await expect(detail.getByText('Failed', { exact: true })).toBeVisible();
+    await expect(detail.getByText(/Permission denied: Downloads is read-only/).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

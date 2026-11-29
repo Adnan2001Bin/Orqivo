@@ -11,8 +11,8 @@ _Last updated: 2026-11-30 by Claude (C02 session)_
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | Nothing. **C02 is done**: design system merged into `main` (owner approved, incl. Phoenix light muted text `#696762`). |
-| Next | **C03** Mock backend (waiting: owner said not to start yet) |
+| In progress | **C03** Mock backend, client contract & scenario engine, on branch `c03-mock-backend` |
+| Next | **C04** App shell (needs C02 ✅ + C03) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
 | Branch / repo | `c02-design-system` fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
@@ -31,7 +31,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ✅ Done | C01 | F02 F20 | 2026-11-30 | CI green; owner approved (incl. `#696762`). Merged into `main` |
-| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — | Owner: start only when asked |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 🟨 In progress | C01 | unit | 2026-11-30 | Started on `c03-mock-backend` |
 
 ## Phase 1 · Frontend prototype (mock data)
 

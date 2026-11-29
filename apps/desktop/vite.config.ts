@@ -13,5 +13,6 @@ export default defineConfig({
     // Vite's root is src/renderer; tests live in src/main too, so Vitest starts at the package.
     root: fileURLToPath(new URL('.', import.meta.url)),
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['./src/renderer/src/test/setup.ts'],
   },
 });

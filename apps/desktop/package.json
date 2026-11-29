@@ -15,6 +15,7 @@
     "test:visual": "playwright test --project=visual --pass-with-no-tests"
   },
   "dependencies": {
+    "@orqivo/mock": "workspace:*",
     "@orqivo/shared": "workspace:*",
     "@orqivo/ui": "workspace:*",
     "@tanstack/react-query": "5.108.4",
