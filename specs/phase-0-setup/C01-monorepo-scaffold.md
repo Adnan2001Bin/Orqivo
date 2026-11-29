@@ -54,7 +54,7 @@ Everything else builds on it. Running the renderer in a plain browser keeps the 
 
 ## Done when
 - [x] `pnpm i && pnpm dev` shows an “Orqivo” placeholder at http://localhost:5173. (Served locally, checked with curl; F00 renders it in CI.)
-- [ ] `pnpm dev:electron` opens it in Electron with contextIsolation on and nodeIntegration off. **Owner check pending.** The options are held by `window-options.test.ts` (contextIsolation, nodeIntegration off, sandbox on) and `pnpm build` emits main + CJS preload + renderer, but the window hasn't been opened.
+- [x] `pnpm dev:electron` opens it in Electron with contextIsolation on and nodeIntegration off. Owner confirmed on 2026-11-30 (window titled "Orqivo", placeholder rendered, dark mode following the system). The options are held by `window-options.test.ts` (contextIsolation, nodeIntegration off, sandbox on).
 - [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` pass locally and in CI. (On the owner's machine `test:e2e` runs in CI only, the owner's choice; everything else passes locally too.)
 
 ## Handoff notes
@@ -84,4 +84,4 @@ Everything else builds on it. Running the renderer in a plain browser keeps the 
 - The renderer ships as one ~880 KB chunk. Fine for now; look at splitting in C04/C14.
 - Playwright never runs on the owner's Windows machine (fresh-profile account-lockout risk). Prove E2E by pushing the branch and reading CI.
 
-**Next step.** Owner: run `pnpm dev:electron` once and confirm the Orqivo window opens. Then mark C01 ✅ and merge `c01-monorepo-scaffold` into `main`. After that, C02 (design system) and C03 (mock backend) can start in parallel.
+**Next step.** ~~Owner: run `pnpm dev:electron` once.~~ Done 2026-11-30, the window opens. C01 ✅. Merge `c01-monorepo-scaffold` into `main`, then start C02 (design system) and C03 (mock backend) in parallel. The window and taskbar still use Electron's default icon; the app icon belongs to C25 (packaging).

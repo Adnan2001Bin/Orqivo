@@ -11,8 +11,8 @@ _Last updated: 2026-11-30 by Claude (C01 session)_
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C01** 🔁 Needs owner review: scaffold built, all tests green locally and in CI. Waiting on one owner check: `pnpm dev:electron` opens the window. |
-| Next | Owner merges `c01-monorepo-scaffold` into `main`, then **C02** Design system ∥ **C03** Mock backend |
+| In progress | Nothing. **C01 is done**: monorepo, renderer on :5173, Electron shell, tests and CI all green; owner confirmed the Electron window. |
+| Next | Merge `c01-monorepo-scaffold` into `main`, then **C02** Design system ∥ **C03** Mock backend |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
 | Branch / repo | `c01-monorepo-scaffold` (pushed, CI green, **not merged**). `main` = C00. Start C02/C03 from `main` after the merge. |
@@ -29,9 +29,9 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
-| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 🔁 Needs owner review | C00 | F00 | 2026-11-30 | CI green. Owner: run `pnpm dev:electron` once, then ✅ and merge `c01-monorepo-scaffold` |
-| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ⬜ Todo | C01 | F02 F20 | — |  |
-| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ⬜ Todo | C01 | unit | — |  |
+| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Branch `c01-monorepo-scaffold` to merge into `main` |
+| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 👉 Next | C01 | F02 F20 | — |  |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — |  |
 
 ## Phase 1 · Frontend prototype (mock data)
 
@@ -122,7 +122,7 @@ Billing and the paid feature set, switched on through can(feature).
 ## Blockers & waiting on owner
 
 - **O1**: legal / Anthropic answer needed before C32 (mode C) and before any “use your Claude plan” marketing.
-- **C01 owner check:** run `pnpm dev:electron` and confirm the Orqivo window opens. Then merge `c01-monorepo-scaffold` into `main`.
+- **Merge C01:** `c01-monorepo-scaffold` is done and green but not merged into `main` yet. C02/C03 should start from `main` after the merge.
 - **Architecture page sync (owner, quick):** this already happened once. On 2026-11-29 a save from the stale page overwrote DECISIONS.md back to 18/39; Claude restored the committed 35/39. Before the next “💾 Save for Claude”, click **Import** and pick `docs/decisions/DECISIONS.md` (or click Confirm on the 17 cards).
 - **Open questions (non-blocking):** first user, product name, mobile remote timing, cloud runners pricing. Answer them as notes in the page whenever you like. They feed C05/C14 and later phases, not C01.
 
@@ -130,6 +130,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C01 | Owner ran `pnpm dev:electron`: the Orqivo window opens with the placeholder (dark mode, following the system). C01 ✅ | Merge, then C02 ∥ C03 |
 | 2026-11-30 | C01 | Scaffold built on `c01-monorepo-scaffold`: pnpm 11 + Turborepo, strict TS 6.0.3 (not 7: typescript-eslint peer), ESLint 10, Prettier, packages ui/shared/mock, apps/desktop on electron-vite (sandboxed CJS preload), renderer on :5173 (React 19, Tailwind 4, shadcn radix-nova, TanStack Router + Query), Vitest + RTL, Playwright + axe F00, repo guardrail tests, CI. Lint/format/typecheck/test/build pass locally; CI green incl. F00 (3/3). Owner chose E2E in CI only. A crew/agy delegation was started, then dropped at the owner's request; its branches and the unpushed `crew: init` commit on `main` were removed. A stale-page save had reset DECISIONS.md to 18/39; restored to the committed 35/39. C01 🔁 | Owner: `pnpm dev:electron`, merge, then C02 ∥ C03 |
 | 2026-11-29 | C00 | Owner confirmed the 17 remaining non-monetization decisions, all as recommended: tech stack (Electron, React+TS+Tailwind+shadcn, React Flow, pnpm+Turborepo, SQLite+Drizzle, Supabase), theme (Phoenix, neon green, follow system, parts from style), sidebar header, approval center, Win+macOS, tray app. Frontend stack table confirmed with TanStack Router. DECISIONS.md regenerated at 35/39 with the page’s own export function. Branch fast-forward merged into `main` and pushed. C00 ✅ | C01 |
 | 2026-11-29 | C00 | Owner exported DECISIONS.md: 18/39 confirmed, no notes, scope unchanged. Onboarding = Template-first and Agents = Dense table differ from the defaults, so C05 and C07 were updated. | Finish C00 |
