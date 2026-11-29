@@ -11,11 +11,11 @@ _Last updated: 2026-11-30 by Claude (C02 session)_
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C02** 🔁 needs owner review: design system built on `c02-design-system`, CI green. Look at `/dev/ui`, confirm one color change, then merge |
-| Next | **C03** Mock backend (can start from `main` in parallel) |
+| In progress | Nothing. **C02 is done**: design system merged into `main` (owner approved, incl. Phoenix light muted text `#696762`). |
+| Next | **C03** Mock backend (waiting: owner said not to start yet) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c02-design-system` pushed, not merged; `main` has C01. C03 can start from `main` in parallel. |
+| Branch / repo | `c02-design-system` fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
 
 ## Done before tracking started
 
@@ -30,8 +30,8 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
-| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 🔁 Needs owner review | C01 | F02 F20 | 2026-11-30 | All Done-when items met, CI green. Owner: review `/dev/ui`, confirm Phoenix light muted text `#696762`, merge |
-| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — |  |
+| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ✅ Done | C01 | F02 F20 | 2026-11-30 | CI green; owner approved (incl. `#696762`). Merged into `main` |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — | Owner: start only when asked |
 
 ## Phase 1 · Frontend prototype (mock data)
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C02 | Owner approved and asked to merge (not to start C03 yet). C02 ✅; `c02-design-system` fast-forward merged into `main` and pushed. | C03 when the owner says |
 | 2026-11-30 | C02 | Owner asked for a Playwriter pass on `/dev/ui` (their Brave, no fresh browser): 38/38 theme + component checks pass, no console errors. Fixed: token table now exact in Brave (no canvas), Segmented hugs its options; gallery baselines refreshed in CI. Still 🔁 | Owner: confirm `#696762`, merge. Then C03 |
 | 2026-11-30 | C02 | Built the design system on `c02-design-system`: tokens (Phoenix + Classic, `light-dark`), theme engine + panel, local fonts, Tailwind 4 preset, the full component list, chart kit with rule checks, `/dev/ui` gallery. 65 ui tests; F02 E2E + axe (3 themes) and 3 gallery baselines pass in CI. Fixed in-session: axe `aria-valid-attr-value` on ViewTabs, theme-panel overflow. Changed Phoenix light muted text `#6a6863 → #696762` (was 4.498:1, fails AA; docs updated too); added `*-ink` text tokens. recharts pinned 3.11.2 (pnpm release-age policy). C02 🔁 | Owner: review `/dev/ui`, confirm the color change, merge. Then C03 |
 | 2026-11-30 | C01 | Owner ran `pnpm dev:electron`: the Orqivo window opens with the placeholder (dark mode, following the system). C01 ✅. `c01-monorepo-scaffold` fast-forward merged into `main` and pushed. | C02 ∥ C03 |
