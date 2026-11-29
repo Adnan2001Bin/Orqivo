@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-30 by Claude (C01 session)_
+_Last updated: 2026-11-30 by Claude (C02 session)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C02** Design system & theme engine, on branch `c02-design-system` |
+| In progress | **C02** 🔁 needs owner review: design system built on `c02-design-system`, CI green. Look at `/dev/ui`, confirm one color change, then merge |
 | Next | **C03** Mock backend (can start from `main` in parallel) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c01-monorepo-scaffold` was fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
+| Branch / repo | `c02-design-system` pushed, not merged; `main` has C01. C03 can start from `main` in parallel. |
 
 ## Done before tracking started
 
@@ -30,7 +30,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
-| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 🟨 In progress | C01 | F02 F20 | 2026-11-30 | Started on `c02-design-system` |
+| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 🔁 Needs owner review | C01 | F02 F20 | 2026-11-30 | All Done-when items met, CI green. Owner: review `/dev/ui`, confirm Phoenix light muted text `#696762`, merge |
 | C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — |  |
 
 ## Phase 1 · Frontend prototype (mock data)
@@ -113,11 +113,11 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 11 passing (packages 5, desktop 6) + 20 repo guardrail checks (`scripts/*.test.mjs`) |
-| E2E flows (Playwright) | 1 / 22 passing (F00, in CI). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
-| Visual baselines | none yet (C02, C14); `pnpm test:visual` wired, passes with no tests |
-| Accessibility (axe) | F00: no serious/critical violations on the placeholder, light + dark |
-| CI | GitHub Actions green on `c01-monorepo-scaffold` ([run 46292692884](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46292692884)). E2E runs in CI only (owner's choice, Windows account-lockout risk) |
+| Unit (Vitest) | 73 passing (ui 65, shared 1, mock 1, desktop 6) + 20 repo guardrail checks (`scripts/*.test.mjs`) |
+| E2E flows (Playwright) | F00 ✅; F02 and F20 C02 parts passing in CI (9 E2E tests on the branch). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
+| Accessibility (axe) | No serious/critical violations: F00 placeholder (light + dark) and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
+| CI | GitHub Actions green on `c02-design-system` ([run 46296497173](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46296497173)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C02 | Built the design system on `c02-design-system`: tokens (Phoenix + Classic, `light-dark`), theme engine + panel, local fonts, Tailwind 4 preset, the full component list, chart kit with rule checks, `/dev/ui` gallery. 65 ui tests; F02 E2E + axe (3 themes) and 3 gallery baselines pass in CI. Fixed in-session: axe `aria-valid-attr-value` on ViewTabs, theme-panel overflow. Changed Phoenix light muted text `#6a6863 → #696762` (was 4.498:1, fails AA; docs updated too); added `*-ink` text tokens. recharts pinned 3.11.2 (pnpm release-age policy). C02 🔁 | Owner: review `/dev/ui`, confirm the color change, merge. Then C03 |
 | 2026-11-30 | C01 | Owner ran `pnpm dev:electron`: the Orqivo window opens with the placeholder (dark mode, following the system). C01 ✅. `c01-monorepo-scaffold` fast-forward merged into `main` and pushed. | C02 ∥ C03 |
 | 2026-11-30 | C01 | Scaffold built on `c01-monorepo-scaffold`: pnpm 11 + Turborepo, strict TS 6.0.3 (not 7: typescript-eslint peer), ESLint 10, Prettier, packages ui/shared/mock, apps/desktop on electron-vite (sandboxed CJS preload), renderer on :5173 (React 19, Tailwind 4, shadcn radix-nova, TanStack Router + Query), Vitest + RTL, Playwright + axe F00, repo guardrail tests, CI. Lint/format/typecheck/test/build pass locally; CI green incl. F00 (3/3). Owner chose E2E in CI only. A crew/agy delegation was started, then dropped at the owner's request; its branches and the unpushed `crew: init` commit on `main` were removed. A stale-page save had reset DECISIONS.md to 18/39; restored to the committed 35/39. C01 🔁 | Owner: `pnpm dev:electron`, merge, then C02 ∥ C03 |
 | 2026-11-29 | C00 | Owner confirmed the 17 remaining non-monetization decisions, all as recommended: tech stack (Electron, React+TS+Tailwind+shadcn, React Flow, pnpm+Turborepo, SQLite+Drizzle, Supabase), theme (Phoenix, neon green, follow system, parts from style), sidebar header, approval center, Win+macOS, tray app. Frontend stack table confirmed with TanStack Router. DECISIONS.md regenerated at 35/39 with the page’s own export function. Branch fast-forward merged into `main` and pushed. C00 ✅ | C01 |

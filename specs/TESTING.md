@@ -47,7 +47,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 |---|---|---|---|---|
 | F00 | Smoke: app loads, axe passes on the placeholder | C01 | ✅ | `apps/desktop/e2e/F00-smoke.spec.ts` |
 | F01 | Every route renders without console errors | C04 | ⬜ | |
-| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part written (gallery + axe ×3 themes); C04 adds Settings › Appearance | `apps/desktop/e2e/F02-theme.spec.ts` |
+| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part ✅ in CI (gallery: live restyle, persist, reset, axe × 3 themes); C04 adds Settings › Appearance | `apps/desktop/e2e/F02-theme.spec.ts` |
 | F03 | Stop all (confirm) cancels running tasks | C04, C08 | ⬜ | |
 | F04 | Onboarding end to end → running first session | C05 | ⬜ | |
 | F05 | Create a task from Home → session opens and streams | C06, C08 | ⬜ | |
@@ -65,7 +65,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F17 | Build and run a workflow with an approval node | C12 | ⬜ | |
 | F18 | Monitoring renders and date range filters | C13 | ⬜ | |
 | F19 | Add a protected path → audit entry | C13 | ⬜ | |
-| F20 | Visual baselines: 8 key screens × dark/light | C02, C14 | 🟨 C02 part: gallery × Phoenix dark / Phoenix light / Classic dark | `apps/desktop/e2e/visual/F20-gallery.spec.ts` |
+| F20 | Visual baselines: 8 key screens × dark/light | C02, C14 | 🟨 C02 part ✅ in CI: gallery × Phoenix dark / Phoenix light / Classic dark; C14 adds the 8 key screens | `apps/desktop/e2e/visual/F20-gallery.spec.ts` |
 | F21 | Accessibility: no serious axe violations on any route | C14 | ⬜ | |
 
 Phase 2 re-runs F03–F19 on Electron against the real core with a record/replay runtime (C23).

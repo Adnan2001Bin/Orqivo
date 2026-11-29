@@ -40,21 +40,47 @@ The owner wants one consistent design in both themes, and wants to change the lo
 - `/dev/ui` gallery route in the desktop renderer
 
 ## Progress
-- [ ] tokens.css + presets ported, values checked against the Theme studio token table
-- [ ] ThemeProvider + persistence + system mode
-- [ ] Fonts bundled
-- [ ] Tailwind preset
-- [ ] Base components
-- [ ] Data components (KpiCard, StatusChip, PermissionChip, AvatarStack…)
-- [ ] Chart kit
-- [ ] Gallery route with theme panel
-- [ ] Unit + a11y + visual tests
+- [x] tokens.css + presets ported, values checked against the Theme studio token table
+- [x] ThemeProvider + persistence + system mode
+- [x] Fonts bundled
+- [x] Tailwind preset
+- [x] Base components
+- [x] Data components (KpiCard, StatusChip, PermissionChip, AvatarStack…)
+- [x] Chart kit
+- [x] Gallery route with theme panel
+- [x] Unit + a11y + visual tests
 
 ## Done when
-- [ ] Gallery shows every component; switching style/mode/accent/override restyles everything live.
-- [ ] Token values match the Theme studio table (Phoenix + neon, dark and light).
-- [ ] Component unit tests (render, states, keyboard) pass; axe finds no serious violations on `/dev/ui`.
-- [ ] Visual baselines saved for the gallery: Phoenix dark, Phoenix light, Classic dark.
+- [x] Gallery shows every component; switching style/mode/accent/override restyles everything live.
+- [x] Token values match the Theme studio table (Phoenix + neon, dark and light).
+- [x] Component unit tests (render, states, keyboard) pass; axe finds no serious violations on `/dev/ui`.
+- [x] Visual baselines saved for the gallery: Phoenix dark, Phoenix light, Classic dark.
 
 ## Handoff notes
-_None yet. Each session adds a dated entry here: what changed, decisions made, gotchas, exact next step._
+### 2026-11-30 · session 1 (branch `c02-design-system`, CI green: run 46296497173)
+
+**What landed**
+- `packages/ui/src/theme/`: `tokens.css` (all `--orq-*` tokens; each style block uses `light-dark(LIGHT, DARK)`, so `color-scheme` picks the mode), `palette.ts` (literal mirror of the Theme studio table), `presets.ts` (`SKINS`, `ACCENTS`, `DEFAULT_THEME`, `resolveTheme`, `normalizeTheme`, `themeAttributes`), `color.ts` (readable text on the accent, green-hue test, WCAG contrast), `ThemeProvider` (+ `applyTheme`, `createLocalThemeStore`, `useTheme`), `ThemePanel`, `preset.css` (Tailwind 4 `@theme` mapping + `font-display`, `caps`, `sheen`, `dot-grid`, `glow-*` utilities), `fonts.css` (@fontsource, bundled), `components.css` (toggle per style, glow bits).
+- Components (`src/components/`) and chart kit (`src/charts/`), all exported from `@orqivo/ui`. Apps load styles with `@import '@orqivo/ui/styles.css'` after `@import 'tailwindcss'`.
+- Desktop: `ThemeProvider` + `TooltipProvider` + `Toaster` in `App.tsx`; `main.tsx` applies the saved theme before the first render (no flash); `/dev/ui` gallery (`src/renderer/src/dev/UiGallery.tsx`, `TokenTable.tsx`).
+- Tests: 65 unit/component tests in `packages/ui` (theme engine, tokens.css ↔ palette, WCAG checks, components incl. keyboard, chart rules). E2E `F02-theme.spec.ts` (defaults, live restyle + persist + reset, axe × 3 themes, no console errors). Visual `visual/F20-gallery.spec.ts` (3 baselines).
+- CI: the visual project runs with `--update-snapshots=missing`; a missing baseline is uploaded as artifact `visual-baselines` and the job fails until it's committed (see TESTING.md).
+
+**Decisions (owner please confirm)**
+- **Phoenix light muted text `#6a6863` → `#696762`.** The original measured 4.498:1 on the app background (AA needs 4.5), and every page-header status line sits there. One step darker per channel gives 4.57:1. Also changed in `docs/assets/architecture.css` so the Theme studio table stays the source.
+- **Derived text tokens `--orq-*-ink`** (status colors mixed 80% toward the text color; the accent 50% toward near-black in light, 80% toward the text in dark). Chip and label text uses them so it passes AA on tinted backgrounds. The palette colors themselves are unchanged (dots, charts, bars).
+- Two agent avatar colors darkened for white initials (AA): `#0e9384 → #0b7f71`, `#c4612a → #b3561f`. They aren't in the Theme studio table.
+- Lime is **not** treated as green (hue 74°; the page's cut-off is 75°), same as the architecture page, so OK keeps its own green with a lime accent.
+- Button variants: `primary`, `secondary`, `ghost`, `danger` (outline, as in the wireframes), `ok`, plus `stop` (solid, for Stop all and destructive confirms).
+- Charts: Recharts for Bar/Area; plain SVG/HTML for Donut, Sparkline, HBar (rich labels with avatars), Heatmap, Gauge. `assertChartTones` throws in dev/tests if the accent shares a chart with status colors. `Cell` is deprecated in Recharts 3 and isn't used.
+- Theme settings persist to localStorage (`orqivo.theme`) through a `ThemeStore` interface; C04 swaps in a store backed by the `OrqivoClient` settings (C03).
+
+**Gotchas**
+- pnpm 11 enforces a minimum release age, so recharts is pinned to 3.11.2 (3.11.3 was a day old). Don't add `minimumReleaseAgeExclude`.
+- `packages/ui` has `"sideEffects": ["*.css"]`; without it the barrel import pulled Recharts into the entry chunk (2.5 MB).
+- Vitest empties CSS imports; `vitest.config.ts` includes `tokens.css` so the `?raw` import in `tokens.test.ts` works.
+- Radix Tabs: every trigger's panel must exist, so `ViewTabs` takes its `TabsContent` panels as children (axe `aria-valid-attr-value`).
+- Michroma draws `%` in a stylised way (see the donut callouts). That's the font, not a bug.
+
+**Next step**
+Owner review: `pnpm dev`, open http://localhost:5173/dev/ui and try the theme panel (or look at the three PNGs in `apps/desktop/e2e/visual/F20-gallery.spec.ts-snapshots/`). Confirm the `#696762` change, then merge `c02-design-system` into `main`. After that: C03 (mock backend), then C04.
