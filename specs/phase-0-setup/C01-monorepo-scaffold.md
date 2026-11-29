@@ -43,19 +43,45 @@ Everything else builds on it. Running the renderer in a plain browser keeps the 
 - Root README “Develop” section
 
 ## Progress
-- [ ] pnpm workspace + Turborepo pipelines
-- [ ] Shared TS / ESLint / Prettier configs
-- [ ] apps/desktop via electron-vite; renderer runs in browser and in Electron
-- [ ] Renderer stack installed (React, Tailwind, shadcn/ui init, TanStack Query, TanStack Router, icons)
-- [ ] Vitest + RTL with one sample test
-- [ ] Playwright with smoke test + axe check
-- [ ] CI workflow green
-- [ ] README “Develop” section
+- [x] pnpm workspace + Turborepo pipelines
+- [x] Shared TS / ESLint / Prettier configs
+- [x] apps/desktop via electron-vite; renderer runs in browser and in Electron (browser verified; Electron window not opened yet, see Handoff)
+- [x] Renderer stack installed (React, Tailwind, shadcn/ui init, TanStack Query, TanStack Router, icons)
+- [x] Vitest + RTL with one sample test (6 desktop tests + 5 package tests)
+- [x] Playwright with smoke test + axe check (F00, runs in CI)
+- [x] CI workflow green ([run 46292692884](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46292692884))
+- [x] README “Develop” section
 
 ## Done when
-- [ ] `pnpm i && pnpm dev` shows an “Orqivo” placeholder at http://localhost:5173.
-- [ ] `pnpm dev:electron` opens it in Electron with contextIsolation on and nodeIntegration off.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` pass locally and in CI.
+- [x] `pnpm i && pnpm dev` shows an “Orqivo” placeholder at http://localhost:5173. (Served locally, checked with curl; F00 renders it in CI.)
+- [ ] `pnpm dev:electron` opens it in Electron with contextIsolation on and nodeIntegration off. **Owner check pending.** The options are held by `window-options.test.ts` (contextIsolation, nodeIntegration off, sandbox on) and `pnpm build` emits main + CJS preload + renderer, but the window hasn't been opened.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` pass locally and in CI. (On the owner's machine `test:e2e` runs in CI only, the owner's choice; everything else passes locally too.)
 
 ## Handoff notes
-_None yet. Each session adds a dated entry here: what changed, decisions made, gotchas, exact next step._
+
+### 2026-11-30 · Claude
+**What changed.** Scaffold on branch `c01-monorepo-scaffold` (pushed; not merged into `main`). Commit `7040a43`.
+- Root: pnpm 11.3.0 workspace + Turborepo 2.11 (`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:visual`), strict `tsconfig.base.json`, one ESLint 10 flat config, Prettier, `.editorconfig`, `.gitattributes` (LF), `.nvmrc` = 26.
+- `packages/{ui,shared,mock}`: just-in-time TS packages (`exports` → `src/index.ts`, no build step). `ui` has `cn()`, `shared` has `APP_NAME`, `mock` is a placeholder that imports `shared`.
+- `apps/desktop` (electron-vite 6, Electron 45.5, Vite 8.4, React 19.3, Tailwind 4.3, TanStack Router 1.170 file routes + Query 5.108, lucide). `pnpm dev` = standalone renderer on :5173 (strict port); `pnpm dev:electron` = Electron.
+- Tests: Vitest + RTL (`window-options`, `history`, `App`), Playwright + axe F00, and `scripts/*.test.mjs` repo guardrails (exact pins, scripts, layout, Electron security flags, CI shape). `pnpm test` runs both.
+- CI `.github/workflows/ci.yml`: install (frozen) → lint → format → typecheck → test → build → Playwright Chromium → E2E; report uploaded on failure.
+
+**Decisions (within the confirmed stack).**
+- **TypeScript 6.0.3, not 7.x.** typescript-eslint 8.74 requires `typescript <6.1.0`. Revisit when typescript-eslint supports TS 7.
+- **`apps/desktop` is CommonJS** (no `"type": "module"`): a sandboxed preload can't be ESM, so main and preload build to CJS `out/*/index.js`. `sandbox: true` is set explicitly (the electron-vite template uses `false`).
+- **History:** hash history when loaded from `file:` (packaged Electron), browser history on the dev server (`history.ts`).
+- **shadcn:** `components.json` in `apps/desktop`, style **`radix-nova`**. Base UI became shadcn's default in July 2026; the roadmap says Radix. `utils` alias → `@orqivo/ui`. No components added. C02 may move to shadcn's monorepo layout (components in `packages/ui`).
+- **One renderer config** (`vite.renderer.ts`) shared by `vite.config.ts` and `electron.vite.config.ts`. Vitest runs from the package root so `src/main` tests are included; Playwright specs under `e2e/` are not.
+- **Playwright projects** `e2e` and `visual` (`test:visual` passes with no tests until C02 adds baselines).
+- **Favicon** (`src/renderer/public/favicon.svg`, neon green on charcoal), partly so F00 has no 404 console error.
+
+**Gotchas.**
+- pnpm 11 enforces a 24 h minimum release age and adds `minimumReleaseAgeExclude` entries by itself when you pin a fresh version. Pin the previous version instead of keeping the exemption (done for router-plugin 1.169.0 and lucide-react 1.83.0).
+- pnpm 11 uses `allowBuilds` (not `onlyBuiltDependencies`); electron + esbuild are allowed. The Electron binary downloads lazily on first `require('electron')`.
+- `core.autocrlf=true` on this machine: Prettier uses `endOfLine: auto`, and `.gitattributes` keeps LF in the repo.
+- Vite dev injects an inline React-refresh script, so a strict CSP (`script-src 'self'`) breaks `pnpm dev`. For C16, apply a CSP to the production build only, or allow it in dev.
+- The renderer ships as one ~880 KB chunk. Fine for now; look at splitting in C04/C14.
+- Playwright never runs on the owner's Windows machine (fresh-profile account-lockout risk). Prove E2E by pushing the branch and reading CI.
+
+**Next step.** Owner: run `pnpm dev:electron` once and confirm the Orqivo window opens. Then mark C01 ✅ and merge `c01-monorepo-scaffold` into `main`. After that, C02 (design system) and C03 (mock backend) can start in parallel.

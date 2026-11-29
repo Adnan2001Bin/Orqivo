@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-29 by Claude (C01 session)_
+_Last updated: 2026-11-30 by Claude (C01 session)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C01** Monorepo scaffold (frontend-first) + test tooling + CI, on branch `c01-monorepo-scaffold` |
-| Next | **C02** Design system ∥ **C03** Mock backend (both need C01) |
+| In progress | **C01** 🔁 Needs owner review: scaffold built, all tests green locally and in CI. Waiting on one owner check: `pnpm dev:electron` opens the window. |
+| Next | Owner merges `c01-monorepo-scaffold` into `main`, then **C02** Design system ∥ **C03** Mock backend |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `docs/design-refs-monitoring-themes` was fast-forward merged into `main` and pushed. Work from `main` (or a chunk branch off it). |
+| Branch / repo | `c01-monorepo-scaffold` (pushed, CI green, **not merged**). `main` = C00. Start C02/C03 from `main` after the merge. |
 
 ## Done before tracking started
 
@@ -29,7 +29,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
-| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 🟨 In progress | C00 | F00 | 2026-11-29 | Branch `c01-monorepo-scaffold`. E2E runs in CI only (owner's choice) |
+| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 🔁 Needs owner review | C00 | F00 | 2026-11-30 | CI green. Owner: run `pnpm dev:electron` once, then ✅ and merge `c01-monorepo-scaffold` |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ⬜ Todo | C01 | F02 F20 | — |  |
 | C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ⬜ Todo | C01 | unit | — |  |
 
@@ -113,22 +113,24 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | not set up yet (C01) |
-| E2E flows (Playwright) | 0 / 22 passing. The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
-| Visual baselines | none yet (C02, C14) |
-| Accessibility (axe) | none yet (C01 onward) |
-| CI | not set up yet (C01) |
+| Unit (Vitest) | 11 passing (packages 5, desktop 6) + 20 repo guardrail checks (`scripts/*.test.mjs`) |
+| E2E flows (Playwright) | 1 / 22 passing (F00, in CI). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Visual baselines | none yet (C02, C14); `pnpm test:visual` wired, passes with no tests |
+| Accessibility (axe) | F00: no serious/critical violations on the placeholder, light + dark |
+| CI | GitHub Actions green on `c01-monorepo-scaffold` ([run 46292692884](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46292692884)). E2E runs in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
 - **O1**: legal / Anthropic answer needed before C32 (mode C) and before any “use your Claude plan” marketing.
-- **Architecture page sync (owner, quick):** the page in your browser still holds the old 18/39 state. Before the next “💾 Save for Claude”, click **Import** and pick `docs/decisions/DECISIONS.md` (or click Confirm on the 17 cards). Otherwise the save overwrites the file back to 18/39.
+- **C01 owner check:** run `pnpm dev:electron` and confirm the Orqivo window opens. Then merge `c01-monorepo-scaffold` into `main`.
+- **Architecture page sync (owner, quick):** this already happened once. On 2026-11-29 a save from the stale page overwrote DECISIONS.md back to 18/39; Claude restored the committed 35/39. Before the next “💾 Save for Claude”, click **Import** and pick `docs/decisions/DECISIONS.md` (or click Confirm on the 17 cards).
 - **Open questions (non-blocking):** first user, product name, mobile remote timing, cloud runners pricing. Answer them as notes in the page whenever you like. They feed C05/C14 and later phases, not C01.
 
 ## Session log (newest first)
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C01 | Scaffold built on `c01-monorepo-scaffold`: pnpm 11 + Turborepo, strict TS 6.0.3 (not 7: typescript-eslint peer), ESLint 10, Prettier, packages ui/shared/mock, apps/desktop on electron-vite (sandboxed CJS preload), renderer on :5173 (React 19, Tailwind 4, shadcn radix-nova, TanStack Router + Query), Vitest + RTL, Playwright + axe F00, repo guardrail tests, CI. Lint/format/typecheck/test/build pass locally; CI green incl. F00 (3/3). Owner chose E2E in CI only. A crew/agy delegation was started, then dropped at the owner's request; its branches and the unpushed `crew: init` commit on `main` were removed. A stale-page save had reset DECISIONS.md to 18/39; restored to the committed 35/39. C01 🔁 | Owner: `pnpm dev:electron`, merge, then C02 ∥ C03 |
 | 2026-11-29 | C00 | Owner confirmed the 17 remaining non-monetization decisions, all as recommended: tech stack (Electron, React+TS+Tailwind+shadcn, React Flow, pnpm+Turborepo, SQLite+Drizzle, Supabase), theme (Phoenix, neon green, follow system, parts from style), sidebar header, approval center, Win+macOS, tray app. Frontend stack table confirmed with TanStack Router. DECISIONS.md regenerated at 35/39 with the page’s own export function. Branch fast-forward merged into `main` and pushed. C00 ✅ | C01 |
 | 2026-11-29 | C00 | Owner exported DECISIONS.md: 18/39 confirmed, no notes, scope unchanged. Onboarding = Template-first and Agents = Dense table differ from the defaults, so C05 and C07 were updated. | Finish C00 |
 | 2026-11-29 | planning | Created the frontend-first roadmap, chunk specs C00–C36 + O1–O3, testing plan and session prompts. Architecture v0.4 (Phoenix theme in neon green) done. All committed and pushed on `docs/design-refs-monitoring-themes`. | Merge to main, then C00 |

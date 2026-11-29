@@ -19,12 +19,14 @@ Tests define “done” for every chunk. A chunk is ✅ only when its tests pass
 
 | Command | Runs |
 |---|---|
-| `pnpm test` | unit + component + contract (all packages, via Turborepo) |
-| `pnpm test:e2e` | Playwright E2E + axe (starts the dev server) |
-| `pnpm test:visual` | screenshot comparisons; `--update-snapshots` only when a change is intended and reviewed |
-| `pnpm lint` · `pnpm typecheck` | ESLint · tsc |
+| `pnpm test` | unit + component + contract (all packages, via Turborepo), then the repo guardrails `scripts/*.test.mjs` (exact version pins, scripts, layout, Electron security flags, CI shape) |
+| `pnpm test:e2e` | Playwright E2E + axe, project `e2e` (starts the dev server on :5173) |
+| `pnpm test:visual` | screenshot comparisons, project `visual` (`apps/desktop/e2e/visual/`); `--update-snapshots` only when a change is intended and reviewed |
+| `pnpm lint` · `pnpm format:check` · `pnpm typecheck` | ESLint · Prettier · tsc |
 
-CI runs lint, typecheck, `test` and `test:e2e` on every push and PR, and uploads the Playwright report when something fails.
+CI (`.github/workflows/ci.yml`) runs lint, format, typecheck, `test`, build and `test:e2e` on every push and PR, and uploads the Playwright report when something fails.
+
+**On the owner's Windows machine, Playwright runs in CI only** (owner's choice, 2026-11-29): launching a browser with a fresh profile can trigger Windows login attempts that lock the account. Locally, verify with unit/component tests, `pnpm build` and the dev server; prove E2E flows by pushing the chunk branch and reading the CI run.
 
 ## Conventions
 
@@ -41,7 +43,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 
 | Flow | What it proves | Chunk | Status | Spec file |
 |---|---|---|---|---|
-| F00 | Smoke: app loads, axe passes on the placeholder | C01 | ⬜ | |
+| F00 | Smoke: app loads, axe passes on the placeholder | C01 | ✅ | `apps/desktop/e2e/F00-smoke.spec.ts` |
 | F01 | Every route renders without console errors | C04 | ⬜ | |
 | F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | ⬜ | |
 | F03 | Stop all (confirm) cancels running tasks | C04, C08 | ⬜ | |
