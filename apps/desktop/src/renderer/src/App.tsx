@@ -1,3 +1,4 @@
+import { ThemeProvider, Toaster, TooltipProvider, useTheme } from '@orqivo/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -8,8 +9,18 @@ export function App() {
   const [router] = useState(() => createAppRouter());
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <TooltipProvider delayDuration={300}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+          <ThemedToaster />
+        </QueryClientProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   );
+}
+
+function ThemedToaster() {
+  const { resolved } = useTheme();
+  return <Toaster mode={resolved.mode} />;
 }

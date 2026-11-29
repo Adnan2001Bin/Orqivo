@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typecheck, unit, E2E
+    name: Lint, typecheck, unit, E2E, visual
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,6 +49,32 @@ jobs:
 
       - name: E2E (Playwright + axe)
         run: pnpm test:e2e
+
+      # Visual baselines are Linux screenshots made here. A missing baseline is written (not failed)
+      # by --update-snapshots=missing; the next steps upload it and fail until it's committed.
+      - name: Visual (Playwright screenshots)
+        run: pnpm --filter @orqivo/desktop exec playwright test --project=visual --update-snapshots=missing
+
+      - name: Check for new visual baselines
+        id: baselines
+        run: |
+          new="$(git status --porcelain --untracked-files=all -- apps/desktop/e2e/visual)"
+          echo "$new"
+          if [ -n "$new" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload new visual baselines
+        if: ${{ steps.baselines.outputs.new == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: apps/desktop/e2e/visual/
+          retention-days: 14
+
+      - name: Fail until new baselines are reviewed and committed
+        if: ${{ steps.baselines.outputs.new == 'true' }}
+        run: |
+          echo "::error::New visual baselines were written. Download the 'visual-baselines' artifact, review the images and commit them under apps/desktop/e2e/visual/."
+          exit 1
 
       - name: Upload Playwright report
         if: ${{ failure() }}

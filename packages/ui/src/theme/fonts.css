@@ -1,0 +1,7 @@
+/* Fonts bundled from npm (@fontsource): Vite copies the woff2 files into the build, so the
+   desktop app never fetches fonts from the network. Body = Inter, display = Michroma / Space
+   Grotesk, code = JetBrains Mono. */
+@import '@fontsource-variable/inter';
+@import '@fontsource/michroma';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';

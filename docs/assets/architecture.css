@@ -824,7 +824,7 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 /* ---- Style: Phoenix (ref 15): charcoal + accent glow (green by default) ---- */
 .wf[data-skin="phoenix"] { --w-bg: #0e0f11; --w-panel: #18191c; --w-panel-2: #222327; --w-line: #2a2b30; --w-ink: #f1f1ee; --w-ink-2: #8d8e93; --w-bar: #2a2b2f;
   --w-chrome: #121315; --w-hero-inner: #1d1e22; --w-hero-arc: var(--w-acc); --warn: #eab308; --bad: #f04461; }
-.wf.light[data-skin="phoenix"] { --w-bg: #e8e7e3; --w-panel: #fbfaf8; --w-panel-2: #f1f0ec; --w-line: #dddbd5; --w-ink: #171719; --w-ink-2: #6a6863; --w-bar: #e2e0da;
+.wf.light[data-skin="phoenix"] { --w-bg: #e8e7e3; --w-panel: #fbfaf8; --w-panel-2: #f1f0ec; --w-line: #dddbd5; --w-ink: #171719; --w-ink-2: #696762; --w-bar: #e2e0da;
   --w-chrome: #f3f2ef; --w-hero-inner: #f8f7f4; --warn: #a16207; --bad: #d6264a; }
 .wf[data-skin="phoenix"] :is(.side, .rail, .tbar, .topnav, .sbar, .chrome) { background: var(--w-chrome); }
 .wf[data-skin="phoenix"] .pico { background: var(--w-panel-2); border: 1px solid var(--w-line); }

@@ -1,0 +1,78 @@
+/* Component looks that change with the style (data-skin), not just with tokens.
+   Everything else is Tailwind utilities inside the components. */
+
+@layer components {
+  /* ---- Toggle (Radix Switch). Classic: knob. Phoenix: pill with a glowing bar (ref “ON ▬”). ---- */
+  .orq-switch {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    border-radius: var(--orq-r-ctl);
+    background: var(--orq-line);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .orq-switch[data-state='checked'] {
+    background: var(--orq-accent);
+  }
+  .orq-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .orq-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: min(var(--orq-r-ctl), 999px);
+    background: var(--orq-ink-2);
+    transition:
+      left 0.15s,
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .orq-switch[data-state='checked'] .orq-switch-thumb {
+    left: 18px;
+    background: var(--orq-accent-fg);
+  }
+
+  :root[data-skin='phoenix'] .orq-switch,
+  :root:not([data-skin]) .orq-switch {
+    width: 40px;
+    height: 22px;
+    background: var(--orq-surface-2);
+    border-color: var(--orq-line);
+    box-shadow: light-dark(inset 0 1px 2px rgb(0 0 0 / 0.12), inset 0 1px 3px rgb(0 0 0 / 0.35));
+  }
+  :root[data-skin='phoenix'] .orq-switch-thumb,
+  :root:not([data-skin]) .orq-switch-thumb {
+    top: 8px;
+    left: 7px;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--orq-ink-2) 75%, transparent);
+  }
+  :root[data-skin='phoenix'] .orq-switch[data-state='checked'] .orq-switch-thumb,
+  :root:not([data-skin]) .orq-switch[data-state='checked'] .orq-switch-thumb {
+    left: 17px;
+    background: var(--orq-accent);
+  }
+  :root[data-fx='glow'] .orq-switch[data-state='checked'] .orq-switch-thumb {
+    box-shadow: 0 0 9px var(--orq-accent);
+  }
+
+  /* ---- Running status dot glows with Effects on ---- */
+  :root[data-fx='glow'] .orq-chip-run::before {
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  /* ---- Bars in the chart kit get a gradient + glow with Effects on ---- */
+  :root[data-fx='glow'] .orq-bar-glow {
+    filter: drop-shadow(0 -2px 6px color-mix(in oklab, var(--orq-c1) 55%, transparent));
+  }
+}

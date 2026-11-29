@@ -1,20 +1,3 @@
 @import 'tailwindcss';
-
-/* Placeholder base styles. Orqivo's design tokens (Phoenix theme) replace these in chunk C02. */
-@layer base {
-  :root {
-    color-scheme: light dark;
-  }
-
-  body {
-    background-color: var(--color-white);
-    color: var(--color-neutral-900);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    body {
-      background-color: var(--color-neutral-950);
-      color: var(--color-neutral-50);
-    }
-  }
-}
+/* Orqivo design system: tokens (Phoenix + Classic, light + dark), fonts, Tailwind preset. */
+@import '@orqivo/ui/styles.css';

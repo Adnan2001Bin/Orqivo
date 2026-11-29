@@ -11,8 +11,8 @@ _Last updated: 2026-11-30 by Claude (C01 session)_
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | Nothing. **C01 is done**: monorepo, renderer on :5173, Electron shell, tests and CI all green; owner confirmed the Electron window. |
-| Next | **C02** Design system ∥ **C03** Mock backend (both can start from `main`) |
+| In progress | **C02** Design system & theme engine, on branch `c02-design-system` |
+| Next | **C03** Mock backend (can start from `main` in parallel) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
 | Branch / repo | `c01-monorepo-scaffold` was fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
@@ -30,7 +30,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
-| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 👉 Next | C01 | F02 F20 | — |  |
+| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | 🟨 In progress | C01 | F02 F20 | 2026-11-30 | Started on `c02-design-system` |
 | C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 👉 Next | C01 | unit | — |  |
 
 ## Phase 1 · Frontend prototype (mock data)

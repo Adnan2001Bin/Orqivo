@@ -1,0 +1,90 @@
+/* Tailwind 4 preset: maps the Orqivo tokens to utilities (bg-surface, text-ink-2, border-line,
+   rounded-card, font-display, …) and adds the theme-aware helpers (caps, sheen, glow-*).
+   Import after `@import 'tailwindcss'`. */
+
+/* Scan the design system's own sources so their classes are generated in the app. */
+@source '..';
+
+/* Dark variant follows the resolved mode on <html>, falling back to the OS when it's not set yet. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-bg: var(--orq-bg);
+  --color-surface: var(--orq-surface);
+  --color-surface-2: var(--orq-surface-2);
+  --color-chrome: var(--orq-chrome);
+  --color-line: var(--orq-line);
+  --color-bar: var(--orq-bar);
+  --color-ink: var(--orq-ink);
+  --color-ink-2: var(--orq-ink-2);
+  --color-accent: var(--orq-accent);
+  --color-accent-fg: var(--orq-accent-fg);
+  --color-accent-ink: var(--orq-accent-ink);
+  --color-c1: var(--orq-c1);
+  --color-grid: var(--orq-grid);
+  --color-done: var(--orq-done);
+  --color-ok: var(--orq-ok);
+  --color-warn: var(--orq-warn);
+  --color-bad: var(--orq-bad);
+  --color-info: var(--orq-info);
+  --color-teal: var(--orq-teal);
+  --color-pink: var(--orq-pink);
+  --color-ok-ink: var(--orq-ok-ink);
+  --color-warn-ink: var(--orq-warn-ink);
+  --color-bad-ink: var(--orq-bad-ink);
+  --color-info-ink: var(--orq-info-ink);
+  --color-teal-ink: var(--orq-teal-ink);
+  --color-pink-ink: var(--orq-pink-ink);
+  --color-danger: var(--orq-danger);
+  --color-ok-solid: var(--orq-ok-solid);
+  --color-ok-solid-fg: var(--orq-ok-solid-fg);
+
+  --radius-card: var(--orq-r);
+  --radius-ctl: var(--orq-r-ctl);
+  --radius-in: var(--orq-r-in);
+
+  --font-sans: var(--orq-font-body);
+  --font-mono: var(--orq-font-mono);
+  --font-display: var(--orq-font-display);
+
+  --shadow-card: var(--orq-shadow-card);
+  --shadow-pop: var(--orq-shadow-pop);
+}
+
+/* Display type: page titles, big numbers, card titles. Weight/tracking depend on the font. */
+@utility font-display {
+  font-family: var(--orq-font-display);
+  font-weight: var(--orq-display-weight);
+  letter-spacing: var(--orq-display-tracking);
+}
+/* Headings that follow the Heading case setting (UPPERCASE in Phoenix). */
+@utility caps {
+  text-transform: var(--orq-heading-transform);
+  letter-spacing: var(--orq-heading-tracking);
+}
+/* Effects (no-ops when Effects = Flat). */
+@utility sheen {
+  background-image: var(--orq-fx-sheen);
+}
+@utility dot-grid {
+  background-image: var(--orq-fx-dots);
+  background-size: 18px 18px;
+}
+@utility glow-primary {
+  box-shadow: var(--orq-fx-primary);
+}
+@utility glow-accent {
+  box-shadow: var(--orq-fx-accent-glow);
+}
+@utility glow-live {
+  box-shadow: var(--orq-fx-live);
+}
