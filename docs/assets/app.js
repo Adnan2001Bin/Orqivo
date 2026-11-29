@@ -55,7 +55,7 @@
   const secTitle = (id) => (ORQ.SECTIONS.find((s) => s[0] === id) || [id, id])[1];
 
   /* ---------------- live effects ---------------- */
-  const ACCENTS = { violet: '#7c5cff', ember: '#ff5a1f', mint: '#10b981', blue: '#3b82f6', lime: '#c6f432' };
+  const ACCENTS = { neon: '#3ddc84', forest: '#16a34a', violet: '#7c5cff', ember: '#ff5a1f', mint: '#10b981', blue: '#3b82f6', lime: '#c6f432' };
   // Readable text on top of the accent: dark text on light accents (lime, graphite in dark mode), white otherwise.
   function fgFor(color) {
     try {
@@ -66,16 +66,27 @@
       return L > 0.42 ? '#0b0d12' : '#ffffff';
     } catch (e) { return '#ffffff'; }
   }
+  function isGreen(color) {
+    try {
+      const el = document.createElement('i'); el.style.color = color; document.body.appendChild(el);
+      const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g).map(Number).map((v) => v / 255); el.remove();
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.15) return false;
+      let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+      return h >= 75 && h <= 170;
+    } catch (e) { return false; }
+  }
   function applyLive() {
     const a = choice('brand_accent');
     const root = document.documentElement;
     let color = ACCENTS[a];
     if (a === 'graphite') color = isDark() ? '#ededed' : '#18181b';
     if (!color) { const o = (st.custom.brand_accent || []).find((x) => x.id === a); if (o && window.CSS && CSS.supports('color', o.label.trim())) color = o.label.trim(); }
-    color = color || ACCENTS.violet;
+    color = color || ACCENTS.neon;
     root.style.setProperty('--accent', color);
     root.style.setProperty('--accent-fg', fgFor(color));
     if (a === 'graphite') root.dataset.accent = 'graphite'; else delete root.dataset.accent;
+    // A green accent takes over the “OK” color so the app has one green (see CSS “green accent”).
+    if (isGreen(color)) root.dataset.accentHue = 'green'; else delete root.dataset.accentHue;
   }
 
   /* ---------------- decision cards ---------------- */

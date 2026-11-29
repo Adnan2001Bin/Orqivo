@@ -193,7 +193,7 @@ ORQ.DECISIONS = [
   { id: 'ui_skin', group: 'Theme', section: 'theme', live: true,
     title: 'Visual style', q: 'The overall look. A style sets surfaces, type, corners and effects together. The switches below override one part at a time, so you can keep what you like and change the rest.',
     options: [
-      { id: 'phoenix', rec: true, label: 'Phoenix', desc: 'Charcoal surfaces, ember glow on active things, wide uppercase display type, pill controls (ref 15).' },
+      { id: 'phoenix', rec: true, label: 'Phoenix', desc: 'Charcoal surfaces, accent glow on active things, wide uppercase display type, pill controls (ref 15). Works with any accent; green by default.' },
       { id: 'classic', label: 'Classic', desc: 'The previous look: cool slate surfaces, Inter everywhere, soft corners, no glow.' },
     ] },
   { id: 'theme_font', group: 'Theme', section: 'theme', live: true,
@@ -236,11 +236,13 @@ ORQ.DECISIONS = [
   { id: 'brand_accent', group: 'Theme', section: 'theme', live: true,
     title: 'Accent color', q: 'Changes the accent of this whole document + wireframes. Works with any style above.',
     options: [
-      { id: 'ember', rec: true, label: 'Ember orange (Phoenix)', swatch: '#ff5a1f', desc: 'Warm, energetic; glows on charcoal. The Phoenix reference color.' },
+      { id: 'neon', rec: true, label: 'Neon green', swatch: '#3ddc84', desc: 'Bright, energetic green that glows on charcoal. Dark text on buttons. OK/success uses the same green.' },
+      { id: 'forest', label: 'Forest green', swatch: '#16a34a', desc: 'Deeper, calmer green. White text on buttons.' },
+      { id: 'ember', label: 'Ember orange', swatch: '#ff5a1f', desc: 'The Phoenix reference’s original orange.' },
       { id: 'violet', label: 'Violet', swatch: '#7c5cff', desc: 'Calm, “AI-native”.' },
-      { id: 'mint', label: 'Mint', swatch: '#10b981', desc: 'Technical, terminal-green.' },
+      { id: 'mint', label: 'Mint green', swatch: '#10b981', desc: 'Cooler, teal-leaning green; terminal feel.' },
       { id: 'blue', label: 'Electric blue', swatch: '#3b82f6', desc: 'Trustworthy, enterprise.' },
-      { id: 'lime', label: 'Lime', swatch: '#c6f432', desc: 'Bold & energetic (Pulse). Dark text on accent.' },
+      { id: 'lime', label: 'Lime green', swatch: '#c6f432', desc: 'Yellow-leaning, very bold (Pulse). Dark text on accent.' },
       { id: 'graphite', label: 'Graphite', swatch: '#d4d4d8', desc: 'Calm monochrome (Untitled UI, Linear). White in dark mode, black in light.' },
     ] },
   { id: 'ui_nav', group: 'UI & UX', section: 'wf-shell', live: true,
@@ -692,5 +694,5 @@ ORQ.REFS = [
     avoid: 'Its navy/purple theme, pink bars and multicolor bars. We use Orqivo tokens: one accent for single-series charts, red only for failures, identical in light and dark.' },
   { file: '15-theme-phoenix--energy-dashboard.png', name: 'Phoenix: energy dashboard', where: 'The Phoenix theme (all screens), Theme studio',
     take: 'Charcoal cards on a near-black frame, ember-orange used only for active/live things (with glow), grey for inactive, wide uppercase display type, pill toggles with a glowing bar, round icon buttons, faint dot-grid texture, orange→grey gauge.',
-    avoid: 'Dark-only design and product photos. We add a tuned light version, keep body text in Inter, and keep orange away from red/amber in charts so status stays readable.' },
+    avoid: 'Dark-only design and product photos. Orange swapped for neon green (owner’s choice; orange is still an option). We add a tuned light version, keep body text in Inter, and never mix the accent with status colors in one chart.' },
 ];

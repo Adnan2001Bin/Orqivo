@@ -814,7 +814,14 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 .wf[data-fx="glow"] .sess.on { box-shadow: inset 2px 0 0 var(--w-acc), 0 8px 22px -14px var(--w-acc); }
 .wf[data-fx="glow"] .opt-card.on { box-shadow: 0 0 0 3px color-mix(in oklab, var(--w-acc) 18%, transparent), 0 10px 26px -16px var(--w-acc); }
 
-/* ---- Style: Phoenix (ref 15): charcoal + ember ---- */
+/* ---- green accent: “OK” uses the accent green (one green in the app);
+        Read-only moves from teal to slate so it doesn't read as a second green ---- */
+:root[data-accent-hue="green"] .wf { --ok: var(--w-c1); --teal: #94a3b8; }
+:root[data-accent-hue="green"] .wf.light { --teal: #5b6678; }
+:root[data-accent-hue="green"] .wf .btn.ok { color: var(--w-acc-fg); background: var(--w-c1); }
+:root[data-accent-hue="green"] .wf .check.d i, :root[data-accent-hue="green"] .wf .step.d .n { color: var(--w-acc-fg); }
+
+/* ---- Style: Phoenix (ref 15): charcoal + accent glow (green by default) ---- */
 .wf[data-skin="phoenix"] { --w-bg: #0e0f11; --w-panel: #18191c; --w-panel-2: #222327; --w-line: #2a2b30; --w-ink: #f1f1ee; --w-ink-2: #8d8e93; --w-bar: #2a2b2f;
   --w-chrome: #121315; --w-hero-inner: #1d1e22; --w-hero-arc: var(--w-acc); --warn: #eab308; --bad: #f04461; }
 .wf.light[data-skin="phoenix"] { --w-bg: #e8e7e3; --w-panel: #fbfaf8; --w-panel-2: #f1f0ec; --w-line: #dddbd5; --w-ink: #171719; --w-ink-2: #6a6863; --w-bar: #e2e0da;

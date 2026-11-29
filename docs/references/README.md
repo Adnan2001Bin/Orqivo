@@ -37,4 +37,4 @@ Two files in `designref/` were byte-identical copies of `01` (Ember) and `04` (n
 
 | File | Source | Used for in Orqivo |
 |---|---|---|
-| `ui-inspiration/15-theme-phoenix--energy-dashboard.png` | Phoenix energy dashboard (screen clip) | **The Phoenix theme** for all screens: charcoal cards, ember-orange glow for active/live things, wide uppercase display type, pill toggles, dot-grid texture. Light version designed by us. Switchable in the Theme studio. |
+| `ui-inspiration/15-theme-phoenix--energy-dashboard.png` | Phoenix energy dashboard (screen clip) | **The Phoenix theme** for all screens: charcoal cards, accent glow for active/live things (owner switched orange → neon green), wide uppercase display type, pill toggles, dot-grid texture. Light version designed by us. Switchable in the Theme studio. |
