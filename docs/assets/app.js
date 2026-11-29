@@ -55,7 +55,7 @@
   const secTitle = (id) => (ORQ.SECTIONS.find((s) => s[0] === id) || [id, id])[1];
 
   /* ---------------- live effects ---------------- */
-  const ACCENTS = { violet: '#7c5cff', ember: '#f26b2a', mint: '#10b981', blue: '#3b82f6', lime: '#c6f432' };
+  const ACCENTS = { violet: '#7c5cff', ember: '#ff5a1f', mint: '#10b981', blue: '#3b82f6', lime: '#c6f432' };
   // Readable text on top of the accent: dark text on light accents (lime, graphite in dark mode), white otherwise.
   function fgFor(color) {
     try {
@@ -140,7 +140,33 @@
     });
     const comp = $('#comp-grid');
     renderWfThemeControls();
+    renderThemeStudio();
     if (comp) comp.innerHTML = WF.components(S).map(([t, d, html, name, wide]) => `<div class="comp ${wide ? 'wide' : ''}"><div class="stage">${html}</div><div class="bd"><h4>${esc(t)}</h4>${esc(d)} <code>${esc(name)}</code></div></div>`).join('');
+  }
+
+  /* ---------------- theme studio ---------------- */
+  const TOKENS = [['--w-bg', 'App background'], ['--w-panel', 'Card'], ['--w-panel-2', 'Raised / input'], ['--w-line', 'Border'], ['--w-ink', 'Text'], ['--w-ink-2', 'Muted text'],
+    ['--w-acc', 'Accent (buttons, active)'], ['--w-c1', 'Chart accent'], ['--w-done', 'Done (neutral)'], ['--ok', 'OK'], ['--warn', 'Waiting'], ['--bad', 'Failed / Stop all'], ['--info', 'Running']];
+  function hexOf(el, token) {
+    // Resolve a token (may be color-mix) to #rrggbb by painting it on a 1px canvas.
+    const probe = document.createElement('i'); probe.style.color = `var(${token})`; el.appendChild(probe);
+    const c = getComputedStyle(probe).color; probe.remove();
+    try {
+      const cv = hexOf.cv || (hexOf.cv = document.createElement('canvas')); cv.width = cv.height = 1;
+      const x = cv.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+      const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return c; }
+  }
+  function renderThemeStudio() {
+    const pv = $('#theme-preview'); if (!pv || !WF.themePreview) return;
+    pv.innerHTML = WF.themePreview(S);
+    const [dk, lt] = $$('#theme-preview .wf');
+    const tb = $('#theme-tokens'); if (!tb || !dk || !lt) return;
+    const font = getComputedStyle(dk).getPropertyValue('--w-display').split(',')[0].replace(/['"]/g, '').trim();
+    const cell = (el, t) => { const h = hexOf(el, t); return `<td><span class="sw" style="background:${h}"></span><code>${h}</code></td>`; };
+    tb.innerHTML = `<div class="tscroll"><table class="t tok"><tr><th>Token</th><th>Used for</th><th>Dark</th><th>Light</th></tr>${TOKENS.map(([t, r]) => `<tr><td><code>${t}</code></td><td>${esc(r)}</td>${cell(dk, t)}${cell(lt, t)}</tr>`).join('')}
+      <tr><td><code>--w-display</code></td><td>Display font</td><td colspan="2">${esc(font === 'Inter' || !font ? 'Inter' : font)} · body text stays Inter</td></tr>
+      <tr><td><code>--w-r / --w-r-ctl</code></td><td>Corners (card / control)</td><td colspan="2">${esc(getComputedStyle(dk).getPropertyValue('--w-r').trim())} / ${esc(getComputedStyle(dk).getPropertyValue('--w-r-ctl').trim())}</td></tr></table></div>`;
   }
 
   /* ---------------- scope board ---------------- */

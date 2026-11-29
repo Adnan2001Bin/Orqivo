@@ -3,7 +3,7 @@
    IDs are stable keys — saved choices and notes reference them. */
 window.ORQ = window.ORQ || {};
 
-ORQ.VERSION = '0.3';
+ORQ.VERSION = '0.4';
 
 /* Section ids → titles (used by notes + TOC). Order = page order. */
 ORQ.SECTIONS = [
@@ -23,6 +23,7 @@ ORQ.SECTIONS = [
   ['repo', 'Repository structure'],
   ['roadmap', 'Roadmap & scope board'],
   ['risks', 'Risks & open questions'],
+  ['theme', 'Theme studio'],
   ['wf-shell', 'Wireframe · App shell'],
   ['wf-website', 'Wireframe · Website'],
   ['wf-onboarding', 'Wireframe · Onboarding'],
@@ -182,28 +183,65 @@ ORQ.DECISIONS = [
     ] },
 
   /* ---------- UI & UX ---------- */
-  { id: 'brand_accent', group: 'UI & UX', section: 'wf-shell', live: true,
-    title: 'Brand accent color', q: 'Changes the accent of this whole document + wireframes.',
-    options: [
-      { id: 'violet', rec: true, label: 'Violet', swatch: '#7c5cff', desc: 'Calm, “AI-native”.' },
-      { id: 'ember', label: 'Ember', swatch: '#f26b2a', desc: 'Warm, energetic (AgentsRoom-like).' },
-      { id: 'mint', label: 'Mint', swatch: '#10b981', desc: 'Technical, terminal-green.' },
-      { id: 'blue', label: 'Electric blue', swatch: '#3b82f6', desc: 'Trustworthy, enterprise.' },
-      { id: 'lime', label: 'Lime', swatch: '#c6f432', desc: 'Bold & energetic (Pulse). Dark text on accent.' },
-      { id: 'graphite', label: 'Graphite', swatch: '#d4d4d8', desc: 'Calm monochrome (Untitled UI, Linear). White in dark mode, black in light.' },
-    ] },
   { id: 'ui_sidebar_head', group: 'UI & UX', section: 'wf-shell', live: true,
     title: 'Sidebar header', q: 'Where do the workspace switcher, “New task” and search live?',
     options: [
       { id: 'switcher', rec: true, label: 'Top of the sidebar', desc: 'Workspace switcher, then a big “New task” button + search (Linear, Untitled UI). Top bar keeps back/forward + safety controls.' },
       { id: 'topbar', label: 'In the top bar', desc: 'Workspace dropdown + wide search bar across the top.' },
     ] },
-  { id: 'ui_theme', group: 'UI & UX', section: 'wf-shell', live: true,
+  /* ---------- Theme: a style sets the defaults; every part below can override it ---------- */
+  { id: 'ui_skin', group: 'Theme', section: 'theme', live: true,
+    title: 'Visual style', q: 'The overall look. A style sets surfaces, type, corners and effects together. The switches below override one part at a time, so you can keep what you like and change the rest.',
+    options: [
+      { id: 'phoenix', rec: true, label: 'Phoenix', desc: 'Charcoal surfaces, ember glow on active things, wide uppercase display type, pill controls (ref 15).' },
+      { id: 'classic', label: 'Classic', desc: 'The previous look: cool slate surfaces, Inter everywhere, soft corners, no glow.' },
+    ] },
+  { id: 'theme_font', group: 'Theme', section: 'theme', live: true,
+    title: 'Display font', q: 'Page titles, big numbers and card titles. Body text stays Inter for readability.',
+    options: [
+      { id: 'auto', rec: true, label: 'From style', desc: 'Phoenix → Wide tech · Classic → Inter.' },
+      { id: 'wide', label: 'Wide tech (Michroma)', desc: 'Extended and futuristic, like the Phoenix reference.' },
+      { id: 'grotesk', label: 'Grotesk (Space Grotesk)', desc: 'Techy but compact; easier at small sizes.' },
+      { id: 'inter', label: 'Inter', desc: 'Neutral, same as body text.' },
+    ] },
+  { id: 'theme_radius', group: 'Theme', section: 'theme', live: true,
+    title: 'Corners', q: 'Shape of cards and controls.',
+    options: [
+      { id: 'auto', rec: true, label: 'From style', desc: 'Phoenix → Rounded + pills · Classic → Soft.' },
+      { id: 'pill', label: 'Rounded + pill controls', desc: '16px cards, pill buttons, inputs and toggles.' },
+      { id: 'soft', label: 'Soft', desc: '10px cards, 7px controls.' },
+      { id: 'sharp', label: 'Sharp', desc: '4px everywhere. Precise, technical.' },
+    ] },
+  { id: 'theme_effects', group: 'Theme', section: 'theme', live: true,
+    title: 'Effects', q: 'Glow and texture on top of the flat design.',
+    options: [
+      { id: 'auto', rec: true, label: 'From style', desc: 'Phoenix → Glow & texture · Classic → Flat.' },
+      { id: 'glow', label: 'Glow & texture', desc: 'Accent glow on active/live things, card sheen, faint dot grid behind cards.' },
+      { id: 'flat', label: 'Flat', desc: 'No glow, plain surfaces. Calmer, faster to render.' },
+    ] },
+  { id: 'theme_case', group: 'Theme', section: 'theme', live: true,
+    title: 'Heading case', q: 'Page titles, card titles and tabs.',
+    options: [
+      { id: 'auto', rec: true, label: 'From style', desc: 'Phoenix → UPPERCASE · Classic → Sentence case.' },
+      { id: 'upper', label: 'UPPERCASE', desc: 'Spaced capitals, like the reference (“ENERGY FLOW”, “DETAILS”).' },
+      { id: 'sentence', label: 'Sentence case', desc: 'Friendlier and easier to scan.' },
+    ] },
+  { id: 'ui_theme', group: 'Theme', section: 'theme', live: true,
     title: 'App theme', q: 'Light and dark both ship, built from the same design tokens (owner requirement). Which one does a new install open in? Use the Preview switch above any wireframe to see the other theme.',
     options: [
       { id: 'system', rec: true, label: 'Follow system', desc: 'Matches Windows / macOS. Both themes equally polished; switch in Settings › Appearance.' },
       { id: 'dark', label: 'Dark first', desc: 'Dev-tool vibe; light is one click away.' },
       { id: 'light', label: 'Light first', desc: 'Friendlier for non-developers; dark is one click away.' },
+    ] },
+  { id: 'brand_accent', group: 'Theme', section: 'theme', live: true,
+    title: 'Accent color', q: 'Changes the accent of this whole document + wireframes. Works with any style above.',
+    options: [
+      { id: 'ember', rec: true, label: 'Ember orange (Phoenix)', swatch: '#ff5a1f', desc: 'Warm, energetic; glows on charcoal. The Phoenix reference color.' },
+      { id: 'violet', label: 'Violet', swatch: '#7c5cff', desc: 'Calm, “AI-native”.' },
+      { id: 'mint', label: 'Mint', swatch: '#10b981', desc: 'Technical, terminal-green.' },
+      { id: 'blue', label: 'Electric blue', swatch: '#3b82f6', desc: 'Trustworthy, enterprise.' },
+      { id: 'lime', label: 'Lime', swatch: '#c6f432', desc: 'Bold & energetic (Pulse). Dark text on accent.' },
+      { id: 'graphite', label: 'Graphite', swatch: '#d4d4d8', desc: 'Calm monochrome (Untitled UI, Linear). White in dark mode, black in light.' },
     ] },
   { id: 'ui_nav', group: 'UI & UX', section: 'wf-shell', live: true,
     title: 'Main navigation', q: 'How is the app navigated?',
@@ -309,6 +347,16 @@ ORQ.DECISIONS = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* THEME STYLES: what each style sets. Each Theme decision set to       */
+/* “From style” takes the value here; any other choice overrides it.     */
+/* Colors per style live in assets/architecture.css (“Theme: Phoenix”).  */
+/* ------------------------------------------------------------------ */
+ORQ.SKINS = {
+  phoenix: { font: 'wide', radius: 'pill', effects: 'glow', case: 'upper' },
+  classic: { font: 'inter', radius: 'soft', effects: 'flat', case: 'sentence' },
+};
+
+/* ------------------------------------------------------------------ */
 /* FEATURE SCOPE BOARD                                                  */
 /* phase: mvp = Free beta v0.x · v1 = Free v1.x · paid = paid tier later */
 /*        later = backlog · cut = not doing                             */
@@ -401,7 +449,7 @@ ORQ.FEATURES = [
   ]],
   ['Platform', [
     ['pl_account', 'Account, devices, auto-update', 'mvp'],
-    ['pl_themes', 'Light & dark themes from one token set (follow system)', 'mvp'],
+    ['pl_themes', 'Themes: style presets (Phoenix, Classic) + light & dark, from one token set', 'mvp'],
     ['pl_web', 'Web account dashboard', 'v1'],
     ['pl_mobile', 'Mobile remote (approve & monitor)', 'paid'],
     ['pl_targets', 'Run targets: other devices & cloud runners (title-bar tabs)', 'paid'],
@@ -415,7 +463,7 @@ ORQ.FEATURES = [
 ORQ.PAGES = [
   { id: 'wf-shell', key: 'shell', title: 'App shell & global UI', screen: 'Desktop app · every screen',
     desc: 'The frame every screen lives in. Safety controls (runtime status, Stop all, approvals badge) are always visible.',
-    decisions: ['ui_nav', 'ui_sidebar_head', 'ui_theme', 'brand_accent'],
+    decisions: ['ui_nav', 'ui_sidebar_head', 'ui_skin', 'ui_theme', 'brand_accent'],
     ann: [
       ['Navigation', 'grouped: Work · Automate · Configure · Insights. Inbox shows a live badge. Editors (session, workflow builder) collapse it to icons.'],
       ['Workspace switcher', 'top of the sidebar (or top bar). Scopes Home, Tasks and Memory to one project, or “All workspaces”.'],
@@ -642,4 +690,7 @@ ORQ.REFS = [
   { file: '14-analytics-dashboard--turbo.jpg', name: 'Turbo: analytics dashboard', where: 'Monitoring (default layout), KPI cards, chart cards, page header + view tabs',
     take: 'Page header with icon tile, title, status line and actions; view tabs with “Add chart”; four KPI cards with filter chips; chart cards: bars by section, result donut with % callouts, bars by assignee, completion over time with legend.',
     avoid: 'Its navy/purple theme, pink bars and multicolor bars. We use Orqivo tokens: one accent for single-series charts, red only for failures, identical in light and dark.' },
+  { file: '15-theme-phoenix--energy-dashboard.png', name: 'Phoenix: energy dashboard', where: 'The Phoenix theme (all screens), Theme studio',
+    take: 'Charcoal cards on a near-black frame, ember-orange used only for active/live things (with glow), grey for inactive, wide uppercase display type, pill toggles with a glowing bar, round icon buttons, faint dot-grid texture, orange→grey gauge.',
+    avoid: 'Dark-only design and product photos. We add a tuned light version, keep body text in Inter, and keep orange away from red/amber in charts so status stays readable.' },
 ];

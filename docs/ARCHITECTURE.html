@@ -7,9 +7,9 @@
 <meta name="description" content="Orqivo: architecture, diagrams, wireframes, decisions and notes for a personal AI agent platform powered by the user's own Claude.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Michroma&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/architecture.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c5cff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='17' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff5a1f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='17' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app">
@@ -94,7 +94,7 @@
 
       <!-- ============ REFERENCES ============ -->
       <section class="sec" id="refs" data-toc="Reference screenshots">
-        <div class="sec-h"><div><div class="eyebrow">02 · Inspiration</div><h2>What I took from your reference images</h2><p>Your 14 screenshots (8 from the first round, 5 design refs from <code>designref/</code>, plus the analytics dashboard for Monitoring), renamed and moved to <code>docs/references/ui-inspiration/</code>. Click an image to enlarge it. Each one maps to an Orqivo screen.</p></div></div>
+        <div class="sec-h"><div><div class="eyebrow">02 · Inspiration</div><h2>What I took from your reference images</h2><p>Your 15 screenshots (8 from the first round, 5 design refs from <code>designref/</code>, the analytics dashboard for Monitoring, and the Phoenix theme), renamed and moved to <code>docs/references/ui-inspiration/</code>. Click an image to enlarge it. Each one maps to an Orqivo screen.</p></div></div>
         <div class="refs" id="refs"></div>
       </section>
 
@@ -791,7 +791,28 @@ flowchart LR
       </section>
 
       <!-- =========================================================== -->
-      <div class="part" id="part-wf" data-toc="Part 2 · Wireframes"><div class="eyebrow">Part 2</div><h2>Wireframes</h2><p>Lo-fi screens for every feature, not the final design. Numbered pink pins match the notes under each screen. Options above a screen redraw it live. On small screens, scroll each wireframe sideways.</p><p style="margin-top:6px">Every screen uses one design system: the same tokens, page header, cards and chart style, in a <b>dark</b> and a <b>light</b> theme. Switch the preview here or above any screen.</p><div class="wf-bar" data-wft></div></div>
+      <div class="part" id="part-wf" data-toc="Part 2 · Wireframes"><div class="eyebrow">Part 2</div><h2>Wireframes</h2><p>Lo-fi screens for every feature, not the final design. Numbered pink pins match the notes under each screen. Options above a screen redraw it live. On small screens, scroll each wireframe sideways.</p><p style="margin-top:6px">Every screen uses one design system: the same tokens, page header, cards and chart style, in a <b>dark</b> and a <b>light</b> theme. The style (Phoenix by default) is set in the <a href="#theme">Theme studio</a> below. Switch the dark/light preview here or above any screen.</p><div class="wf-bar" data-wft></div></div>
+
+      <section class="sec" id="theme" data-toc="Theme studio">
+        <div class="sec-h"><div><div class="eyebrow">Theme studio</div><h2>Theme: Phoenix, and how to change it</h2><p>The look of every screen comes from one place. A <b>style</b> sets colors, font, corners and effects together. Each switch below can override one part (keep the colors, change the font), and “From style” puts it back. Every change redraws all wireframes and goes into <code>DECISIONS.md</code>. Don’t like something? Pick another option or add a note.</p></div></div>
+        <div class="theme-grid">
+          <div class="theme-ref">
+            <a class="shot" href="references/ui-inspiration/15-theme-phoenix--energy-dashboard.png" data-lightbox><img loading="lazy" src="references/ui-inspiration/15-theme-phoenix--energy-dashboard.png" alt="Phoenix energy dashboard reference"></a>
+            <ul>
+              <li><b>Charcoal</b> cards floating on a near-black frame; a warm stone version for light.</li>
+              <li><b>Ember orange</b> only for active and live things, with a soft glow. Inactive stays grey.</li>
+              <li><b>Wide uppercase</b> display type for titles and big numbers; body text stays Inter.</li>
+              <li><b>Pill</b> buttons and toggles with a glowing bar, round icon buttons, faint dot-grid texture.</li>
+              <li>Charts: orange for amounts; grey = done, red = failed, yellow = waiting (always with icon + label). Orange never sits next to red.</li>
+            </ul>
+          </div>
+          <div data-decisions-group="Theme"></div>
+        </div>
+        <div class="theme-preview" id="theme-preview"></div>
+        <h3>Theme tokens (current choice)</h3>
+        <p class="sub">Exact values the app will use. To retune a style, edit its block in <code>assets/architecture.css</code> (“Style: Phoenix”) or leave a note like “Phoenix cards a bit lighter”.</p>
+        <div id="theme-tokens"></div>
+      </section>
 
       <div id="wireframes"></div>
 
@@ -818,7 +839,7 @@ flowchart LR
         <div id="all-notes" style="display:grid;gap:8px"></div>
       </section>
 
-      <p class="sub" style="margin-top:60px;font-size:12.5px">Orqivo architecture v0.3 · updated 29 Nov 2026: Monitoring dashboard (ref 14), one design system in dark + light · Files: <code>docs/ARCHITECTURE.html</code>, <code>docs/assets/*</code>. Edit <code>docs/assets/data.js</code> to add decisions, options, features or pages.</p>
+      <p class="sub" style="margin-top:60px;font-size:12.5px">Orqivo architecture v0.4 · updated 29 Nov 2026: Phoenix theme + Theme studio (ref 15), Monitoring dashboard (ref 14), one design system in dark + light · Files: <code>docs/ARCHITECTURE.html</code>, <code>docs/assets/*</code>. Edit <code>docs/assets/data.js</code> to add decisions, options, features or pages.</p>
     </main>
   </div>
 </div>

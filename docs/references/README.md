@@ -32,3 +32,9 @@ Two files in `designref/` were byte-identical copies of `01` (Ember) and `04` (n
 | File | Source | Used for in Orqivo |
 |---|---|---|
 | `ui-inspiration/14-analytics-dashboard--turbo.jpg` | Turbo (was `Analytics & Monitoring.jpg`) | Monitoring default layout: page header with icon tile, view tabs + “Add chart”, KPI cards with filter chips, bars by agent, result donut with callouts, scheduled-by-agent bars, tasks over time. **Layout only.** Its purple/pink theme is not used; Orqivo’s own tokens apply in dark and light. |
+
+## Round 4: theme
+
+| File | Source | Used for in Orqivo |
+|---|---|---|
+| `ui-inspiration/15-theme-phoenix--energy-dashboard.png` | Phoenix energy dashboard (screen clip) | **The Phoenix theme** for all screens: charcoal cards, ember-orange glow for active/live things, wide uppercase display type, pill toggles, dot-grid texture. Light version designed by us. Switchable in the Theme studio. |

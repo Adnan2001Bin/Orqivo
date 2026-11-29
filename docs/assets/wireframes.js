@@ -113,9 +113,9 @@
   const donut = (segs, center, sub, size = 140) => {
     let off = 0;
     const arcs = segs.map(([p, c]) => { const len = Math.max(p - 0.6, 0.5); const el = `<circle cx="50" cy="50" r="40" pathLength="100" style="fill:none;stroke:${c};stroke-width:12;stroke-dasharray:${len} ${100 - len};stroke-dashoffset:${-off}"/>`; off += p; return el; }).join('');
-    return `<div class="donut" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100">${arcs}</svg><div class="dc"><b>${center}</b><span>${sub}</span></div></div>`;
+    return `<div class="donut" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100">${arcs}</svg><div class="dc"><b style="font-size:${Math.round(size / 5.6)}px">${center}</b><span>${sub}</span></div></div>`;
   };
-  const callout = (v, t, c) => `<div class="cout"><b>${v}</b><span><i style="background:${c}"></i>${t}</span></div>`;
+  const callout = (v, t, c, i = 'dot') => `<div class="cout"><b>${v}</b><span><em style="color:${c}">${ic(i)}</em>${t}</span></div>`;
   const hbars = (rows, mx = 15, ticks = [0, 5, 10, 15]) => {
     const grid = ticks.map((t) => `<i class="vg" style="left:${(t / mx) * 100}%"></i>`).join('');
     return `<div class="hbc">${rows.map(([who, v]) => `<div class="hr"><span class="row xs" style="gap:6px;white-space:nowrap">${who}</span><div class="trk">${grid}<div class="hb" style="width:${(v / mx) * 100}%"></div></div><span class="mono mut" style="text-align:right">${v}</span></div>`).join('')}
@@ -133,6 +133,14 @@
   ];
   // Preview theme comes from the page (S.theme): the App theme decision, or the Dark/Light preview switch.
   const light = (S) => (S.theme ? S.theme() : S.d('ui_theme')) === 'light';
+  /* Theme: the style (ORQ.SKINS) sets defaults; each Theme decision can override one part. Custom options fall back to the style. */
+  const skinAttrs = (S) => {
+    const SK = (window.ORQ && ORQ.SKINS) || { phoenix: { font: 'wide', radius: 'pill', effects: 'glow', case: 'upper' } };
+    const name = SK[S.d('ui_skin')] ? S.d('ui_skin') : Object.keys(SK)[0];
+    const base = SK[name];
+    const pick = (id, key) => { const v = S.d(id); return v && v !== 'auto' && !String(v).startsWith('c_') ? v : base[key]; };
+    return `data-skin="${name}" data-font="${pick('theme_font', 'font')}" data-radius="${pick('theme_radius', 'radius')}" data-fx="${pick('theme_effects', 'effects')}" data-case="${pick('theme_case', 'case')}"`;
+  };
   const runtimeLabel = (S) => {
     const m = S.d('claude_mode');
     if (m === 'cli_sub') return 'Claude Code · signed in · healthy';
@@ -142,7 +150,7 @@
 
   /* ---------------- frame + shell ---------------- */
   function frame(S, inner, o = {}) {
-    return `<div class="wf ${light(S) ? 'light' : ''} ${o.future ? 'future' : ''}">
+    return `<div class="wf ${light(S) ? 'light' : ''} ${o.future ? 'future' : ''}" ${skinAttrs(S)}>
       <div class="chrome"><span class="dots"><i></i><i></i><i></i></span>${o.web ? `<span class="url">${o.url}</span>` : `<span class="ttl">${o.title || 'Orqivo'}</span>`}<span style="width:46px"></span></div>
       ${inner}</div>`;
   }
@@ -340,11 +348,11 @@
     const area = (arr) => `${smooth(P(arr))} L${w} ${h} L0 ${h} Z`;
     return `<div class="ac"><div class="yv" style="height:${h}px">${ticks.map((t) => `<span style="top:${y(t)}px">${t}</span>`).join('')}</div>
       <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block">${ticks.map((t) => `<line x1="0" x2="${w}" y1="${y(t)}" y2="${y(t)}" vector-effect="non-scaling-stroke" style="stroke:var(--w-grid)"/>`).join('')}
-        <path d="${area(done)}" style="fill:var(--w-c1-soft)"/><path d="${smooth(P(done))}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--w-c1);stroke-width:2"/>
+        <path d="${area(done)}" style="fill:var(--w-done-soft)"/><path d="${smooth(P(done))}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--w-done);stroke-width:2"/>
         <path d="${area(fail)}" style="fill:color-mix(in oklab,var(--bad) 18%,transparent)"/><path d="${smooth(P(fail))}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--bad);stroke-width:2"/></svg>
       <span></span><div class="xl">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('')}</div></div>`;
   };
-  const doneFailed = () => legend([['Completed', 'var(--w-c1)'], ['Failed', 'var(--bad)']]);
+  const doneFailed = () => legend([['Completed', 'var(--w-done)'], ['Failed', 'var(--bad)']]);
   const liveSub = '<span class="live"></span> 2 agents running · 3 need you · Saturday 29 Nov';
   pages.home = (S) => {
     const v = S.d('ui_home');
@@ -355,7 +363,7 @@
           <div class="col" style="gap:12px">
             <div class="hero"><div class="row sb top"><div class="col" style="gap:4px">${pin(3)}<span style="font-weight:600;opacity:.8">Tasks completed today</span><span class="big">14</span><span class="hpill">↗ +5 vs yesterday · 2 running · 1 failed</span>
               <div class="row" style="margin-top:6px"><span class="btn inv" style="height:30px">Watch live runs ${ic('play')}</span></div></div>
-              ${ring(70, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">70%</b><span style="font-size:9px;opacity:.75">daily goal</span></div>', 'currentColor', 'color-mix(in oklab,currentColor 18%,transparent)', 'var(--w-acc)').replace('class="ring"', 'class="ring" style="width:104px;height:104px"').replace('style="width:104px;height:104px" style="', 'style="width:104px;height:104px;')}</div></div>
+              ${ring(70, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">70%</b><span style="font-size:9px;opacity:.75">daily goal</span></div>', 'var(--w-hero-arc)', 'color-mix(in oklab,var(--w-hero-arc) 20%,transparent)', 'var(--w-hero-inner)').replace('class="ring"', 'class="ring" style="width:104px;height:104px"').replace('style="width:104px;height:104px" style="', 'style="width:104px;height:104px;')}</div></div>
             ${quickTiles(2)}
             <div class="g3">${[['D', 'c1', 'Dev Assistant', '4 tasks', [2, 3, 3, 5, 4, 6, 8]], ['T', 'c3', 'Tester', '6 tasks', [3, 4, 3, 5, 5, 6, 6]], ['F', 'c6', 'File Organizer', '1 failed', [4, 3, 4, 2, 3, 1, 1]]]
               .map(([l, c, n, t, pts], i) => `<div class="panel"><div class="row">${av(l, c, 'sm')}<b class="xs grow">${n}</b>${i === 0 ? pin(4) : ''}</div><div class="row sb" style="margin-top:4px"><b class="h2">${t}</b>${spark(pts, i === 2)}</div></div>`).join('')}</div>
@@ -846,7 +854,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     <div class="g4">${pin(1)}${kpi('Completed tasks', '247', 'Tasks · last 7 days', 'm', null, '1 filter')}${kpi('Failed tasks', '9', 'Tasks · last 7 days', 'm', null, '1 filter')}${kpi('Waiting for you', '3', 'Approvals & questions', 'm', null, '1 filter')}${kpi('Total tasks', '259', 'Tasks · last 7 days', 'm')}</div>
     <div class="g2" style="flex:1.25;min-height:0">
       <div class="panel col">${cardHead('Tasks by agent', fchip('2 filters'), pin(3))}${barChart([['Dev', 96], ['Reviewer', 41], ['Tester', 58], ['Research', 22], ['SEO', 14], ['Files', 16]], { ticks: [0, 50, 100], yl: 'Tasks', tip: [2, 'Tester · 58 tasks · 94% ok'] })}</div>
-      <div class="panel col">${cardHead('All tasks by result', fchip('1 filter'))}<div class="row" style="flex:1;justify-content:center;gap:26px">${donut([[95.4, 'var(--w-c1)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 150)}<div class="col" style="gap:7px">${callout('95%', 'Completed', 'var(--w-c1)')}${callout('3.5%', 'Failed', 'var(--bad)')}${callout('1%', 'Waiting for you', 'var(--warn)')}</div></div></div>
+      <div class="panel col">${cardHead('All tasks by result', fchip('1 filter'))}<div class="row" style="flex:1;justify-content:center;gap:26px">${donut([[95.4, 'var(--w-done)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 150)}<div class="col" style="gap:7px">${callout('95%', 'Completed', 'var(--w-done)', 'check')}${callout('3.5%', 'Failed', 'var(--bad)', 'x')}${callout('1%', 'Waiting for you', 'var(--warn)', 'clock')}</div></div></div>
     </div>
     <div class="g2" style="flex:1;min-height:0">
       <div class="panel col">${cardHead('Scheduled tasks by agent', '<span class="mut xs">next 7 days</span>', pin(5))}${hbars([[av('T', 'c3', 'sm') + ' Tester', 12], [av('S', 'c5', 'sm') + ' SEO Agent', 7], [av('D', 'c1', 'sm') + ' Dev Assistant', 5], [av('R', 'c4', 'sm') + ' Research', 3]], 15, [0, 5, 10, 15])}</div>
@@ -860,7 +868,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;flex:1;min-height:0">
       <div class="col" style="gap:12px">
         <div class="hero" style="padding:14px 18px"><div class="row sb"><div class="col" style="gap:3px">${pin(1)}<span style="font-weight:600;opacity:.8">Tasks completed this week</span><span class="big">247</span><span class="hpill">↗ +18% vs last week · 18h saved (self-reported)</span></div>
-          ${ring(86, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">86%</b><span style="font-size:9px;opacity:.75">weekly goal</span></div>', 'currentColor', 'color-mix(in oklab,currentColor 18%,transparent)', 'var(--w-acc)').replace('class="ring"', 'class="ring" style="width:100px;height:100px"').replace('style="width:100px;height:100px" style="', 'style="width:100px;height:100px;')}</div></div>
+          ${ring(86, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">86%</b><span style="font-size:9px;opacity:.75">weekly goal</span></div>', 'var(--w-hero-arc)', 'color-mix(in oklab,var(--w-hero-arc) 20%,transparent)', 'var(--w-hero-inner)').replace('class="ring"', 'class="ring" style="width:100px;height:100px"').replace('style="width:100px;height:100px" style="', 'style="width:100px;height:100px;')}</div></div>
         <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:10px">
           <div class="panel"><div class="row sb" style="margin-bottom:6px"><div class="row">${pin(2)}<b class="h3">Activity</b></div>${doneFailed()}</div>${pillt(['Tasks', 'Tokens (est.)', 'Duration'], 0)}<div style="height:6px"></div>${areaChart(70)}</div>
           <div class="panel col" style="align-items:center;text-align:center"><b class="h3" style="align-self:flex-start">Success rate</b>${gauge(97)}<b class="h2" style="margin-top:-18px">97.4%</b><span class="mut xs">1,247 ok · 33 failed</span></div>
@@ -959,10 +967,10 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
 
   /* ================================================================ */
   /* component specimens                                               */
-  const mini = (S, html, style = '') => `<div class="wf ${light(S) ? 'light' : ''}" style="min-width:0;${style}">${html}</div>`;
+  const mini = (S, html, style = '') => `<div class="wf ${light(S) ? 'light' : ''}" ${skinAttrs(S)} style="min-width:0;${style}">${html}</div>`;
   const themeCard = () => `<div class="col" style="gap:8px">${kpi('Completed tasks', '247', 'last 7 days', 'm', null, '1 filter')}<div class="row" style="gap:5px;flex-wrap:wrap">${btn('Primary', 'pri sm')}${btn('Secondary', 'sm')}${status('run')}${status('wait')}${status('fail')}</div>
     <div class="row" style="gap:4px">${['var(--w-bg)', 'var(--w-panel)', 'var(--w-line)', 'var(--w-ink-2)', 'var(--w-ink)', 'var(--w-c1)', 'var(--ok)', 'var(--warn)', 'var(--bad)'].map((c) => `<i class="sw" style="background:${c}"></i>`).join('')}</div></div>`;
-  const themePair = () => `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${['', 'light'].map((t) => `<div class="wf ${t}" style="min-width:0;padding:12px;box-shadow:none"><div class="mut xs" style="margin-bottom:8px">${t ? '☀ Light' : '☾ Dark'}</div>${themeCard()}</div>`).join('')}</div>`;
+  const themePair = (S) => `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${['', 'light'].map((t) => `<div class="wf ${t}" ${skinAttrs(S)} style="min-width:0;padding:12px;box-shadow:none"><div class="mut xs" style="margin-bottom:8px">${t ? '☀ Light' : '☾ Dark'}</div>${themeCard()}</div>`).join('')}</div>`;
   WF.components = (S) => [
     ['Status chips', 'One color per state, used everywhere (tables, cards, nodes).', mini(S, `<div class="row" style="flex-wrap:wrap;gap:6px">${['run', 'ok', 'wait', 'fail', 'idle', 'queue', 'paused'].map(status).join('')}</div>`), 'StatusChip status=“running”'],
     ['Permission chips & selector', 'Same three words in every screen.', mini(S, `<div class="col"><div class="row">${perm('r')}${perm('a')}${perm('x')}</div>${pillt(['Read-only', 'Assisted', 'Autonomous'], 1)}</div>`), 'PermissionLevel'],
@@ -991,9 +999,18 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     ['Hero metric card', 'Pulse style headline number on the accent color.', mini(S, `<div class="hero" style="padding:12px 14px"><span style="font-weight:600;opacity:.8;font-size:11px">Tasks completed today</span><div class="big" style="font-size:34px">14</div><span class="hpill">↗ +5 vs yesterday</span></div>`, 'padding:10px'), 'HeroMetric'],
     ['Run targets (Phase 3)', 'Kiro-style environment tabs once cloud runners exist.', mini(S, `<div class="row" style="gap:6px">${[['home', 'This PC', 1], ['term', 'Office PC', 0], ['globe', 'Cloud runner', 0]].map(([i, t, on]) => `<span class="btn sm ${on ? '' : 'ghost'}" style="${on ? 'border-color:var(--w-acc)' : ''}">${ic(i)}${t}${on ? ' <span class="cnt" style="background:var(--w-acc);color:var(--accent-fg);border-radius:8px;padding:0 5px;font-size:9.5px">2</span>' : ''}</span>`).join('')}${chip('Paid · later', 'pro plain')}</div>`, 'padding:10px'), 'RunTargetTabs'],
     ['Page header + view tabs', 'Every page: icon tile, title, status line, actions. Analytics pages add view tabs with one primary action.', mini(S, `<div class="col" style="gap:8px">${pageHead('Monitoring', '<span class="live"></span> All agents healthy', btn('Export', 'sm', 'download'), '', 'chart')}${vtabs(['Overview', 'Agents'], 0, btn('Add chart', 'pri sm', 'plus'))}</div>`, 'padding:10px'), 'PageHeader · ViewTabs'],
-    ['Chart kit', 'One chart style everywhere: accent = main series, red = failures only, amber = waiting, quiet gridlines, legend for 2+ series, hover tooltip.', mini(S, `<div style="display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.2fr);gap:18px;align-items:center">${barChart([['Dev', 96], ['Rev', 41], ['Test', 58], ['Res', 22], ['SEO', 14]], { ticks: [0, 50, 100], h: 130, tip: [2, 'Tester · 58'] })}${donut([[95.4, 'var(--w-c1)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 104)}<div class="col" style="gap:6px">${doneFailed()}${areaChart(90)}</div></div>`, 'padding:14px'), 'BarChart · Donut · AreaChart · Legend', 1],
-    ['Theme tokens: dark & light', 'Same components, same tokens, two themes. Use the Preview switch above any wireframe.', themePair(), 'tokens.css → [data-theme]', 1],
+    ['Chart kit', 'One chart style everywhere: accent = single-series amounts; status charts use grey = done, red = failed, yellow = waiting, each with an icon + label. Accent and red never share a chart.', mini(S, `<div style="display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.2fr);gap:18px;align-items:center">${barChart([['Dev', 96], ['Rev', 41], ['Test', 58], ['Res', 22], ['SEO', 14]], { ticks: [0, 50, 100], h: 130, tip: [2, 'Tester · 58'] })}${donut([[95.4, 'var(--w-done)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 104)}<div class="col" style="gap:6px">${doneFailed()}${areaChart(90)}</div></div>`, 'padding:14px'), 'BarChart · Donut · AreaChart · Legend', 1],
+    ['Theme tokens: dark & light', 'Same components, same tokens, two themes. Use the Preview switch above any wireframe.', themePair(S), 'tokens.css → [data-theme] [data-skin]', 1],
   ];
+
+  WF.themePreview = (S) => ['', 'light'].map((t) => `<div><div class="tp-l">${t ? '☀ Light' : '☾ Dark'}</div><div class="wf ${t}" ${skinAttrs(S)} style="min-width:0;box-shadow:none"><div class="body" style="padding:14px;gap:10px;min-height:0">
+    ${pageHead('Monitoring', '<span class="live"></span> All agents healthy', btn('Add chart', 'pri sm', 'plus'), '', 'chart')}
+    ${vtabs(['Overview', 'Agents'], 0)}
+    <div class="g2">${kpi('Completed', '247', 'last 7 days', 'm', null, '1 filter')}${kpi('Waiting', '3', 'approvals', 'm')}</div>
+    <div class="panel col">${cardHead('Tasks by agent', fchip('2 filters'))}${barChart([['Dev', 96], ['Rev', 41], ['Test', 58], ['Res', 22], ['SEO', 14]], { ticks: [0, 50, 100], h: 120, tip: [2, 'Tester · 58'] })}</div>
+    <div class="panel row" style="gap:16px">${donut([[95.4, 'var(--w-done)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 92)}<div class="col" style="gap:5px">${callout('95%', 'Completed', 'var(--w-done)', 'check')}${callout('3.5%', 'Failed', 'var(--bad)', 'x')}</div></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px">${btn('Primary', 'pri sm')}${btn('Secondary', 'sm')}${tg(1)}${tg(0)}${status('run')}${status('wait')}${status('fail')}</div>
+  </div></div></div>`).join('');
 
   WF.icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.dot}</svg>`;
   WF.page = (key, S) => (pages[key] ? pages[key](S) : `<div class="empty">No wireframe for ${key}</div>`);
