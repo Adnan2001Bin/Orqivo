@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orqivo Architecture</title>
+<meta name="description" content="Orqivo: architecture, diagrams, wireframes, decisions and notes for a personal AI agent platform powered by the user's own Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/architecture.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c5cff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='17' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TOC ============ -->
+  <nav class="toc" id="toc" aria-label="Contents">
+    <div class="brand"><div class="brand-mark">O</div><div><b>Orqivo</b><small>Architecture · v0.1 draft</small></div></div>
+    <div id="toc-links"></div>
+  </nav>
+
+  <div class="main">
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <button class="b-btn sm ghost menu-btn" id="btn-menu" aria-label="Open contents">☰</button>
+      <div class="title">Orqivo <span>· Architecture &amp; wireframes</span></div>
+      <div class="sp"></div>
+      <div class="progress hide-sm" title="Decisions you have confirmed"><div class="track"><div class="fill" id="prog-fill"></div></div><span id="prog-text">0/0 decided</span></div>
+      <span class="save-state" id="save-state"></span>
+      <button class="b-btn sm" id="btn-notes">✎ Notes <span class="count" id="notes-count" data-n="0"></span></button>
+      <button class="b-btn sm ghost hide-sm" id="btn-copy" title="Copy decisions + notes as Markdown">Copy</button>
+      <button class="b-btn sm ghost hide-sm" id="btn-import" title="Import a DECISIONS.md exported earlier">Import</button>
+      <button class="b-btn sm pri" id="btn-save" title="Write decisions + notes to docs/decisions/DECISIONS.md">💾 Save for Claude</button>
+      <button class="b-btn sm ghost" id="btn-theme" aria-label="Toggle theme">◐</button>
+      <input type="file" id="file-import" accept=".md,.json,.txt" hidden>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ HERO ============ -->
+      <div class="hero">
+        <div class="eyebrow">Orqivo · architecture, diagrams &amp; wireframes · draft for decisions</div>
+        <h1>You bring your Claude.<br>Orqivo brings the agents.</h1>
+        <p class="lead">A desktop control center where people create AI agents that work on their real folders and tools. Orqivo provides the workspaces, permissions, workflows, memory and monitoring. The intelligence comes from the user's <b>own</b> Claude account, so Orqivo never pays for or proxies model usage.</p>
+        <div class="meta">
+          <span class="tag acc">Not the final design</span><span class="tag ok">Free beta first → paid later</span><span class="tag">Local-first</span><span class="tag">Bring your own Claude</span><span class="tag">Windows + macOS</span>
+        </div>
+        <div class="howto">
+          <div><i>STEP 1</i><b>Read &amp; choose</b>Every decision card has options. My recommendation is pre-selected. Click any option to choose it.</div>
+          <div><i>STEP 2</i><b>Add your own</b>Use “+ My own option” on a card, or ✎ Note on any section, for changes, questions and ideas.</div>
+          <div><i>STEP 3</i><b>Save for Claude</b>Click 💾 and save as <code>docs/decisions/DECISIONS.md</code>. Later edits auto-save there.</div>
+          <div><i>STEP 4</i><b>Tell Claude</b>“Follow my decisions and notes in DECISIONS.md.” Claude reads the file and updates the plan.</div>
+        </div>
+      </div>
+
+      <div class="callout warn" style="margin-top:18px"><span class="ci">⚠</span><div>
+        <p><b>The most important finding (checked against Anthropic’s docs on 29 Nov 2026):</b> third-party apps may <b>not</b> offer Claude.ai login or send requests through a user’s Free/Pro/Max plan on that user’s behalf. The sanctioned path is the user’s <b>own API key</b> (or Bedrock / Vertex / Foundry). Anthropic does not prevent a user from signing in to the <i>unmodified</i> Claude Code themselves, but a product that drives that login is a gray area.</p>
+        <p>So this architecture makes <b>“your own API key” the default</b> and puts subscription mode behind a legal gate, using one adapter so either path can be switched on or off. See <a href="#connection">Connecting Claude</a> for the quotes and links.</p>
+      </div></div>
+
+      <!-- =========================================================== -->
+      <div class="part" id="part-arch" data-toc="Part 1 · Architecture"><div class="eyebrow">Part 1</div><h2>Architecture</h2><p>How Orqivo is built, how it talks to Claude, and how it stays safe and cheap to run while free.</p></div>
+
+      <!-- ============ OVERVIEW ============ -->
+      <section class="sec" id="overview" data-toc="Overview & principles">
+        <div class="sec-h"><div><div class="eyebrow">01 · Overview</div><h2>What Orqivo is</h2><p>Not another chatbot. A personal AI workspace with agent management, local computer access and automation. Orqivo competes on <b>organization, automation and control</b>, not on AI intelligence.</p></div></div>
+
+        <h3>Three products in one app</h3>
+        <div class="grid g3">
+          <div class="card"><h4><span class="ico" data-i="chart"></span>Agent Control Center</h4><p>One place for every agent, workspace, task, file change and approval. Replaces “five terminals and a notepad”.</p></div>
+          <div class="card"><h4><span class="ico" data-i="flow"></span>Automation Builder</h4><p>Chain agents, approvals and tools into workflows that run manually or on a schedule. Set it up once, reuse it.</p></div>
+          <div class="card"><h4><span class="ico" data-i="store"></span>Agent Marketplace</h4><p>Install ready-made agents and whole teams (“Full-Stack Dev Team”) with instructions, tools and permissions preconfigured.</p></div>
+        </div>
+
+        <h3>Design principles</h3>
+        <div class="grid g3">
+          <div class="card principle"><span class="ico" data-i="key"></span><div><h4>Bring your own Claude</h4><p>Users connect their own Claude. Anthropic bills them directly. Orqivo never stores, proxies or pays for model traffic.</p></div></div>
+          <div class="card principle"><span class="ico" data-i="lock"></span><div><h4>Local-first</h4><p>Code, files, memory, logs and integration tokens stay on the device. The cloud only handles account, plan and templates.</p></div></div>
+          <div class="card principle"><span class="ico" data-i="shield"></span><div><h4>Safe by default</h4><p>New agents start read-only. Writes, commands and external actions are policy-checked, logged, and approved when risky. One-click Stop all.</p></div></div>
+          <div class="card principle"><span class="ico" data-i="plug"></span><div><h4>Runtime behind an adapter</h4><p>Claude Code / Agent SDK sit behind one interface, so terms or CLI changes never force a rewrite.</p></div></div>
+          <div class="card principle"><span class="ico" data-i="spark"></span><div><h4>Free now, paid later</h4><p>Plans, entitlements and usage counters exist from day one, all set to “everything on”. Billing is switched on later without re-architecture.</p></div></div>
+          <div class="card principle"><span class="ico" data-i="eye"></span><div><h4>Everything visible</h4><p>Every tool call, file change and command is shown and logged. Users always know what an agent did and why.</p></div></div>
+        </div>
+
+        <h3>Who v1 is for</h3>
+        <div class="tscroll"><table class="t">
+          <tr><th>Segment</th><th>Why them</th><th>When</th></tr>
+          <tr><td><b>Solo developers &amp; technical founders</b></td><td>Already use Claude, understand folders, git and permissions; feel the “many terminals” pain most.</td><td>MVP (free beta)</td></tr>
+          <tr><td><b>Freelancers, agencies, creators</b></td><td>Repeatable content/SEO/research work that templates and workflows solve.</td><td>Free v1.x via templates</td></tr>
+          <tr><td><b>Small teams</b></td><td>Shared agents, workspaces and audit, which is natural paid value.</td><td>Paid Team plan (Phase 3)</td></tr>
+        </table></div>
+      </section>
+
+      <!-- ============ REFERENCES ============ -->
+      <section class="sec" id="refs" data-toc="Reference screenshots">
+        <div class="sec-h"><div><div class="eyebrow">02 · Inspiration</div><h2>What I took from your reference images</h2><p>Your 8 screenshots, renamed and moved to <code>docs/references/ui-inspiration/</code>. Click an image to enlarge it. Each one maps to an Orqivo screen.</p></div></div>
+        <div class="refs" id="refs"></div>
+      </section>
+
+      <!-- ============ SYSTEM ============ -->
+      <section class="sec" id="system" data-toc="System architecture">
+        <div class="sec-h"><div><div class="eyebrow">03 · System</div><h2>System architecture</h2><p>Three places code runs: the user’s computer (almost everything), a thin Orqivo cloud (account, plan, templates), and Anthropic (the model, under the user’s account). The cloud is a <b>control plane only</b>: prompts and files never pass through it.</p></div></div>
+
+        <div class="sysd">
+          <div class="zbg" style="position:relative"><span class="zlabel">User’s computer · Windows / macOS</span></div>
+
+          <!-- row 1 -->
+          <div class="cell l" style="grid-row:1">
+            <div class="nb desk">
+              <div class="nb-h"><span class="ico" data-i="home" style="width:24px;height:24px"></span>Orqivo Desktop App <small>Electron · React · TypeScript</small></div>
+              <div class="layer"><b>UI (renderer, sandboxed)</b><div class="pills"><span>Home</span><span>Agents</span><span>Session</span><span>Workspaces</span><span>Tasks</span><span>Workflows</span><span>Approvals</span><span>Integrations</span><span>Memory</span><span>Marketplace</span><span>Monitoring</span><span>Settings</span></div></div>
+              <div class="ipc">typed IPC bridge</div>
+              <div class="layer"><b>Local Core (main process, Node)</b><div class="pills core"><span>Runtime Manager</span><span>Session Orchestrator</span><span>Context Composer</span><span>Policy Engine</span><span>Approval Service</span><span>Workflow Engine</span><span>Scheduler</span><span>Workspace Service</span><span>Memory Service</span><span>MCP Hub</span><span>Event Log</span><span>Template Installer</span><span>Entitlements</span></div></div>
+              <div class="layer"><b>Local data</b><div class="pills"><span>SQLite (orqivo.db)</span><span>Memory .md files</span><span>Run artifacts</span><span>OS keychain (API key, tokens)</span></div></div>
+            </div>
+          </div>
+          <div class="cell m" style="grid-row:1"><div class="arrow blue"><span>account · plan token<br>templates · opt-in stats</span><div class="ln"></div><span>HTTPS</span></div></div>
+          <div class="cell r" style="grid-row:1">
+            <div class="nb cloud">
+              <div class="nb-h"><span class="ico" data-i="globe" style="width:24px;height:24px"></span>Orqivo Cloud <small>thin · Supabase</small></div>
+              <div class="nb-s">Control plane only. Never sees code, prompts or Claude credentials.</div>
+              <div class="pills" style="margin-top:8px"><span>Auth &amp; devices</span><span>Entitlements (signed token)</span><span>Template registry + CDN</span><span>Telemetry (opt-in, counts)</span><span>Website &amp; web account</span></div>
+              <div class="pills" style="margin-top:6px"><span class="later">Billing (Phase 3)</span><span class="later">E2E-encrypted sync (Phase 3)</span><span class="later">Relay for mobile remote</span><span class="later">Cloud runners</span></div>
+              <div class="pills" style="margin-top:6px"><span>Postgres</span><span>Object storage</span></div>
+            </div>
+          </div>
+
+          <!-- row 2 -->
+          <div class="cell l" style="grid-row:2">
+            <div class="vlink">spawns one child process per running task · stream-json events</div>
+            <div class="nb cc">
+              <div class="nb-h"><span class="ico" data-i="term" style="width:24px;height:24px"></span>Claude runtime <small>Claude Agent SDK / official Claude Code CLI, unmodified</small></div>
+              <div class="nb-s">Runs the agent loop and built-in tools (Read, Edit, Bash, Grep…) with <code>cwd</code> = workspace. Each permission request is routed back to Orqivo’s Policy Engine.</div>
+            </div>
+          </div>
+          <div class="cell m" style="grid-row:2"><div class="arrow acc"><span>prompts + file context<br>user’s own auth</span><div class="ln"></div><span>direct · HTTPS</span></div></div>
+          <div class="cell r" style="grid-row:2">
+            <div class="nb anth">
+              <div class="nb-h"><span class="ico" data-i="spark" style="width:24px;height:24px"></span>Anthropic · the user’s Claude</div>
+              <div class="nb-s">Own Console API key (default) · Bedrock / Vertex / Foundry (later) · own Claude Code sign-in (only if legally cleared). Usage billed to the user.</div>
+            </div>
+          </div>
+
+          <!-- row 3 -->
+          <div class="cell l" style="grid-row:3">
+            <div class="vlink">stdio</div>
+            <div class="grid g2" style="gap:10px">
+              <div class="nb"><div class="nb-h"><span class="ico" data-i="plug" style="width:24px;height:24px"></span>MCP servers</div><div class="nb-s">Built-in: <b>orqivo-approvals</b>, <b>orqivo-memory</b>, filesystem, terminal. Catalog: GitHub, browser, Slack, Postgres… Custom: user’s own.</div></div>
+              <div class="nb"><div class="nb-h"><span class="ico" data-i="folder" style="width:24px;height:24px"></span>Workspaces</div><div class="nb-s">Local project folders. Agents read/write only folders they were granted. Git checkpoint before writes.</div></div>
+            </div>
+          </div>
+          <div class="cell m" style="grid-row:3"><div class="arrow dash one"><span>tool API calls</span><div class="ln"></div><span>OAuth / tokens in keychain</span></div></div>
+          <div class="cell r" style="grid-row:3">
+            <div class="nb ext"><div class="nb-h"><span class="ico" data-i="globe" style="width:24px;height:24px"></span>External services</div><div class="nb-s">GitHub, Google Drive, Gmail, Slack, Notion, databases, websites. Reached by MCP servers with the user’s own tokens.</div></div>
+          </div>
+        </div>
+        <div class="legend"><span><i style="background:var(--info)"></i>Orqivo control plane (small, no user content)</span><span><i style="background:#d97757"></i>Model traffic (device ↔ Anthropic, never via Orqivo)</span><span><i style="background:var(--ink-3)"></i>Tool traffic (device ↔ services)</span><span><i style="background:transparent;border:1px dashed var(--ink-3)"></i>Dashed = later phase</span></div>
+
+        <div class="grid g3" style="margin-top:18px">
+          <div class="card"><div class="k">Why desktop</div><p>Agents need the user’s real folders, git, terminal and local MCP servers, plus a runtime the user authenticates on their own machine. A web app can’t do that safely.</p></div>
+          <div class="card"><div class="k">Why a thin cloud</div><p>No model costs, no file storage, no compute. Running cost per free user ≈ an auth row + a few API calls, so a free beta is sustainable.</p></div>
+          <div class="card"><div class="k">Why it scales later</div><p>Paid features (sync, cloud runners, teams, premium templates) slot into the cloud box without touching the local core.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ DESKTOP ============ -->
+      <section class="sec" id="desktop" data-toc="Desktop app internals">
+        <div class="sec-h"><div><div class="eyebrow">04 · Desktop</div><h2>Desktop app internals</h2><p>Electron process model plus the Local Core modules. The UI never touches the filesystem or spawns processes. It asks the main process through a typed IPC bridge.</p></div></div>
+        <div class="diagram"><div class="cap"><span>Process model</span><span>Mermaid</span></div>
+<pre class="mermaid">
+flowchart LR
+  subgraph R["Renderer · sandboxed, no Node"]
+    UI["React UI<br/>pages + components"]
+  end
+  subgraph M["Main process · Node"]
+    IPC["Typed IPC<br/>contextBridge + zod"]
+    CORE["Local Core services"]
+    SCH["Scheduler<br/>cron, tray"]
+    DB[("SQLite<br/>orqivo.db")]
+    KC[("OS keychain")]
+  end
+  subgraph C["Child processes"]
+    S1["Agent session 1<br/>Agent SDK / claude -p"]
+    S2["Agent session 2"]
+    MA["MCP · orqivo-approvals"]
+    MB["MCP · GitHub, browser, ..."]
+  end
+  UI <--> IPC
+  IPC <--> CORE
+  SCH --> CORE
+  CORE --> DB
+  CORE -.-> KC
+  CORE -- "spawn · stream-json" --> S1
+  CORE -- "spawn · stream-json" --> S2
+  S1 -- stdio --> MA
+  S1 -- stdio --> MB
+  MA -- "approval requests" --> CORE
+</pre><div class="mm-fallback">Diagrams need internet the first time (Mermaid loads from a CDN). The diagram source is shown instead.</div></div>
+
+        <h3>Local Core modules</h3>
+        <div class="grid g3">
+          <div class="card"><h4>Runtime Manager</h4><p>Detects Claude Code (<code>claude --version</code>), checks auth (<code>claude auth status</code> → JSON, exit 0/1), runs a 1-turn self-test, pins a supported version range.</p></div>
+          <div class="card"><h4>Session Orchestrator</h4><p>Starts/streams/cancels sessions through the Runtime Adapter. Concurrency cap + queue, resume by <code>session_id</code>, SIGTERM→SIGKILL on Stop.</p></div>
+          <div class="card"><h4>Context Composer</h4><p>Builds each run: agent instructions + workspace CLAUDE.md + selected memories + task. Writes <code>runs/&lt;id&gt;/agent.md, mcp.json, settings.json</code>.</p></div>
+          <div class="card"><h4>Policy Engine</h4><p>Compiles permission level + folder access + command policy into allow/deny rules, and answers every runtime permission request (hook / permission-prompt tool).</p></div>
+          <div class="card"><h4>Approval Service</h4><p>Queues “ask” decisions, notifies (in-app + OS), applies timeouts (auto-deny), turns “Always allow” into saved rules.</p></div>
+          <div class="card"><h4>Workflow Engine + Scheduler</h4><p>DAG executor with persisted run state, retries with backoff, approval nodes, cron schedules (runs while app/tray is alive).</p></div>
+          <div class="card"><h4>Workspace Service</h4><p>Folders and access scopes, file watcher, git checkpoint before write tasks, diff + per-file revert, commit helper.</p></div>
+          <div class="card"><h4>Memory Service</h4><p>Scoped memory (global / workspace / agent) as Markdown + SQLite FTS5. Exposed to agents via the orqivo-memory MCP server.</p></div>
+          <div class="card"><h4>MCP Hub</h4><p>Catalog, install, lifecycle and health of MCP servers; per-agent tool maps; secrets from keychain injected as env refs.</p></div>
+          <div class="card"><h4>Event Log</h4><p>Append-only, typed events for every message, tool call, file change, approval. Feeds the UI live and powers Monitoring + audit.</p></div>
+          <div class="card"><h4>Template Installer</h4><p>Reads signed template manifests (agents, instructions, workflows, required tools, permissions), shows a review, installs.</p></div>
+          <div class="card"><h4>Entitlements &amp; Updater</h4><p>Caches the signed plan token (offline grace), exposes <code>can(feature)</code>, local usage counters, auto-update, opt-in telemetry.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ CONNECTION ============ -->
+      <section class="sec" id="connection" data-toc="Connecting Claude">
+        <div class="sec-h"><div><div class="eyebrow">05 · Claude</div><h2>Connecting the user’s Claude</h2><p>The heart of the product, and its biggest risk. What Anthropic allows, the connection modes, and how one adapter keeps the core independent of the mode.</p></div></div>
+
+        <div class="callout bad"><span class="ci">§</span><div>
+          <p><b>What Anthropic’s docs say today</b> (checked 29 Nov 2026; not legal advice, so get counsel to confirm):</p>
+          <ul class="clean">
+            <li>“Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users.” Developers also “may not collect, store, or intermediate Claude.ai credentials or session tokens.” · <a href="https://code.claude.com/docs/en/legal-and-compliance" target="_blank" rel="noopener">Legal &amp; compliance</a></li>
+            <li>Same page: it does not “prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription.” The binary “must not be modified”, and running or preinstalling Claude Code in a product requires agreeing to Anthropic’s Commercial Terms.</li>
+            <li>“Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK.” · <a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a></li>
+            <li>Products “should use API key authentication through Claude Console or a supported cloud provider” (Bedrock, Vertex, Foundry). Consumer Terms also restrict scripted access except via an API key.</li>
+          </ul>
+        </div></div>
+
+        <h3>Connection modes</h3>
+        <div class="tscroll"><table class="t">
+          <tr><th>Mode</th><th>How it works</th><th>Who pays</th><th>Status for Orqivo</th></tr>
+          <tr><td><b>A · Own API key</b></td><td>User pastes a Console key → OS keychain → passed as <code>ANTHROPIC_API_KEY</code> to the agent process only. Runtime: Claude Agent SDK (TypeScript, bundles the Claude Code harness).</td><td>User’s Anthropic API account (some Claude plans include monthly API credits; check current plan details)</td><td><span class="tag ok">Sanctioned · default</span><br>Works for schedules &amp; workflows.</td></tr>
+          <tr><td><b>B · Cloud provider</b></td><td>Same adapter with Bedrock / Vertex / Foundry environment settings.</td><td>User’s cloud bill</td><td><span class="tag ok">Sanctioned · later</span><br>For business users.</td></tr>
+          <tr><td><b>C · Own Claude Code sign-in</b></td><td>User installs Claude Code from Anthropic and logs in through Claude Code’s own flow. Orqivo spawns that unmodified <code>claude</code>, never reads the login, never sets <code>ANTHROPIC_API_KEY</code> (it would override the login), never uses <code>--bare</code>.</td><td>User’s subscription limits</td><td><span class="tag warn">Gray area · gated</span><br>Interactive sessions only. Ship only after legal review + Anthropic confirmation.</td></tr>
+          <tr><td><b>D · Orqivo plugin</b></td><td>Orqivo tools/skills packaged as a Claude Code plugin (MCP server + skills). The MCPB directory no longer takes submissions, so plugins are the channel.</td><td>User’s own Claude</td><td><span class="tag">Optional funnel · later</span></td></tr>
+        </table></div>
+
+        <div data-decision="claude_mode" style="margin-top:16px"></div>
+
+        <h3>One Runtime Adapter, many modes</h3>
+        <div class="diagram"><div class="adapt">
+          <div class="row r3">
+            <div class="nb"><div class="nb-h">Session Orchestrator</div><div class="nb-s">tasks, chat turns, workflow steps</div></div>
+            <div class="nb"><div class="nb-h">Policy Engine</div><div class="nb-s">answers permission requests</div></div>
+            <div class="nb"><div class="nb-h">Event Log / UI</div><div class="nb-s">consumes normalized events</div></div>
+          </div>
+          <div class="down">▼ ▲ &nbsp; same interface, same events &nbsp; ▼ ▲</div>
+          <div class="iface">RuntimeAdapter · detect() · authStatus() · start(config) → SessionHandle { events, send(), cancel(), sessionId }</div>
+          <div class="down">▼</div>
+          <div class="row r4">
+            <div class="nb cc"><div class="nb-h">AgentSdkAdapter</div><div class="nb-s">@anthropic-ai/claude-agent-sdk · API key</div><span class="tag ok" style="margin-top:6px">Mode A · default</span></div>
+            <div class="nb"><div class="nb-h">CloudProviderAdapter</div><div class="nb-s">same SDK · Bedrock / Vertex / Foundry env</div><span class="tag" style="margin-top:6px">Mode B · later</span></div>
+            <div class="nb later"><div class="nb-h">ClaudeCliAdapter</div><div class="nb-s">user-installed <code>claude -p</code> · own sign-in</div><span class="tag warn" style="margin-top:6px">Mode C · feature-flagged</span></div>
+            <div class="nb later"><div class="nb-h">HostedRunnerAdapter</div><div class="nb-s">cloud runners on the user’s API key (e.g. Anthropic Managed Agents)</div><span class="tag" style="margin-top:6px">Paid · Phase 3</span></div>
+          </div>
+        </div></div>
+
+        <div class="grid g2" style="margin-top:12px">
+<pre class="code"><span class="c">// packages/core/runtime/adapter.ts</span>
+<span class="kw">export interface</span> RuntimeAdapter {
+  id: <span class="s">'agent-sdk'</span> | <span class="s">'claude-cli'</span> | <span class="s">'bedrock'</span> | <span class="s">'vertex'</span> | <span class="s">'foundry'</span>;
+  detect(): Promise&lt;{ installed: boolean; version?: string }&gt;;
+  authStatus(): Promise&lt;{ ok: boolean; mode: AuthMode }&gt;; <span class="c">// never reads tokens</span>
+  start(cfg: SessionConfig): SessionHandle;
+}
+<span class="kw">export interface</span> SessionHandle {
+  events: AsyncIterable&lt;AgentEvent&gt;; <span class="c">// message | tool_use | tool_result |</span>
+                                     <span class="c">// permission_request | usage | result | error</span>
+  send(text: string): Promise&lt;void&gt;;  <span class="c">// next turn</span>
+  cancel(): Promise&lt;void&gt;;            <span class="c">// SIGTERM, then SIGKILL</span>
+  sessionId?: string;                 <span class="c">// resume later</span>
+}</pre>
+<pre class="code"><span class="c"># What ClaudeCliAdapter would run (mode C), per task</span>
+claude -p <span class="s">"$TASK"</span> \
+  --output-format stream-json --input-format stream-json --verbose \
+  --append-system-prompt-file runs/142/agent.md \
+  --permission-mode default \   <span class="c"># manual: unapproved = ask Orqivo</span>
+  --permission-prompt-tool mcp__orqivo__approve \
+  --mcp-config runs/142/mcp.json --strict-mcp-config \
+  --allowedTools <span class="s">"Read,Glob,Grep,Bash(git status),Bash(npm test)"</span> \
+  --disallowedTools <span class="s">"Bash(rm *),Bash(git push --force*)"</span> \
+  --add-dir ../shared-docs --max-turns 40
+
+<span class="c"># Health checks (no credential files are read)</span>
+claude --version
+claude auth status        <span class="c"># JSON, exit 0 = signed in, 1 = not</span></pre>
+        </div>
+
+        <h3>Hard rules for the integration</h3>
+        <div class="grid g2">
+          <ul class="clean card">
+            <li><b>Never</b> collect, store, proxy or log Claude.ai credentials or session tokens. Never capture <code>claude setup-token</code> output.</li>
+            <li><b>Never</b> modify, patch or hide auth in the Claude Code binary. Users install and update it from Anthropic.</li>
+            <li>In mode C, <b>don’t</b> set <code>ANTHROPIC_API_KEY</code> and don’t use <code>--bare</code>. In mode A, always pass the key via env to the child process only.</li>
+            <li>Don’t use “Claude Code” in the product name, and follow Anthropic’s brand rules for “works with Claude” wording.</li>
+          </ul>
+          <ul class="clean card">
+            <li>Accept Anthropic’s <b>Commercial Terms</b> for the company before shipping (required to run Claude Code / the Agent SDK in a product).</li>
+            <li>Treat <code>total_cost_usd</code> / usage in results as <b>client-side estimates</b>, not bills. Never charge users from them.</li>
+            <li>Pin a supported runtime version range and run <b>contract tests</b> on the event stream in CI. Show a clear “unsupported version” state.</li>
+            <li>Since Claude Code 2.1.302, headless mode denies anything needing approval unless a hook or permission-prompt tool approves it. Orqivo’s approvals plug in exactly there.</li>
+          </ul>
+        </div>
+        <div class="callout ok"><span class="ci">✓</span><div><p><b>Action items before building mode C:</b> (1) accept the Commercial Terms, (2) write to Anthropic asking for approval of “drive the user’s own Claude Code sign-in” (the SDK page says “unless previously approved”, so approval exists as a path), (3) have a lawyer review, (4) until then, market “bring your own API key”, not “use your Pro plan”.</p></div></div>
+      </section>
+
+      <!-- ============ EXECUTION ============ -->
+      <section class="sec" id="execution" data-toc="Task execution flow">
+        <div class="sec-h"><div><div class="eyebrow">06 · Runtime flow</div><h2>What happens when you give an agent a task</h2><p>The idea’s example end to end: “Analyze my furniture e-commerce project and identify the five most important improvements”.</p></div></div>
+        <div class="diagram"><div class="cap"><span>Sequence</span><span>Mermaid</span></div>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as You
+  participant UI as Orqivo UI
+  participant OR as Orchestrator
+  participant PE as Policy Engine
+  participant CC as Claude session
+  participant AN as Anthropic (your account)
+  participant WS as Workspace files
+  U->>UI: Analyze my furniture shop project...
+  UI->>OR: createTask(agent, workspace, prompt)
+  OR->>OR: compose context (instructions, memory, policy)
+  OR->>WS: git checkpoint (agent may write)
+  OR->>CC: spawn, cwd = workspace, stream-json
+  CC->>AN: model request with your own auth
+  AN-->>CC: tool_use Read src/**
+  CC->>PE: permission check
+  PE-->>CC: allow (read inside allowed folders)
+  CC->>WS: read files
+  CC-->>OR: events (text, tool calls, usage)
+  OR-->>UI: live stream
+  AN-->>CC: tool_use Edit Checkout.tsx
+  CC->>PE: permission check
+  PE->>UI: approval request with diff
+  U->>UI: Approve
+  UI->>PE: decision
+  PE-->>CC: allow once
+  CC->>WS: write file
+  CC-->>OR: result (report, usage estimate, session id)
+  OR-->>UI: report, changed files, memory suggestions
+</pre><div class="mm-fallback">Mermaid could not load (offline). Source shown.</div></div>
+        <div class="grid g3" style="margin-top:12px">
+          <div class="card"><div class="k">Normalized events</div><p><code>message.delta</code> · <code>tool.use</code> · <code>tool.result</code> · <code>permission.request</code> · <code>file.changed</code> · <code>usage</code> · <code>result</code> · <code>error</code>. Stored in <code>task_events</code>, streamed to UI.</p></div>
+          <div class="card"><div class="k">Cancel &amp; retry</div><p>Cancel = SIGTERM (grace 5s) → SIGKILL, task marked cancelled, checkpoint kept. Retry = new run with same config, or resume via <code>session_id</code>.</p></div>
+          <div class="card"><div class="k">Output preview</div><p>Final report rendered as Markdown; changed files listed with diffs; artifacts saved in <code>runs/&lt;id&gt;/artifacts</code>.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ PERMISSIONS ============ -->
+      <section class="sec" id="permissions" data-toc="Permissions & approvals">
+        <div class="sec-h"><div><div class="eyebrow">07 · Safety</div><h2>Permissions &amp; approvals</h2><p>Three levels users understand, compiled into the exact rules the runtime enforces, plus guardrails no level can switch off.</p></div></div>
+        <div class="tscroll"><table class="t">
+          <tr><th>Level</th><th>Agent can</th><th>Asks before</th><th>Compiles to (runtime)</th></tr>
+          <tr><td><b>Read-only</b></td><td>Read, list, search files in allowed folders; web research if the tool is enabled</td><td>Everything else is denied (not asked)</td><td>allow Read/Glob/Grep (+ read-only Bash like <code>git status</code>); deny Edit/Write/Bash</td></tr>
+          <tr><td><b>Assisted</b></td><td>Everything Read-only can + create/edit files and run commands</td><td>Every edit, every command not on the allowlist, every external send</td><td>Unlisted actions go to Orqivo approvals (hook / permission-prompt tool)</td></tr>
+          <tr><td><b>Autonomous</b></td><td>Allowlisted edits &amp; commands without asking</td><td>Deletes, external communication, anything outside the workspace</td><td>allow rules for workspace edits + allowlist; risky classes still routed to approvals</td></tr>
+        </table></div>
+        <div data-decision="default_perm" style="margin-top:14px"></div>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="diagram" style="margin:0"><div class="cap"><span>Decision flow for every tool call</span><span>Mermaid</span></div>
+<pre class="mermaid">
+flowchart TD
+  A["Agent wants to use a tool"] --> B{"Protected path or<br/>blocked command?"}
+  B -- yes --> X["Deny + log"]
+  B -- no --> C{"Inside allowed<br/>folders?"}
+  C -- no --> X
+  C -- yes --> D{"Permission level"}
+  D -- "Read-only" --> E{"Read or search?"}
+  E -- yes --> OK["Allow + log"]
+  E -- no --> X
+  D -- Assisted --> F{"On allowlist?"}
+  F -- yes --> OK
+  F -- no --> Q["Ask in Approval center"]
+  D -- Autonomous --> G{"Risky class?<br/>delete, external, outside"}
+  G -- no --> OK
+  G -- yes --> Q
+  Q -- "Approve once" --> OK
+  Q -- "Always allow" --> RL["Save rule"] --> OK
+  Q -- "Deny or timeout" --> X
+</pre><div class="mm-fallback">Offline: source shown.</div></div>
+          <div class="card"><h4>Always-on guardrails</h4>
+            <ul class="clean">
+              <li><b>Workspace isolation:</b> <code>cwd</code> + granted folders only (<code>--add-dir</code>), never the whole disk.</li>
+              <li><b>Protected paths:</b> <code>.env*</code>, <code>~/.ssh</code>, cloud credentials, keychains, browser profiles.</li>
+              <li><b>Command denylist:</b> <code>rm -rf</code>, force-push, disk format, <code>curl | sh</code>, DB drops.</li>
+              <li><b>Git checkpoint</b> before any write task; one-click revert.</li>
+              <li><b>Stop all</b> (button + Ctrl Shift .): ends sessions, pauses schedules.</li>
+              <li><b>Audit log</b> of every allow / deny / approval with who and when.</li>
+              <li><b>Secrets</b> never in prompts: MCP env values are keychain references.</li>
+              <li><b>Untrusted content</b> (web pages, emails, issues) can’t trigger external sends without approval, which limits prompt-injection damage.</li>
+            </ul>
+            <p style="margin-top:10px"><b>How approvals reach the UI:</b> a <code>PreToolUse</code> hook (can return allow / deny / ask / defer) and the <code>--permission-prompt-tool</code> MCP tool both call Orqivo’s Policy Engine. If it says “ask”, the Approval Service shows a card, waits for you, and returns the answer to the runtime.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ WORKFLOW ENGINE ============ -->
+      <section class="sec" id="engine" data-toc="Workflow engine">
+        <div class="sec-h"><div><div class="eyebrow">08 · Automation</div><h2>Workflow engine</h2><p>A workflow is a trigger plus a graph of nodes. Every Agent node becomes a normal task, so logs, approvals and monitoring come for free.</p></div></div>
+        <div class="grid g2">
+          <div class="tscroll"><table class="t">
+            <tr><th>Node</th><th>What it does</th><th>Phase</th></tr>
+            <tr><td><b>Trigger</b></td><td>Manual, Schedule (cron). Later: webhook, GitHub event, new email, file change</td><td>v1 · events paid</td></tr>
+            <tr><td><b>Agent</b></td><td>Runs an agent with a prompt template: <code>{{trigger.*}}</code>, <code>{{nodes.research.output}}</code></td><td>v1</td></tr>
+            <tr><td><b>Approval</b></td><td>Pauses until you approve / request changes (loop back) / reject; timeout</td><td>v1</td></tr>
+            <tr><td><b>Condition</b></td><td>Branch on output: JSON field, regex, or a tiny classifier step</td><td>v1</td></tr>
+            <tr><td><b>Action</b></td><td>Direct MCP tool call without an LLM (create PR, save file, post message)</td><td>v1</td></tr>
+            <tr><td><b>Delay / Notify</b></td><td>Wait; desktop or Slack notification</td><td>v1</td></tr>
+            <tr><td><b>Parallel</b></td><td>Fan-out / fan-in (SEO Agent ∥ Fact Checker)</td><td>v1</td></tr>
+          </table></div>
+          <div class="diagram" style="margin:0"><div class="cap"><span>Run state machine</span><span>Mermaid</span></div>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Queued: trigger fires
+  Queued --> Running: slot free
+  Running --> WaitingApproval: approval needed
+  WaitingApproval --> Running: approved
+  WaitingApproval --> Failed: denied or timed out
+  Running --> Retrying: step error, retries left
+  Retrying --> Running: backoff elapsed
+  Running --> Failed: error, no retries left
+  Running --> Succeeded: last node done
+  Queued --> Cancelled: user or Stop all
+  Running --> Cancelled: user or Stop all
+  WaitingApproval --> Cancelled: user or Stop all
+  Succeeded --> [*]
+  Failed --> [*]
+  Cancelled --> [*]
+</pre><div class="mm-fallback">Offline: source shown.</div></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+<pre class="code"><span class="c">// workflow definition (stored as JSON, versioned)</span>
+{
+  <span class="s">"name"</span>: <span class="s">"Blog post pipeline"</span>, <span class="s">"version"</span>: 7,
+  <span class="s">"trigger"</span>: { <span class="s">"type"</span>: <span class="s">"schedule"</span>, <span class="s">"cron"</span>: <span class="s">"0 9 * * MON"</span>, <span class="s">"missed"</span>: <span class="s">"run_on_wake"</span> },
+  <span class="s">"inputs"</span>: { <span class="s">"topic"</span>: <span class="s">"AI agents for small shops"</span>, <span class="s">"tone"</span>: <span class="s">"friendly"</span> },
+  <span class="s">"nodes"</span>: [
+    { <span class="s">"id"</span>: <span class="s">"research"</span>, <span class="s">"type"</span>: <span class="s">"agent"</span>, <span class="s">"agent"</span>: <span class="s">"research-agent"</span>,
+      <span class="s">"prompt"</span>: <span class="s">"Find 5 sources on {{inputs.topic}}"</span>, <span class="s">"retries"</span>: 2 },
+    { <span class="s">"id"</span>: <span class="s">"write"</span>, <span class="s">"type"</span>: <span class="s">"agent"</span>, <span class="s">"agent"</span>: <span class="s">"writing-agent"</span>,
+      <span class="s">"prompt"</span>: <span class="s">"Draft from {{nodes.research.output}}"</span> },
+    { <span class="s">"id"</span>: <span class="s">"approve"</span>, <span class="s">"type"</span>: <span class="s">"approval"</span>, <span class="s">"timeout"</span>: <span class="s">"24h"</span>,
+      <span class="s">"onChanges"</span>: <span class="s">"write"</span> },
+    { <span class="s">"id"</span>: <span class="s">"publish"</span>, <span class="s">"type"</span>: <span class="s">"action"</span>, <span class="s">"tool"</span>: <span class="s">"fs.write"</span>, <span class="s">"path"</span>: <span class="s">"content/{{date}}.md"</span> }
+  ],
+  <span class="s">"edges"</span>: [[<span class="s">"research"</span>,<span class="s">"write"</span>], [<span class="s">"write"</span>,<span class="s">"approve"</span>], [<span class="s">"approve"</span>,<span class="s">"publish"</span>]]
+}</pre>
+          <div class="card"><h4>Scheduling rules (honest about local)</h4>
+            <ul class="clean">
+              <li>Schedules run <b>on the user’s computer</b>, while Orqivo is open or in the tray. Missed runs: “run on wake” or “skip” per workflow.</li>
+              <li>Unattended schedules need <b>mode A</b> (API key). Subscription sign-in is for interactive use only.</li>
+              <li><b>Cloud runners</b> (paid, Phase 3) run workflows 24/7 on the user’s own API key, for example via Anthropic’s hosted agents. Orqivo still never pays for tokens.</li>
+              <li>Node outputs are stored as artifacts (text / JSON / files) in the run folder. Structured output comes from JSON-schema instructions.</li>
+              <li>Each run is capped (max steps, max duration, max parallel agents) to protect the user’s rate limits.</li>
+            </ul></div>
+        </div>
+        <div class="inline-decisions" style="margin-top:14px"><div data-decision="bg_mode" data-compact="1"></div><div data-decision="wf_lib" data-compact="1"></div></div>
+      </section>
+
+      <!-- ============ MEMORY ============ -->
+      <section class="sec" id="memory" data-toc="Memory & knowledge">
+        <div class="sec-h"><div><div class="eyebrow">09 · Memory</div><h2>Memory &amp; knowledge</h2><p>Transparent, editable memory in four layers. The Context Composer picks what fits each run’s budget; agents can also search and propose memories through the orqivo-memory MCP server.</p></div></div>
+        <div class="diagram"><div class="mstack">
+          <div class="mlayers">
+            <div class="mlayer"><b>Global memory</b><span>about you, preferences, style · all agents</span></div>
+            <div class="mlayer"><b>Workspace memory</b><span>stack, conventions, CLAUDE.md · agents in this workspace</span></div>
+            <div class="mlayer"><b>Agent memory</b><span>role-specific learnings · this agent only</span></div>
+            <div class="mlayer"><b>Task context</b><span>attached files, prior step outputs · this run</span></div>
+          </div>
+          <div class="bigarrow">→</div>
+          <div class="nb desk"><div class="nb-h">Context Composer</div><div class="nb-s">pinned items always · top-k by search (FTS5) · token budget · writes <code>agent.md</code> appended to the system prompt. Workspace <code>CLAUDE.md</code> is read by Claude Code natively.</div>
+            <div class="pills" style="margin-top:8px"><span>Suggest → you approve → saved</span><span>Edit / delete anytime</span><span>Per-scope read access</span></div></div>
+        </div></div>
+        <div class="grid g2" style="margin-top:12px">
+<pre class="tree"><span class="d">%APPDATA%\Orqivo\</span>  <span class="c">(macOS: ~/Library/Application Support/Orqivo)</span>
+├── orqivo.db              <span class="c">SQLite: agents, tasks, events, workflows, FTS index</span>
+├── <span class="d">memory/</span>
+│   ├── global.md
+│   ├── <span class="d">workspaces/</span>&lt;id&gt;.md
+│   └── <span class="d">agents/</span>&lt;id&gt;.md
+├── <span class="d">knowledge/</span>&lt;scope&gt;/…    <span class="c">uploaded docs (indexed locally)</span>
+├── <span class="d">runs/</span>&lt;task-id&gt;/          <span class="c">agent.md · mcp.json · settings.json · events.jsonl · artifacts/</span>
+└── <span class="d">logs/</span>
+<span class="d">&lt;workspace&gt;/</span>CLAUDE.md          <span class="c">workspace instructions (shared with plain Claude Code)</span>
+<span class="d">&lt;workspace&gt;/.orqivo/</span>          <span class="c">optional per-project config, git-ignorable</span></pre>
+          <div data-decision="memory_store"></div>
+        </div>
+      </section>
+
+      <!-- ============ TRUST ============ -->
+      <section class="sec" id="trust" data-toc="Data & trust boundaries">
+        <div class="sec-h"><div><div class="eyebrow">10 · Privacy</div><h2>Data &amp; trust boundaries</h2><p>The selling point in one picture: what stays on the device, what goes to Anthropic (directly, under the user’s account), and the little that goes to Orqivo.</p></div></div>
+        <div class="trust">
+          <div class="card"><h4>🔒 Stays on the device</h4><ul><li>Project files &amp; code</li><li>Agent instructions, memory, knowledge docs</li><li>Task history, events, diffs, audit log</li><li>API key &amp; integration tokens (OS keychain)</li><li>Workflow definitions &amp; run artifacts</li></ul></div>
+          <div class="card"><h4>➜ Goes to Anthropic (directly)</h4><ul><li>Prompts, agent instructions, selected memory</li><li>File contents the agent reads</li><li>Tool results the model needs</li></ul><p class="never" style="color:var(--ink-3)">Sent by the Claude runtime on the device, under the user’s own account and Anthropic’s terms.</p></div>
+          <div class="card"><h4>☁ Goes to Orqivo Cloud</h4><ul><li>Account email, device id, app version</li><li>Plan / entitlement checks</li><li>Template downloads</li><li>Opt-in anonymous feature counts</li><li>Later: E2E-encrypted sync blobs (unreadable by Orqivo)</li></ul><p class="never">Never: code, prompts, file contents, Claude credentials.</p></div>
+        </div>
+        <div class="grid g3" style="margin-top:14px">
+          <div class="card"><h4>App hardening</h4><p>Electron: <code>contextIsolation</code>, sandboxed renderer, no Node in UI, strict CSP, IPC schema validation (zod), signed &amp; notarized builds, signed auto-updates.</p></div>
+          <div class="card"><h4>Third-party code</h4><p>Custom MCP servers and community templates show exactly what they can do before install; first-party templates are signed; “verified” badge later.</p></div>
+          <div class="card"><h4>Data rights</h4><p>Export everything (JSON/Markdown), delete local data, delete account. Telemetry is a clear toggle.</p></div>
+        </div>
+        <div data-decision="telemetry" style="margin-top:14px"></div>
+      </section>
+
+      <!-- ============ DATA MODEL ============ -->
+      <section class="sec" id="datamodel" data-toc="Data model">
+        <div class="sec-h"><div><div class="eyebrow">11 · Data</div><h2>Data model</h2><p>Local SQLite holds the product. Cloud Postgres holds only account, plan and catalog data, and is designed for paid plans from day one.</p></div></div>
+        <div class="diagram"><div class="cap"><span>Local database · SQLite (desktop)</span><span>Mermaid ER</span></div>
+<pre class="mermaid">
+erDiagram
+  WORKSPACE ||--o{ WORKSPACE_FOLDER : has
+  WORKSPACE ||--o{ AGENT_ASSIGNMENT : includes
+  AGENT ||--o{ AGENT_ASSIGNMENT : "works in"
+  AGENT ||--o{ AGENT_TOOL : enables
+  MCP_SERVER ||--o{ AGENT_TOOL : provides
+  AGENT ||--o{ TASK : runs
+  WORKSPACE ||--o{ TASK : scopes
+  TASK ||--o{ TASK_EVENT : logs
+  TASK ||--o{ APPROVAL : requests
+  WORKFLOW ||--o{ WORKFLOW_RUN : executes
+  WORKFLOW_RUN ||--o{ TASK : "creates per agent node"
+  AGENT ||--o{ MEMORY : remembers
+  WORKSPACE ||--o{ MEMORY : remembers
+  WORKSPACE {
+    string id PK
+    string name
+    string root_path
+    text instructions
+  }
+  WORKSPACE_FOLDER {
+    string path
+    string access "none, read, write"
+  }
+  AGENT {
+    string id PK
+    string name
+    string role
+    text instructions
+    string permission_level
+    json policy
+    string template_id
+  }
+  TASK {
+    string id PK
+    string status
+    string trigger "manual, workflow, schedule"
+    string session_id
+    json usage_estimate
+  }
+  TASK_EVENT {
+    int seq
+    string type
+    json payload
+  }
+  APPROVAL {
+    string kind
+    string risk
+    string status
+    string decided_by
+  }
+  WORKFLOW {
+    string id PK
+    json trigger
+    json graph
+    int version
+  }
+  MEMORY {
+    string scope "global, workspace, agent"
+    text content
+    bool pinned
+    string source_task
+  }
+  MCP_SERVER {
+    string id PK
+    string kind "builtin, catalog, custom"
+    string command
+    json env_refs
+  }
+</pre><div class="mm-fallback">Offline: source shown.</div></div>
+        <div class="diagram"><div class="cap"><span>Cloud database · Postgres (Supabase)</span><span>Mermaid ER</span></div>
+<pre class="mermaid">
+erDiagram
+  USER ||--o{ DEVICE : uses
+  USER ||--o| SUBSCRIPTION : "has (Phase 3)"
+  PLAN ||--o{ SUBSCRIPTION : "billed as"
+  PLAN ||--o{ PLAN_FEATURE : grants
+  USER ||--o{ TEMPLATE_INSTALL : installs
+  TEMPLATE ||--o{ TEMPLATE_VERSION : versions
+  TEMPLATE_VERSION ||--o{ TEMPLATE_INSTALL : "installed as"
+  USER ||--o{ USAGE_DAILY : "reports (opt-in)"
+  USER ||--o{ SYNC_BLOB : "stores (Phase 3)"
+  USER {
+    uuid id PK
+    string email
+    string cohort "founding, beta, paid"
+    string plan_id "free_beta today"
+  }
+  PLAN {
+    string id PK "free_beta, free, pro, team"
+    int price_cents
+  }
+  PLAN_FEATURE {
+    string feature_key
+    int limit_value
+  }
+  SUBSCRIPTION {
+    string provider "paddle, stripe"
+    string status
+    date period_end
+  }
+  TEMPLATE {
+    string slug
+    string author
+    int price_cents "0 until Phase 3"
+  }
+  USAGE_DAILY {
+    date day
+    string metric
+    int count
+  }
+  SYNC_BLOB {
+    string kind
+    string ciphertext_url
+  }
+</pre><div class="mm-fallback">Offline: source shown.</div></div>
+        <div data-decision="local_db"></div>
+      </section>
+
+      <!-- ============ MONETIZATION ============ -->
+      <section class="sec" id="monetization" data-toc="Free now → paid later">
+        <div class="sec-h"><div><div class="eyebrow">12 · Business</div><h2>Free now → paid later</h2><p>Rule: <b>gate in one place, decide later.</b> Every feature asks <code>can(feature)</code> from day one. Today the plan is <code>free_beta</code> (everything on). Switching on paid plans is a config + billing change, not a refactor.</p></div></div>
+        <div class="grid g2">
+          <div class="diagram" style="margin:0"><div class="cap"><span>Entitlements</span><span>Mermaid</span></div>
+<pre class="mermaid">
+flowchart LR
+  subgraph CL["Orqivo Cloud"]
+    PL[("plans +<br/>plan_features")] --> ES["Entitlement service"]
+    SUB[("subscriptions<br/>Phase 3")] --> ES
+    BP["Billing webhook<br/>Phase 3"] --> SUB
+    ES --> TOK["Signed token<br/>plan, features, limits,<br/>cohort, expiry"]
+  end
+  subgraph DT["Desktop app"]
+    CA["Token cache<br/>14-day offline grace"] --> CAN{"can(feature)?"}
+    CNT["Local usage counters"] --> CAN
+    CAN -- yes --> RUN["Feature works"]
+    CAN -- no --> GATE["Plan gate UI<br/>hidden in free beta"]
+  end
+  TOK --> CA
+</pre><div class="mm-fallback">Offline: source shown.</div></div>
+<pre class="code"><span class="c">// packages/entitlements (shared by desktop + api)</span>
+<span class="kw">export const</span> PLANS = {
+  free_beta: { features: <span class="s">'*'</span>, limits: {} },        <span class="c">// today</span>
+  free: { features: [<span class="s">'agents'</span>, <span class="s">'workspaces'</span>, <span class="s">'approvals'</span>,
+                     <span class="s">'workflows.manual'</span>, <span class="s">'workflows.schedule'</span>],
+          limits: { activeSchedules: 3, historyDays: 30 } },
+  pro:  { features: <span class="s">'*'</span>, limits: { historyDays: 365 } },
+} <span class="kw">as const</span>;
+
+<span class="kw">export function</span> can(ent, feature, usage) {
+  <span class="kw">const</span> plan = PLANS[ent.plan];
+  <span class="kw">if</span> (plan.features !== <span class="s">'*'</span> &amp;&amp; !plan.features.includes(feature))
+    <span class="kw">return false</span>;
+  <span class="kw">return</span> withinLimits(plan.limits, usage);
+}
+<span class="c">// UI: &lt;Gate feature="workflows.events"&gt;…&lt;/Gate&gt;</span>
+<span class="c">// renders children, or the upgrade sheet (Phase 3 only)</span></pre>
+        </div>
+
+        <h3>What we build during the free phase so paid is easy later</h3>
+        <div class="grid g4">
+          <div class="card"><div class="k">Day 1</div><p><b>Accounts</b> with <code>cohort = founding</code> and <code>plan = free_beta</code> stored server-side.</p></div>
+          <div class="card"><div class="k">Day 1</div><p><b>Feature keys</b> on every gated feature + <code>&lt;Gate&gt;</code> component (renders nothing special while free).</p></div>
+          <div class="card"><div class="k">Day 1</div><p><b>Local usage counters</b> (agents, schedules, runs, history) shown on the Plan page with ∞ limits.</p></div>
+          <div class="card"><div class="k">Beta</div><p><b>Pro waitlist + 3 pricing questions</b> on the Plan page and website, which gives real willingness-to-pay data.</p></div>
+        </div>
+        <div class="callout"><span class="ci">ℹ</span><div><p><b>Never paywall safety or trust:</b> permission levels, approvals, Stop all, protected paths and the local audit log stay free forever. Charge for things with real cost or team value: sync, cloud runners, event triggers, longer history, team sharing, premium templates.</p></div></div>
+
+        <h3>Plan matrix (generated from your scope board)</h3>
+        <p class="sub" style="margin-bottom:10px">Change a feature’s phase in <a href="#roadmap">Roadmap &amp; scope board</a> and this matrix updates.</p>
+        <div class="plan-matrix" id="plan-matrix"></div>
+
+        <h3>Monetization decisions</h3>
+        <div data-decisions-group="Monetization (later)"></div>
+      </section>
+
+      <!-- ============ STACK ============ -->
+      <section class="sec" id="stack" data-toc="Tech stack">
+        <div class="sec-h"><div><div class="eyebrow">13 · Stack</div><h2>Tech stack</h2><p>Boring, proven choices so effort goes into the product. Pick or override each one.</p></div></div>
+        <div data-decisions-group="Tech stack"></div>
+        <h3>Supporting tools (my defaults; add a note to change)</h3>
+        <div class="tscroll"><table class="t">
+          <tr><th>Need</th><th>Choice</th><th>Why</th></tr>
+          <tr><td>Agent runtime (mode A)</td><td><b>@anthropic-ai/claude-agent-sdk</b></td><td>Claude Code’s harness as a library: tools, hooks, permissions, sessions, MCP</td></tr>
+          <tr><td>Terminal view</td><td>xterm.js + node-pty</td><td>Standard; renders raw sessions</td></tr>
+          <tr><td>Diff viewer</td><td>Monaco diff editor</td><td>Same as VS Code</td></tr>
+          <tr><td>Desktop packaging &amp; updates</td><td>electron-builder + electron-updater</td><td>Code signing, delta updates, GitHub/S3 feeds</td></tr>
+          <tr><td>Website &amp; web account</td><td>Next.js on Vercel</td><td>Shares UI package with the app</td></tr>
+          <tr><td>Validation &amp; contracts</td><td>zod (IPC, events, templates, workflows)</td><td>One schema, typed everywhere</td></tr>
+          <tr><td>Tests</td><td>Vitest (unit) + Playwright (Electron E2E) + contract tests on runtime events</td><td>Catches CLI/SDK changes early</td></tr>
+          <tr><td>Crash reports / analytics</td><td>Sentry (opt-in) + PostHog (opt-in, no content)</td><td>Free tiers cover the beta</td></tr>
+        </table></div>
+      </section>
+
+      <!-- ============ REPO ============ -->
+      <section class="sec" id="repo" data-toc="Repository structure">
+        <div class="sec-h"><div><div class="eyebrow">14 · Code</div><h2>Repository structure</h2><p>The proposed monorepo for when coding starts. Today this folder only holds <code>docs/</code>. The core logic lives in plain TypeScript packages, so it’s testable without Electron.</p></div></div>
+        <div class="grid g2">
+<pre class="tree"><span class="d">orqivo/</span>
+├── <span class="d">apps/</span>
+│   ├── <span class="d">desktop/</span>              <span class="c">Electron app</span>
+│   │   ├── <span class="d">src/main/</span>           <span class="c">boots Local Core, IPC handlers, tray</span>
+│   │   ├── <span class="d">src/preload/</span>        <span class="c">typed contextBridge API</span>
+│   │   └── <span class="d">src/renderer/</span>       <span class="c">React UI (pages, features)</span>
+│   ├── <span class="d">web/</span>                  <span class="c">Next.js: website, docs, account, billing later</span>
+│   └── <span class="d">api/</span>                  <span class="c">Supabase edge functions: entitlements,</span>
+│                             <span class="c">templates, telemetry, billing webhooks</span>
+├── <span class="d">packages/</span>
+│   ├── <span class="d">core/</span>                 <span class="c">orchestrator, policy, workflow engine, memory</span>
+│   ├── <span class="d">runtime/</span>              <span class="c">adapters: agent-sdk, claude-cli, cloud</span>
+│   ├── <span class="d">mcp-servers/</span>          <span class="c">orqivo-approvals, orqivo-memory, orqivo-tasks</span>
+│   ├── <span class="d">db/</span>                   <span class="c">Drizzle schemas: sqlite (local) + postgres (cloud)</span>
+│   ├── <span class="d">entitlements/</span>         <span class="c">plans, feature keys, can()</span>
+│   ├── <span class="d">templates/</span>            <span class="c">first-party agents, teams, workflows</span>
+│   ├── <span class="d">ui/</span>                   <span class="c">shared components (shadcn/ui)</span>
+│   └── <span class="d">shared/</span>               <span class="c">types, zod schemas, event contracts</span>
+├── <span class="d">docs/</span>                     <span class="c">← you are here</span>
+│   ├── ARCHITECTURE.html
+│   ├── <span class="d">assets/</span>               <span class="c">css + js for this page</span>
+│   ├── <span class="d">decisions/</span>DECISIONS.md  <span class="c">your choices + notes (Claude reads)</span>
+│   └── <span class="d">references/</span>           <span class="c">ui-inspiration screenshots</span>
+├── CLAUDE.md                 <span class="c">instructions for Claude in this repo</span>
+├── README.md
+├── pnpm-workspace.yaml · turbo.json · tsconfig.base.json</pre>
+          <div>
+            <div class="card" style="margin-bottom:12px"><h4>Template package format</h4>
+<pre class="code" style="margin-top:8px"><span class="c">// packages/templates/full-stack-team/manifest.json</span>
+{ <span class="s">"id"</span>: <span class="s">"full-stack-team"</span>, <span class="s">"version"</span>: <span class="s">"1.0.0"</span>, <span class="s">"price"</span>: 0,
+  <span class="s">"agents"</span>: [<span class="s">"dev-assistant"</span>, <span class="s">"code-reviewer"</span>, <span class="s">"tester"</span>, <span class="s">"docs-writer"</span>],
+  <span class="s">"workflows"</span>: [<span class="s">"pr-review"</span>, <span class="s">"nightly-tests"</span>],
+  <span class="s">"requires"</span>: { <span class="s">"tools"</span>: [<span class="s">"github"</span>, <span class="s">"terminal"</span>] },
+  <span class="s">"permissions"</span>: { <span class="s">"dev-assistant"</span>: <span class="s">"assisted"</span>, <span class="s">"code-reviewer"</span>: <span class="s">"readonly"</span> },
+  <span class="s">"signature"</span>: <span class="s">"…"</span> }</pre></div>
+            <div data-decision="repo_tool"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ROADMAP ============ -->
+      <section class="sec" id="roadmap" data-toc="Roadmap & scope board">
+        <div class="sec-h"><div><div class="eyebrow">15 · Plan</div><h2>Roadmap &amp; scope board</h2><p>Rough phases (durations are guesses for a small team). Move features between phases below; counts and the plan matrix update live.</p></div></div>
+        <div class="tl">
+          <div class="ph"><div class="k">Phase 0 · ~4 weeks</div><h4>Validate &amp; de-risk</h4><ul><li>Accept Commercial Terms; ask Anthropic about mode C</li><li>Spike: Agent SDK adapter + approval round-trip</li><li>Spike: stream events → UI</li><li>10 interviews with target users</li></ul></div>
+          <div class="ph now"><div class="k">Phase 1 · months 1–3</div><h4>Free beta (MVP)</h4><ul><li><b><span data-count="mvp">0</span></b> features</li><li>plan = free_beta, cohort = founding</li><li>Windows + macOS installers</li><li>Pro waitlist + opt-in telemetry</li></ul><div class="price"><span class="tag ok">$0 · everything unlocked</span></div></div>
+          <div class="ph"><div class="k">Phase 2 · months 4–6</div><h4>Free v1.x</h4><ul><li><b><span data-count="v1">0</span></b> more features</li><li>Workflows, integrations, community templates</li><li>Announce pricing + founding perk</li></ul><div class="price"><span class="tag">still free</span></div></div>
+          <div class="ph"><div class="k">Phase 3 · month 7+</div><h4>Paid launch</h4><ul><li><b><span data-count="paid">0</span></b> paid features switched on</li><li>Billing, Free / Pro / Team plans</li><li>30-day notice, founding discount applied</li></ul><div class="price"><span class="tag warn">Free stays free</span></div></div>
+        </div>
+        <div data-decision="platforms" style="margin-top:16px"></div>
+        <h3>Scope board</h3>
+        <p class="sub" style="margin-bottom:10px">Click a phase for each feature. “changed” marks your edits; all of it is exported for Claude.</p>
+        <div id="scope-board"></div>
+      </section>
+
+      <!-- ============ RISKS ============ -->
+      <section class="sec" id="risks" data-toc="Risks & open questions">
+        <div class="sec-h"><div><div class="eyebrow">16 · Risks</div><h2>Risks &amp; open questions</h2><p>What could sink or slow the product, and the plan for each.</p></div></div>
+        <div class="tscroll"><table class="t">
+          <tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+          <tr><td><b>Subscription path not allowed</b></td><td>“Use your Claude plan” promise breaks</td><td>API key is the default; mode C behind a flag; ask Anthropic for approval; no “use your Pro plan” marketing until confirmed.</td></tr>
+          <tr><td><b>Runtime changes</b> (CLI flags, event schema)</td><td>Sessions break after an update</td><td>Agent SDK as primary; supported-version range; contract tests in CI; “unsupported version” UI.</td></tr>
+          <tr><td><b>Users hit rate limits / costs</b></td><td>Parallel agents feel broken or expensive</td><td>Concurrency cap + queue, run caps, usage estimates, warnings before big runs.</td></tr>
+          <tr><td><b>Agent damages files or leaks data</b></td><td>Loss of trust, which is the whole product</td><td>Read-only default, git checkpoints, protected paths, approvals, audit log, Stop all.</td></tr>
+          <tr><td><b>Prompt injection</b> via web / email / issues</td><td>Unwanted external actions</td><td>External sends always need approval; least-privilege MCP; secrets never in prompts.</td></tr>
+          <tr><td><b>Anthropic ships overlapping features</b></td><td>Differentiation shrinks</td><td>Focus on multi-agent ops, workflows, templates, cross-project control; stay runtime-agnostic.</td></tr>
+          <tr><td><b>Malicious MCP servers / templates</b></td><td>Security incident</td><td>Show permissions on install, signed first-party templates, verified badges, review queue.</td></tr>
+          <tr><td><b>Free-phase costs</b></td><td>Burn without revenue</td><td>Local-first, thin cloud, free tiers (Supabase, Vercel, Sentry, PostHog), CDN for templates.</td></tr>
+          <tr><td><b>Windows specifics</b></td><td>Support load</td><td>System check with fix-it steps for Claude Code’s Windows requirements (check Anthropic’s current setup docs), path handling tests.</td></tr>
+        </table></div>
+        <h3>Open questions for you</h3>
+        <ul class="clean">
+          <li>Who exactly is the first user: developers only, or also non-technical business users from day one? (Changes onboarding, default view and templates.)</li>
+          <li>Is the product name <b>Orqivo</b> final? Domain + trademark check needed before the website.</li>
+          <li>Do you want a mobile remote (approve &amp; monitor from phone) early, or only as a paid feature later?</li>
+          <li>Should cloud runners be part of Pro, or a separate usage-based add-on?</li>
+        </ul>
+      </section>
+
+      <!-- =========================================================== -->
+      <div class="part" id="part-wf" data-toc="Part 2 · Wireframes"><div class="eyebrow">Part 2</div><h2>Wireframes</h2><p>Lo-fi screens for every feature, not the final design. Numbered pink pins match the notes under each screen. Options above a screen redraw it live. On small screens, scroll each wireframe sideways.</p></div>
+
+      <div id="wireframes"></div>
+
+      <section class="sec" id="components" data-toc="Component library">
+        <div class="sec-h"><div><div class="eyebrow">Building blocks</div><h2>Component library</h2><p>Reusable pieces the screens are made of. Names are suggestions for the React components in <code>packages/ui</code>.</p></div></div>
+        <div class="comp-grid" id="components"></div>
+      </section>
+
+      <!-- =========================================================== -->
+      <div class="part" id="part-dec" data-toc="Part 3 · Decisions & notes"><div class="eyebrow">Part 3</div><h2>Decisions &amp; notes</h2><p>Everything you chose and wrote, in one place. This is exactly what “Save for Claude” exports.</p></div>
+
+      <section class="sec" id="decisions" data-toc="All decisions">
+        <div class="sec-h"><div><div class="eyebrow">Summary</div><h2>All decisions</h2><p>Confirmed = you clicked it. Default = my recommendation, still open. UI &amp; UX choices also live above each wireframe.</p></div></div>
+        <div id="decision-summary"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px">
+          <button class="b-btn sm" id="btn-reset">↺ Reset choices to recommendations</button>
+          <button class="b-btn sm ghost" id="btn-forget">Forget save location</button>
+        </div>
+        <div id="all-decisions"></div>
+      </section>
+
+      <section class="sec" id="general" data-toc="Notes">
+        <div class="sec-h"><div><div class="eyebrow">For Claude</div><h2>Notes</h2><p>All open notes from every section. Add general notes here (ideas, changes, questions). Claude follows open notes; mark them done when handled.</p></div></div>
+        <div id="all-notes" style="display:grid;gap:8px"></div>
+      </section>
+
+      <p class="sub" style="margin-top:60px;font-size:12.5px">Orqivo architecture v0.1 · generated 29 Nov 2026 · Files: <code>docs/ARCHITECTURE.html</code>, <code>docs/assets/*</code>. Edit <code>docs/assets/data.js</code> to add decisions, options, features or pages.</p>
+    </main>
+  </div>
+</div>
+
+<!-- ============ NOTES DRAWER ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Notes">
+  <div class="dr-h"><h3>Notes for Claude</h3><span style="flex:1"></span><button class="b-btn sm ghost" id="drawer-close" aria-label="Close">✕</button></div>
+  <div class="dr-body">
+    <div class="filters" id="note-filters"><button data-f="open" class="on">Open</button><button data-f="done">Done</button><button data-f="all">All</button><button id="note-secfilter" style="display:none"></button></div>
+    <div id="note-list"></div>
+  </div>
+  <div class="dr-foot">
+    <div class="row"><select id="n-sec" aria-label="Section"></select><select id="n-type" aria-label="Type" style="max-width:150px"></select></div>
+    <div id="n-ref" style="font-size:12px;color:var(--accent-ink)"></div>
+    <textarea id="n-text" placeholder="Write a note, change request or question. Claude reads and follows every open note."></textarea>
+    <div class="row"><span style="font-size:12px;color:var(--ink-3)">Ctrl + Enter to add</span><span style="flex:1"></span><button class="b-btn pri" id="n-add">Add note</button></div>
+  </div>
+</aside>
+<div class="lightbox" id="lightbox"><img alt=""></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/wireframes.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
