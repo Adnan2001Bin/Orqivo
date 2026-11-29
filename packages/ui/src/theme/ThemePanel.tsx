@@ -8,18 +8,30 @@ import { isHexColor } from './color';
 import { ACCENTS, ACCENT_IDS, SKINS, accentColor, type Skin, type ThemeSettings } from './presets';
 import { useTheme } from './ThemeProvider';
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({
+  label,
+  styleDefault,
+  children,
+}: {
+  label: string;
+  /** What “From style” means for this part under the current style. */
+  styleDefault?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
         {label}
+        {styleDefault ? (
+          <span className="font-normal normal-case tracking-normal"> · style: {styleDefault}</span>
+        ) : null}
       </span>
       {children}
     </div>
   );
 }
 
-const fromStyle = (part: string) => `From style (${part})`;
+const FROM_STYLE = 'From style';
 
 /** Every theme switch in one panel: style, mode, accent and the per-part overrides. Used by the
  *  /dev/ui gallery (in-app Theme studio) and later by Settings › Appearance. */
@@ -101,55 +113,55 @@ export function ThemePanel({ className }: { className?: string }) {
           </Button>
         </form>
       </Row>
-      <Row label="Display font">
+      <Row label="Display font" styleDefault={skin.font}>
         <Segmented
           aria-label="Display font"
           size="sm"
           value={settings.font}
           onValueChange={set('font')}
           options={[
-            { value: 'auto', label: fromStyle(skin.font) },
+            { value: 'auto', label: FROM_STYLE },
             { value: 'wide', label: 'Wide' },
             { value: 'grotesk', label: 'Grotesk' },
             { value: 'inter', label: 'Inter' },
           ]}
         />
       </Row>
-      <Row label="Corners">
+      <Row label="Corners" styleDefault={skin.radius}>
         <Segmented
           aria-label="Corners"
           size="sm"
           value={settings.radius}
           onValueChange={set('radius')}
           options={[
-            { value: 'auto', label: fromStyle(skin.radius) },
+            { value: 'auto', label: FROM_STYLE },
             { value: 'pill', label: 'Pill' },
             { value: 'soft', label: 'Soft' },
             { value: 'sharp', label: 'Sharp' },
           ]}
         />
       </Row>
-      <Row label="Effects">
+      <Row label="Effects" styleDefault={skin.effects}>
         <Segmented
           aria-label="Effects"
           size="sm"
           value={settings.effects}
           onValueChange={set('effects')}
           options={[
-            { value: 'auto', label: fromStyle(skin.effects) },
+            { value: 'auto', label: FROM_STYLE },
             { value: 'glow', label: 'Glow' },
             { value: 'flat', label: 'Flat' },
           ]}
         />
       </Row>
-      <Row label="Heading case">
+      <Row label="Heading case" styleDefault={skin.headingCase}>
         <Segmented
           aria-label="Heading case"
           size="sm"
           value={settings.headingCase}
           onValueChange={set('headingCase')}
           options={[
-            { value: 'auto', label: fromStyle(skin.headingCase) },
+            { value: 'auto', label: FROM_STYLE },
             { value: 'upper', label: 'UPPER' },
             { value: 'sentence', label: 'Sentence' },
           ]}
