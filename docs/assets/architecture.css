@@ -15,6 +15,7 @@
   --ink-2: #b2bbca;
   --ink-3: #7c869a;
   --accent: #7c5cff;
+  --accent-fg: #ffffff;
   --ok: #22c55e;
   --warn: #f59e0b;
   --bad: #ef4444;
@@ -93,7 +94,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Buttons ---------- */
 .b-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
 .b-btn:hover { background: var(--surface-2); border-color: var(--ink-3); }
-.b-btn.pri { background: var(--accent); border-color: transparent; color: #fff; }
+.b-btn.pri { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
 .b-btn.pri:hover { filter: brightness(1.08); }
 .b-btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
 .b-btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
@@ -339,7 +340,7 @@ pre.mermaid svg { max-width: 100%; height: auto; }
 .seg button { border: 0; background: transparent; padding: 4px 10px; font-size: 11.5px; color: var(--ink-3); cursor: pointer; border-right: 1px solid var(--line); white-space: nowrap; }
 .seg button:last-child { border-right: 0; }
 .seg button:hover { color: var(--ink); background: var(--surface-2); }
-.seg button.on[data-v="mvp"] { background: color-mix(in oklab, var(--accent) 85%, black); color: #fff; }
+.seg button.on[data-v="mvp"] { background: var(--accent); color: var(--accent-fg); }
 .seg button.on[data-v="v1"] { background: color-mix(in oklab, var(--info) 70%, black); color: #fff; }
 .seg button.on[data-v="paid"] { background: color-mix(in oklab, var(--warn) 80%, black); color: #fff; }
 .seg button.on[data-v="later"] { background: var(--surface-3); color: var(--ink); }
@@ -403,7 +404,7 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 /* =====================================================================
    WIREFRAME KIT  (.wf …)  — lo-fi, not final design
    ===================================================================== */
-.wf { --w-bg: #0e1117; --w-panel: #141922; --w-panel-2: #1a202b; --w-line: #283040; --w-ink: #d9dee8; --w-ink-2: #8e97a9; --w-bar: #283041; --w-acc: var(--accent);
+.wf { --w-bg: #0e1117; --w-panel: #141922; --w-panel-2: #1a202b; --w-line: #283040; --w-ink: #d9dee8; --w-ink-2: #8e97a9; --w-bar: #283041; --w-acc: var(--accent); --w-acc-fg: var(--accent-fg);
   min-width: 1060px; border-radius: 12px; overflow: hidden; background: var(--w-bg); color: var(--w-ink); font: 12px/1.45 var(--font); border: 1px solid var(--w-line); box-shadow: var(--shadow); position: relative; }
 .wf.light { --w-bg: #f5f6f8; --w-panel: #ffffff; --w-panel-2: #f0f2f5; --w-line: #dde2ea; --w-ink: #1b212c; --w-ink-2: #687286; --w-bar: #e2e6ec; }
 .wf.future { outline: 2px dashed color-mix(in oklab, var(--warn) 60%, transparent); outline-offset: 4px; }
@@ -418,11 +419,11 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 .wf .appg.nav-sidebar { grid-template-columns: 196px minmax(0, 1fr); }
 .wf .appg.nav-rail { grid-template-columns: 56px minmax(0, 1fr); }
 .wf .appg.nav-top { grid-template-columns: minmax(0, 1fr); }
-.wf .appg.tall { height: 720px; }
+.wf .appg.tall { height: 790px; }
 .wf .mainc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .wf .side { background: var(--w-panel); border-right: 1px solid var(--w-line); display: flex; flex-direction: column; padding: 10px 8px; gap: 1px; min-height: 0; }
 .wf .side .logo, .wf .rail .logo { display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px; font-weight: 700; font-size: 13px; }
-.wf .lgo { width: 22px; height: 22px; border-radius: 7px; background: var(--w-acc); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; flex: none; }
+.wf .lgo { width: 22px; height: 22px; border-radius: 7px; background: var(--w-acc); display: grid; place-items: center; color: var(--w-acc-fg); font-size: 11px; font-weight: 800; flex: none; }
 .wf .side .grp { font: 600 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--w-ink-2); padding: 10px 8px 4px; opacity: .8; }
 .wf .nav { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; color: var(--w-ink-2); font-size: 12px; white-space: nowrap; }
 .wf .nav.on { background: color-mix(in oklab, var(--w-acc) 18%, transparent); color: var(--w-ink); box-shadow: inset 2px 0 0 var(--w-acc); }
@@ -474,7 +475,7 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 .wf .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .wf .g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .wf .btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--w-line); background: var(--w-panel-2); font-size: 11px; font-weight: 550; white-space: nowrap; color: var(--w-ink); }
-.wf .btn.pri { background: var(--w-acc); border-color: transparent; color: #fff; }
+.wf .btn.pri { background: var(--w-acc); border-color: transparent; color: var(--w-acc-fg); }
 .wf .btn.ok { background: color-mix(in oklab, var(--ok) 80%, black); border-color: transparent; color: #fff; }
 .wf .btn.danger { background: transparent; border-color: color-mix(in oklab, var(--bad) 55%, transparent); color: color-mix(in oklab, var(--bad) 80%, var(--w-ink)); }
 .wf .btn.ghost { background: transparent; border-color: transparent; color: var(--w-ink-2); }
@@ -630,3 +631,138 @@ b.pin { display: inline-grid; place-items: center; width: 19px; height: 19px; bo
 .wf .btn, .wf .chip, .wf .sel, .wf .pillt, .wf .tg, .wf .rt, .wf .stopall { flex-shrink: 0; }
 .wf .stream > * { flex-shrink: 0; }
 .wf .nowrap { white-space: nowrap; }
+
+/* ---------- graphite (monochrome) accent: flips with the wireframe theme ---------- */
+:root[data-accent="graphite"] .wf { --w-acc: #ededed; --w-acc-fg: #0b0d12; }
+:root[data-accent="graphite"] .wf.light { --w-acc: #18181b; --w-acc-fg: #ffffff; }
+
+/* ---------- v0.2 wireframe pieces (from design refs 09–13) ---------- */
+.wf .wsw { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 0 0 4px; border: 1px solid var(--w-line); border-radius: 9px; background: var(--w-panel-2); }
+.wf .live { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 25%, transparent); flex: none; }
+.wf .tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--w-line); border-radius: 10px; background: var(--w-panel); min-width: 0; }
+.wf .tile > .ic { color: var(--w-ink-2); }
+.wf .hero { position: relative; overflow: hidden; border-radius: 14px; padding: 16px 18px; background: var(--w-acc); color: var(--w-acc-fg);
+  background-image: radial-gradient(circle at 82% 50%, transparent 0 70px, color-mix(in oklab, var(--w-acc-fg) 9%, transparent) 71px 72px, transparent 73px 108px, color-mix(in oklab, var(--w-acc-fg) 7%, transparent) 109px 110px, transparent 111px); }
+.wf .hero .big { font-size: 46px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.wf .hero .ring { color: var(--w-acc-fg); }
+.wf .hpill { align-self: flex-start; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: color-mix(in oklab, var(--w-acc-fg) 12%, transparent); }
+.wf .sess { border: 1px solid var(--w-line); border-radius: 9px; padding: 7px 9px; background: var(--w-panel-2); flex-shrink: 0; }
+.wf .sess.on { border-color: var(--w-acc); background: color-mix(in oklab, var(--w-acc) 10%, var(--w-panel-2)); box-shadow: inset 2px 0 0 var(--w-acc); }
+.wf .sugg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; font-size: 10.5px; padding: 4px 9px; border: 1px solid var(--w-line); border-radius: 8px; background: var(--w-panel); color: var(--w-ink); }
+.wf .ask { border: 1px solid color-mix(in oklab, var(--w-acc) 45%, var(--w-line)); background: color-mix(in oklab, var(--w-acc) 6%, var(--w-panel)); border-radius: 10px; padding: 10px 12px; }
+.wf .askopt { display: flex; align-items: center; gap: 9px; padding: 6px 9px; margin-top: 5px; border: 1px solid var(--w-line); border-radius: 8px; background: var(--w-panel); }
+.wf .askopt.on { border-color: var(--w-acc); }
+.wf .thumb { position: relative; height: 92px; border-radius: 8px; border: 1px solid var(--w-line); background: linear-gradient(160deg, var(--w-panel-2), var(--w-bg)); padding: 8px 10px; overflow: hidden; }
+.wf .thumb-md { position: absolute; right: 8px; bottom: 8px; font: 600 9px var(--mono); padding: 2px 6px; border-radius: 5px; background: var(--w-panel); border: 1px solid var(--w-line); color: var(--w-ink-2); }
+.wf .avstack { display: inline-flex; flex-shrink: 0; }
+.wf .avstack .av { box-shadow: 0 0 0 2px var(--w-panel); }
+.wf .avstack .av + .av { margin-left: -6px; }
+.wf .sring { width: 12px; height: 12px; border-radius: 50%; flex: none; display: inline-block; border: 2px solid var(--w-ink-2); }
+.wf .sring.s-run { border-color: var(--info); background: conic-gradient(var(--info) 0 60%, transparent 0); background-clip: content-box; padding: 1.5px; }
+.wf .sring.s-wait { border-color: var(--warn); background: conic-gradient(var(--warn) 0 35%, transparent 0); background-clip: content-box; padding: 1.5px; }
+.wf .sring.s-queue { border-style: dashed; }
+.wf .sring.s-fail { border-color: var(--bad); background: var(--bad); }
+.wf .sring.s-done { border-color: var(--ok); background: var(--ok); }
+.wf .prio { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; flex: none; }
+.wf .prio i { width: 3px; border-radius: 1px; background: var(--w-line); display: block; }
+.wf .prio i:nth-child(1) { height: 5px; } .wf .prio i:nth-child(2) { height: 8px; } .wf .prio i:nth-child(3) { height: 11px; }
+.wf .prio i.on { background: var(--w-ink-2); }
+.wf .grp-h { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: var(--w-panel-2); border-bottom: 1px solid var(--w-line); font-size: 11.5px; }
+.wf .trow { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border-bottom: 1px solid var(--w-line); min-width: 0; }
+.wf .trow.cur { background: color-mix(in oklab, var(--w-acc) 10%, transparent); }
+.wf .filter-chip { font-size: 11px; padding: 3px 9px; border: 1px dashed var(--w-line); border-radius: 7px; color: var(--w-ink-2); white-space: nowrap; }
+.wf .authb { font: 700 8.5px var(--mono); letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; background: color-mix(in oklab, var(--info) 14%, transparent); color: var(--info); white-space: nowrap; }
+.wf .spill { font-size: 9.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--w-panel-2); border: 1px solid var(--w-line); color: var(--w-ink-2); white-space: nowrap; }
+.wf .spill.on { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); border-color: transparent; }
+.wf .spill.bi { color: var(--w-acc); background: color-mix(in oklab, var(--w-acc) 12%, transparent); border-color: transparent; }
+.wf .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.wf .heat i { display: block; aspect-ratio: 1; border-radius: 3px; }
+
+/* =====================================================================
+   v0.3: one design system, two themes (dark + light)
+   Every wireframe reads the same tokens. Light is its own tuned set,
+   not an automatic flip. Charts: --w-c1 = main series, --bad = failures.
+   ===================================================================== */
+.wf { --w-c1: var(--w-acc); --w-c1-soft: color-mix(in oklab, var(--w-c1) 24%, transparent); --w-grid: color-mix(in oklab, var(--w-ink-2) 17%, transparent); }
+.wf.light {
+  --w-bg: #f6f7f9; --w-panel: #ffffff; --w-panel-2: #f2f4f7; --w-line: #e1e5ec; --w-ink: #141922; --w-ink-2: #5f6b7f; --w-bar: #e4e8ee;
+  --w-c1: color-mix(in oklab, var(--w-acc) 76%, #0b0d12);
+  --ok: #15803d; --warn: #b45309; --bad: #dc2626; --info: #0369a1; --teal: #0f766e;
+}
+.wf.light .chip.perm-x { color: #be185d; background: color-mix(in oklab, #be185d 10%, transparent); }
+.wf.light .nav .cnt { color: #fff; }
+.wf.light .term { background: #f6f8fa; color: #24292f; }
+.wf.light .term .o { color: #bc4c00; } .wf.light .term .g { color: #1a7f37; } .wf.light .term .m { color: #6e7781; } .wf.light .term .y { color: #9a6700; }
+.wf.light .panel, .wf.light .kpi, .wf.light .tile { box-shadow: 0 1px 2px rgba(20, 25, 34, .04); }
+.wf .hbar i { background: var(--w-c1); }
+.wf .btn.inv { background: var(--w-acc-fg); color: var(--w-acc); border-color: transparent; }
+
+/* page header (same on every page) + view tabs */
+.wf .phead { display: flex; align-items: center; gap: 10px; min-width: 0; flex: none; }
+.wf .pico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in oklab, var(--w-acc) 16%, transparent); color: var(--w-c1); }
+.wf .phead .h1 { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wf .phead .col > .mut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf .phead .live { margin-right: 5px; vertical-align: 1px; }
+.wf .vtabs { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 8px; border: 1px solid var(--w-line); border-radius: 10px; background: var(--w-panel); flex: none; min-width: 0; }
+.wf .vtabs .tab { padding: 11px 10px; display: inline-flex; align-items: center; gap: 5px; }
+.wf .vtabs .tab.on { box-shadow: inset 0 -2px 0 var(--w-c1); color: var(--w-ink); font-weight: 600; }
+.wf .vtabs > .sel { margin-right: 6px; }
+
+/* KPI card (title · number · caption · chip) */
+.wf .kpi { gap: 9px; padding: 11px 12px; }
+.wf .kpi .kt { font-size: 11.5px; font-weight: 600; color: var(--w-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf .kpi .v { font-size: 22px; line-height: 1.1; }
+.wf .kpi .d.m { color: var(--w-ink-2); }
+.wf .fchip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10px; font-weight: 600; white-space: nowrap; flex-shrink: 0; color: var(--w-c1); background: color-mix(in oklab, var(--w-acc) 13%, transparent); }
+.wf .fchip .ic { width: 11px; height: 11px; }
+
+/* chart kit */
+.wf .lgd { display: inline-flex; align-items: center; gap: 12px; font-size: 10.5px; color: var(--w-ink-2); white-space: nowrap; flex-shrink: 0; }
+.wf .lgd span { display: inline-flex; align-items: center; gap: 5px; }
+.wf .lgd i { width: 12px; height: 3px; border-radius: 2px; display: block; }
+.wf .vbc { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 20px; flex: 1; min-height: 120px; }
+.wf .vbc .yl { grid-row: 1; grid-column: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 9.5px; color: var(--w-ink-2); }
+.wf .vbc .plot { position: relative; grid-row: 1; grid-column: 2; margin: 8px 0 0 28px; }
+.wf .vbc .gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--w-grid); }
+.wf .vbc .gl span { position: absolute; left: -30px; width: 24px; top: -7px; text-align: right; font-size: 9.5px; color: var(--w-ink-2); }
+.wf .vbc .cols { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+.wf .vbc .cl { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; }
+.wf .vbc .cl.hov { background: color-mix(in oklab, var(--w-ink-2) 9%, transparent); }
+.wf .vbc .bar { width: 16px; background: var(--w-c1); border-radius: 4px 4px 0 0; position: relative; }
+.wf .vbc .tip { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--w-ink); color: var(--w-bg); font-size: 10px; font-weight: 600; white-space: nowrap; z-index: 2; }
+.wf .vbc .xl { grid-row: 2; grid-column: 2; margin-left: 28px; display: flex; }
+.wf .vbc .xl span { flex: 1; text-align: center; font-size: 10px; color: var(--w-ink-2); padding-top: 5px; white-space: nowrap; overflow: hidden; }
+.wf .donut { position: relative; flex: none; }
+.wf .donut svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.wf .donut .dc { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.wf .donut .dc b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.wf .donut .dc span { font-size: 10px; color: var(--w-ink-2); margin-top: 2px; }
+.wf .cout { border: 1px solid var(--w-line); border-radius: 9px; background: var(--w-panel-2); padding: 6px 11px; min-width: 128px; }
+.wf .cout b { display: block; font-size: 16px; font-weight: 750; line-height: 1.25; }
+.wf .cout span { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--w-ink-2); }
+.wf .cout span i { width: 8px; height: 8px; border-radius: 2px; display: block; flex: none; }
+.wf .hbc { display: flex; flex-direction: column; justify-content: center; flex: 1; min-height: 0; }
+.wf .hbc .hr { display: grid; grid-template-columns: 104px minmax(0, 1fr) 22px; align-items: center; gap: 8px; height: 30px; }
+.wf .hbc .trk { position: relative; height: 100%; }
+.wf .hbc .vg { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--w-grid); }
+.wf .hbc .hb { position: absolute; left: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 0 4px 4px 0; background: var(--w-c1); }
+.wf .hbc .hr.ax { height: 16px; }
+.wf .hbc .hr.ax .trk span { position: absolute; top: 1px; transform: translateX(-50%); font-size: 9.5px; color: var(--w-ink-2); }
+.wf .ac { display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto 18px; min-width: 0; }
+.wf .ac .yv { position: relative; }
+.wf .ac .yv span { position: absolute; right: 6px; transform: translateY(-50%); font-size: 9.5px; color: var(--w-ink-2); }
+.wf .ac .xl { display: flex; justify-content: space-between; font-size: 10px; color: var(--w-ink-2); padding-top: 4px; }
+.wf i.sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--w-line); display: block; flex: none; }
+
+/* doc: wireframe preview theme switch */
+.wf-bar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; font-size: 12px; color: var(--ink-3); }
+.part .wf-bar { justify-content: flex-start; margin: 14px 0 0; }
+.wft-l { font-weight: 600; color: var(--ink-2); }
+.wft { display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.wft button { border: 0; background: transparent; padding: 4px 11px; font: inherit; font-size: 12px; color: var(--ink-3); cursor: pointer; border-right: 1px solid var(--line); white-space: nowrap; }
+.wft button:last-child { border-right: 0; }
+.wft button:hover { color: var(--ink); background: var(--surface-2); }
+.wft button.on { background: var(--accent); color: var(--accent-fg); }
+.wft-n b { color: var(--ink-2); }
+.comp.wide { grid-column: span 2; }
+@media (max-width: 760px) { .comp.wide { grid-column: auto; } }

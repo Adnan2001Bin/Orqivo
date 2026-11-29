@@ -94,7 +94,7 @@
 
       <!-- ============ REFERENCES ============ -->
       <section class="sec" id="refs" data-toc="Reference screenshots">
-        <div class="sec-h"><div><div class="eyebrow">02 · Inspiration</div><h2>What I took from your reference images</h2><p>Your 8 screenshots, renamed and moved to <code>docs/references/ui-inspiration/</code>. Click an image to enlarge it. Each one maps to an Orqivo screen.</p></div></div>
+        <div class="sec-h"><div><div class="eyebrow">02 · Inspiration</div><h2>What I took from your reference images</h2><p>Your 14 screenshots (8 from the first round, 5 design refs from <code>designref/</code>, plus the analytics dashboard for Monitoring), renamed and moved to <code>docs/references/ui-inspiration/</code>. Click an image to enlarge it. Each one maps to an Orqivo screen.</p></div></div>
         <div class="refs" id="refs"></div>
       </section>
 
@@ -702,6 +702,8 @@ flowchart LR
           <tr><td>Validation &amp; contracts</td><td>zod (IPC, events, templates, workflows)</td><td>One schema, typed everywhere</td></tr>
           <tr><td>Tests</td><td>Vitest (unit) + Playwright (Electron E2E) + contract tests on runtime events</td><td>Catches CLI/SDK changes early</td></tr>
           <tr><td>Crash reports / analytics</td><td>Sentry (opt-in) + PostHog (opt-in, no content)</td><td>Free tiers cover the beta</td></tr>
+          <tr><td>Design tokens &amp; themes</td><td>CSS variables in <code>packages/ui/tokens.css</code> (dark + light sets), read by Tailwind; <code>data-theme</code> on <code>&lt;html&gt;</code>, “Follow system” via <code>prefers-color-scheme</code></td><td>One token set drives every screen, chart and the website, so both themes stay consistent</td></tr>
+          <tr><td>Charts</td><td>Recharts wrapped in <code>packages/ui/charts</code> (bar, donut, area, sparkline) using the token palette</td><td>Same chart style everywhere: accent = main series, red = failures, tooltips + table view</td></tr>
         </table></div>
       </section>
 
@@ -789,13 +791,13 @@ flowchart LR
       </section>
 
       <!-- =========================================================== -->
-      <div class="part" id="part-wf" data-toc="Part 2 · Wireframes"><div class="eyebrow">Part 2</div><h2>Wireframes</h2><p>Lo-fi screens for every feature, not the final design. Numbered pink pins match the notes under each screen. Options above a screen redraw it live. On small screens, scroll each wireframe sideways.</p></div>
+      <div class="part" id="part-wf" data-toc="Part 2 · Wireframes"><div class="eyebrow">Part 2</div><h2>Wireframes</h2><p>Lo-fi screens for every feature, not the final design. Numbered pink pins match the notes under each screen. Options above a screen redraw it live. On small screens, scroll each wireframe sideways.</p><p style="margin-top:6px">Every screen uses one design system: the same tokens, page header, cards and chart style, in a <b>dark</b> and a <b>light</b> theme. Switch the preview here or above any screen.</p><div class="wf-bar" data-wft></div></div>
 
       <div id="wireframes"></div>
 
       <section class="sec" id="components" data-toc="Component library">
         <div class="sec-h"><div><div class="eyebrow">Building blocks</div><h2>Component library</h2><p>Reusable pieces the screens are made of. Names are suggestions for the React components in <code>packages/ui</code>.</p></div></div>
-        <div class="comp-grid" id="components"></div>
+        <div class="comp-grid" id="comp-grid"></div>
       </section>
 
       <!-- =========================================================== -->
@@ -816,7 +818,7 @@ flowchart LR
         <div id="all-notes" style="display:grid;gap:8px"></div>
       </section>
 
-      <p class="sub" style="margin-top:60px;font-size:12.5px">Orqivo architecture v0.1 · generated 29 Nov 2026 · Files: <code>docs/ARCHITECTURE.html</code>, <code>docs/assets/*</code>. Edit <code>docs/assets/data.js</code> to add decisions, options, features or pages.</p>
+      <p class="sub" style="margin-top:60px;font-size:12.5px">Orqivo architecture v0.3 · updated 29 Nov 2026: Monitoring dashboard (ref 14), one design system in dark + light · Files: <code>docs/ARCHITECTURE.html</code>, <code>docs/assets/*</code>. Edit <code>docs/assets/data.js</code> to add decisions, options, features or pages.</p>
     </main>
   </div>
 </div>

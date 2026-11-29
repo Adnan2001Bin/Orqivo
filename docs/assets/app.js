@@ -32,17 +32,50 @@
     if (v && optionsOf(d).some((o) => o.id === v)) return v;
     return recOf(d);
   }
-  const S = { d: choice };
+  const S = { d: choice, theme: () => wfTheme() };
+
+  /* Wireframe preview theme: Auto follows the App theme decision (Follow system → this page's theme); Dark/Light force one. */
+  const WFT_KEY = 'orqivo-arch-wftheme';
+  let wfPref = 'auto';
+  try { wfPref = localStorage.getItem(WFT_KEY) || 'auto'; } catch (e) { /* private mode */ }
+  function wfTheme() {
+    if (wfPref === 'dark' || wfPref === 'light') return wfPref;
+    const t = choice('ui_theme');
+    if (t === 'dark' || t === 'light') return t;
+    return isDark() ? 'dark' : 'light';
+  }
+  function renderWfThemeControls() {
+    const eff = wfTheme();
+    const why = wfPref !== 'auto' ? 'manual preview' : choice('ui_theme') === 'system' ? 'App theme = Follow system, so it follows this page' : 'from the App theme decision';
+    $$('[data-wft]').forEach((el) => {
+      el.innerHTML = `<span class="wft-l">Preview</span><span class="wft">${[['auto', 'Auto'], ['dark', '☾ Dark'], ['light', '☀ Light']].map(([v, t]) => `<button type="button" data-wftv="${v}" class="${wfPref === v ? 'on' : ''}" aria-pressed="${wfPref === v}">${t}</button>`).join('')}</span><span class="wft-n">Showing <b>${eff}</b> · ${why}</span>`;
+    });
+  }
   const phaseOf = (fid, def) => st.scope[fid] || def;
   const secTitle = (id) => (ORQ.SECTIONS.find((s) => s[0] === id) || [id, id])[1];
 
   /* ---------------- live effects ---------------- */
-  const ACCENTS = { violet: '#7c5cff', ember: '#f26b2a', mint: '#10b981', blue: '#3b82f6' };
+  const ACCENTS = { violet: '#7c5cff', ember: '#f26b2a', mint: '#10b981', blue: '#3b82f6', lime: '#c6f432' };
+  // Readable text on top of the accent: dark text on light accents (lime, graphite in dark mode), white otherwise.
+  function fgFor(color) {
+    try {
+      const el = document.createElement('i'); el.style.color = color; document.body.appendChild(el);
+      const m = getComputedStyle(el).color.match(/[\d.]+/g); el.remove();
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const L = 0.2126 * lin(+m[0]) + 0.7152 * lin(+m[1]) + 0.0722 * lin(+m[2]);
+      return L > 0.42 ? '#0b0d12' : '#ffffff';
+    } catch (e) { return '#ffffff'; }
+  }
   function applyLive() {
     const a = choice('brand_accent');
+    const root = document.documentElement;
     let color = ACCENTS[a];
+    if (a === 'graphite') color = isDark() ? '#ededed' : '#18181b';
     if (!color) { const o = (st.custom.brand_accent || []).find((x) => x.id === a); if (o && window.CSS && CSS.supports('color', o.label.trim())) color = o.label.trim(); }
-    document.documentElement.style.setProperty('--accent', color || ACCENTS.violet);
+    color = color || ACCENTS.violet;
+    root.style.setProperty('--accent', color);
+    root.style.setProperty('--accent-fg', fgFor(color));
+    if (a === 'graphite') root.dataset.accent = 'graphite'; else delete root.dataset.accent;
   }
 
   /* ---------------- decision cards ---------------- */
@@ -90,6 +123,7 @@
     host.innerHTML = ORQ.PAGES.map((p, i) => `<section class="sec wfsec" id="${p.id}">
       <div class="sec-h"><div><div class="eyebrow">Wireframe ${String(i + 1).padStart(2, '0')} · ${esc(p.screen)}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p></div></div>
       ${p.decisions.length ? `<div class="inline-decisions">${p.decisions.map((id) => `<div data-decision="${id}" data-compact="1"></div>`).join('')}</div>` : ''}
+      <div class="wf-bar" data-wft></div>
       <div class="wf-scroll" data-wf="${p.key}"></div>
       <div class="wf-variant-note" data-vnote="${p.id}"></div>
       <ul class="wf-ann">${p.ann.map((a, k) => `<li><b class="pin">${k + 1}</b><span><strong>${esc(a[0])}</strong>: ${esc(a[1])}</span></li>`).join('')}</ul>
@@ -104,8 +138,9 @@
       const parts = p.decisions.map((id) => { const d = DEC(id); const o = optionsOf(d).find((x) => x.id === choice(id)); return `${d.title}: <b>${esc(o ? o.label : '')}</b>${o && o.custom ? ' (your option, so the wireframe shows the default layout)' : ''}`; });
       el.innerHTML = parts.length ? `Showing → ${parts.join(' · ')}. Pick another option above and the wireframe redraws.` : '';
     });
-    const comp = $('#components');
-    if (comp) comp.innerHTML = WF.components(S).map(([t, d, html, name]) => `<div class="comp"><div class="stage">${html}</div><div class="bd"><h4>${esc(t)}</h4>${esc(d)} <code>${esc(name)}</code></div></div>`).join('');
+    const comp = $('#comp-grid');
+    renderWfThemeControls();
+    if (comp) comp.innerHTML = WF.components(S).map(([t, d, html, name, wide]) => `<div class="comp ${wide ? 'wide' : ''}"><div class="stage">${html}</div><div class="bd"><h4>${esc(t)}</h4>${esc(d)} <code>${esc(name)}</code></div></div>`).join('');
   }
 
   /* ---------------- scope board ---------------- */
@@ -381,6 +416,8 @@
   function setTheme(t) {
     if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
     try { t ? localStorage.setItem(THEME_KEY, t) : localStorage.removeItem(THEME_KEY); } catch (e) { /* ignore */ }
+    applyLive();
+    renderWireframes();
     renderMermaid();
   }
 
@@ -427,6 +464,8 @@
       if (na.dataset.nact === 'edit') { openDrawer(n.sec, n.ref); editingId = nid; $('#n-text').value = n.text; $('#n-type').value = n.type; $('#n-add').textContent = 'Save changes'; }
       return;
     }
+    const wv = t.closest('[data-wftv]');
+    if (wv) { wfPref = wv.dataset.wftv; try { localStorage.setItem(WFT_KEY, wfPref); } catch (er) { /* ignore */ } renderWireframes(); return; }
     const lb = t.closest('[data-lightbox]');
     if (lb) { e.preventDefault(); $('#lightbox img').src = lb.getAttribute('href'); $('#lightbox').classList.add('on'); return; }
     if (t.closest('#lightbox')) { $('#lightbox').classList.remove('on'); return; }
@@ -462,7 +501,7 @@
     $('#note-secfilter').addEventListener('click', () => { noteSecFilter = null; renderNotes(); });
     const fh = $('#btn-forget'); if (fh) fh.addEventListener('click', forgetHandle);
     const rs = $('#btn-reset'); if (rs) rs.addEventListener('click', () => { if (confirm('Reset all decisions and the scope board to the recommendations? Notes are kept.')) { st.decisions = {}; st.confirmed = {}; st.custom = {}; st.scope = {}; persist(); renderAll(); renderMermaid(); } });
-    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!document.documentElement.dataset.theme) renderMermaid(); });
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!document.documentElement.dataset.theme) { applyLive(); renderWireframes(); renderMermaid(); } });
   }
 
   /* ---------------- boot ---------------- */

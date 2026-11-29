@@ -51,6 +51,13 @@
     note: '<path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     pin2: '<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>',
+    inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+    left: '<path d="M15 6l-6 6 6 6"/>',
+    right: '<path d="M9 6l6 6-6 6"/>',
+    updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    chevd: '<path d="M6 9l6 6 6-6"/>',
     dot: '<circle cx="12" cy="12" r="3"/>',
   };
 
@@ -66,7 +73,8 @@
   const sel = (t) => `<span class="sel">${t}</span>`;
   const tabs = (arr, on = 0) => `<div class="tabs">${arr.map((t, i) => `<span class="tab ${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
   const pillt = (arr, on = 0) => `<span class="pillt">${arr.map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</span>`;
-  const kpi = (l, v, d, neg, sp) => `<div class="kpi"><span class="mut xs">${l}</span><div class="row sb"><span class="v">${v}</span>${sp ? spark(sp, neg) : ''}</div>${d ? `<span class="d ${neg ? 'n' : ''}">${d}</span>` : ''}</div>`;
+  /* KPI card (turbo style): title, number, caption, then a sparkline or a filter chip. neg: 1 = bad delta, 'm' = muted caption */
+  const kpi = (l, v, d, neg, sp, f) => `<div class="kpi"><span class="kt">${l}</span><div class="row sb" style="align-items:flex-end"><div class="col" style="gap:1px"><span class="v">${v}</span>${d ? `<span class="d ${neg === 'm' ? 'm' : neg ? 'n' : ''}">${d}</span>` : ''}</div>${sp ? spark(sp, neg === 1) : f ? fchip(f) : ''}</div></div>`;
   const lbl = (t) => `<div class="lbl">${t}</div>`;
   const ST = {
     run: ['Running', 'run'], ok: ['Completed', 'ok'], wait: ['Needs approval', 'wait'], fail: ['Failed', 'fail'],
@@ -77,10 +85,42 @@
   const spark = (pts, neg) => {
     const w = 64, h = 20, mx = Math.max(...pts), mn = Math.min(...pts);
     const d = pts.map((v, i) => `${(i / (pts.length - 1)) * w},${h - 2 - ((v - mn) / (mx - mn || 1)) * (h - 4)}`).join(' ');
-    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${d}" style="fill:none;stroke:${neg ? 'var(--bad)' : 'var(--w-acc)'};stroke-width:1.6"/></svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${d}" style="fill:none;stroke:${neg ? 'var(--bad)' : 'var(--w-c1)'};stroke-width:1.6"/></svg>`;
   };
-  const ring = (pct, label, c = 'var(--ok)', c2 = 'var(--bad)') =>
-    `<div class="ring" style="background:radial-gradient(closest-side,var(--w-panel) 74%,transparent 75%),conic-gradient(${c} 0 ${pct}%,${c2} 0)">${label}</div>`;
+  const ring = (pct, label, c = 'var(--ok)', c2 = 'var(--bad)', inner = 'var(--w-panel)') =>
+    `<div class="ring" style="background:radial-gradient(closest-side,${inner} 74%,transparent 75%),conic-gradient(${c} 0 ${pct}%,${c2} 0)">${label}</div>`;
+  /* Linear-style status ring + priority bars */
+  const sring = (s) => `<span class="sring ${s}"></span>`;
+  const prio = (n) => `<span class="prio">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const avstack = (list) => `<span class="avstack">${list.map(([l, c]) => av(l, c, 'sm')).join('')}</span>`;
+  const authBadge = (t) => `<span class="authb">${t}</span>`;
+
+  /* ---------------- chart kit: one style for every chart, both themes ----------------
+     series 1 = --w-c1 (the accent, darkened in light theme) · failures = --bad · waiting = --warn
+     quiet gridlines (--w-grid) · 4px rounded data ends · legend for 2+ series · hover = tooltip */
+  const fchip = (t) => `<span class="fchip">${ic('filter')}${t}</span>`;
+  const legend = (items) => `<span class="lgd">${items.map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</span>`;
+  const cardHead = (t, right = '', p = '') => `<div class="ph"><div class="row">${p}<b class="h3">${t}</b></div>${right}</div>`;
+  const vtabs = (arr, on = 0, right = '', p = '') => `<div class="vtabs">${p}${arr.map((t, i) => `<span class="tab ${i === on ? 'on' : ''}">${t}</span>`).join('')}<span class="grow"></span>${right}</div>`;
+  const barChart = (data, o = {}) => {
+    const ticks = o.ticks || [0, 50, 100], mx = ticks[ticks.length - 1];
+    const isTip = (i) => o.tip && o.tip[0] === i;
+    return `<div class="vbc" style="${o.h ? `height:${o.h}px;flex:none;min-height:0` : ''}">${o.yl ? `<span class="yl">${o.yl}</span>` : '<span></span>'}
+      <div class="plot">${ticks.map((t) => `<div class="gl" style="bottom:${(t / mx) * 100}%"><span>${t}</span></div>`).join('')}
+        <div class="cols">${data.map(([, v], i) => `<div class="cl ${isTip(i) ? 'hov' : ''}"><div class="bar" style="height:${(v / mx) * 100}%">${isTip(i) ? `<span class="tip">${o.tip[1]}</span>` : ''}</div></div>`).join('')}</div></div>
+      <span></span><div class="xl">${data.map(([l]) => `<span>${l}</span>`).join('')}</div></div>`;
+  };
+  const donut = (segs, center, sub, size = 140) => {
+    let off = 0;
+    const arcs = segs.map(([p, c]) => { const len = Math.max(p - 0.6, 0.5); const el = `<circle cx="50" cy="50" r="40" pathLength="100" style="fill:none;stroke:${c};stroke-width:12;stroke-dasharray:${len} ${100 - len};stroke-dashoffset:${-off}"/>`; off += p; return el; }).join('');
+    return `<div class="donut" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100">${arcs}</svg><div class="dc"><b>${center}</b><span>${sub}</span></div></div>`;
+  };
+  const callout = (v, t, c) => `<div class="cout"><b>${v}</b><span><i style="background:${c}"></i>${t}</span></div>`;
+  const hbars = (rows, mx = 15, ticks = [0, 5, 10, 15]) => {
+    const grid = ticks.map((t) => `<i class="vg" style="left:${(t / mx) * 100}%"></i>`).join('');
+    return `<div class="hbc">${rows.map(([who, v]) => `<div class="hr"><span class="row xs" style="gap:6px;white-space:nowrap">${who}</span><div class="trk">${grid}<div class="hb" style="width:${(v / mx) * 100}%"></div></div><span class="mono mut" style="text-align:right">${v}</span></div>`).join('')}
+      <div class="hr ax"><span></span><div class="trk">${ticks.map((t) => `<span style="left:${(t / mx) * 100}%">${t}</span>`).join('')}</div><span></span></div></div>`;
+  };
 
   /* ---------------- sample data ---------------- */
   const AGENTS = [
@@ -91,7 +131,8 @@
     { n: 'SEO Agent', r: 'Audits sites, writes meta', ws: 'Company site', s: 'queue', p: 'a', runs: '92', ok: '91%', ap: '17', t: '2m 51s', c: 'c5', l: 'S', tags: ['SEO'], step: 'Scheduled 09:00' },
     { n: 'File Organizer', r: 'Sorts & renames documents', ws: 'Personal', s: 'fail', p: 'x', runs: '45', ok: '88%', ap: '5', t: '0m 48s', c: 'c6', l: 'F', tags: ['Files'], step: 'Permission denied: ~/Downloads' },
   ];
-  const light = (S) => S.d('ui_theme') === 'light';
+  // Preview theme comes from the page (S.theme): the App theme decision, or the Dark/Light preview switch.
+  const light = (S) => (S.theme ? S.theme() : S.d('ui_theme')) === 'light';
   const runtimeLabel = (S) => {
     const m = S.d('claude_mode');
     if (m === 'cli_sub') return 'Claude Code · signed in · healthy';
@@ -105,16 +146,20 @@
       <div class="chrome"><span class="dots"><i></i><i></i><i></i></span>${o.web ? `<span class="url">${o.url}</span>` : `<span class="ttl">${o.title || 'Orqivo'}</span>`}<span style="width:46px"></span></div>
       ${inner}</div>`;
   }
-  const NAV = [
+  const inboxMode = (S) => S.d('ui_inbox') !== 'approvals';
+  const navGroups = (S) => [
     ['Work', [['home', 'Home', 'home'], ['agents', 'Agents', 'bot'], ['workspaces', 'Workspaces', 'folder'], ['tasks', 'Tasks', 'list']]],
-    ['Automate', [['workflows', 'Workflows', 'flow'], ['approvals', 'Approvals', 'shield', 3]]],
+    ['Automate', [['workflows', 'Workflows', 'flow'], inboxMode(S) ? ['approvals', 'Inbox', 'inbox', 6] : ['approvals', 'Approvals', 'shield', 3]]],
     ['Configure', [['integrations', 'Integrations', 'plug'], ['memory', 'Memory', 'brain'], ['marketplace', 'Marketplace', 'store']]],
     ['Insights', [['monitoring', 'Monitoring', 'chart']]],
   ];
+  const CRUMB = { home: 'Home', agents: 'Agents', workspaces: 'Workspaces', tasks: 'Tasks', workflows: 'Workflows', approvals: 'Inbox', integrations: 'Integrations', memory: 'Memory', marketplace: 'Marketplace', monitoring: 'Monitoring', settings: 'Settings' };
   function shell(S, active, body, o = {}) {
     let nav = S.d('ui_nav');
     if (o.collapse && nav === 'sidebar') nav = 'rail'; // editors auto-collapse the sidebar for canvas space
+    const sideHead = S.d('ui_sidebar_head') !== 'topbar' && nav === 'sidebar';
     const Pn = (n) => (o.pins ? pin(n) : '');
+    const NAV = navGroups(S);
     const flat = NAV.flatMap((g) => g[1]);
     let left = '', topnav = '';
     if (nav === 'rail') {
@@ -126,14 +171,21 @@
         ${flat.map(([k, t, i, c]) => `<div class="nav ${k === active ? 'on' : ''}">${t}${c ? `<span class="cnt">${c}</span>` : ''}</div>`).join('')}
         <span class="grow"></span><div class="nav ${active === 'settings' ? 'on' : ''}">${ic('gear')}</div>${Pn(6)}${chip('Free beta', 'acc plain')}</div>`;
     } else {
-      left = `<div class="side"><div class="logo"><span class="lgo">O</span>Orqivo ${Pn(1)}</div>
-        ${NAV.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([k, t, i, c]) => `<div class="nav ${k === active ? 'on' : ''}">${ic(i)}${t}${c ? `<span class="cnt">${c}</span>` : ''}</div>`).join('')).join('')}
+      const head = sideHead
+        ? `<div class="wsw"><span class="lgo">O</span><div class="col" style="gap:0;min-width:0"><b class="xs">Orqivo</b><span class="mut" style="font-size:10px">${o.ws || 'All workspaces'}</span></div><span class="grow"></span>${ic('updown')}${Pn(2)}</div>
+           <div class="row" style="gap:6px;padding:4px 2px 4px">${btn('New task', 'pri sm grow', 'plus').replace('class="btn', 'style="justify-content:center" class="btn')}${btn('', 'sm', 'search')}${Pn(3)}</div>`
+        : `<div class="logo"><span class="lgo">O</span>Orqivo</div>`;
+      left = `<div class="side">${head}
+        ${NAV.map(([g, items], gi) => `<div class="grp">${g}${gi === 0 ? ' ' + Pn(1) : ''}</div>` + items.map(([k, t, i, c]) => `<div class="nav ${k === active ? 'on' : ''}">${ic(i)}${t}${c ? `<span class="cnt">${c}</span>` : ''}</div>`).join('')).join('')}
         <div class="nav ${active === 'settings' ? 'on' : ''}" style="margin-top:6px">${ic('gear')}Settings</div>
         <div class="planc"><div class="row sb"><b>Free beta</b>${Pn(6)}</div><div class="mut xs">Founding member · everything unlocked</div></div></div>`;
     }
+    const tbarLeft = sideHead
+      ? `<span class="btn ghost sm">${ic('left')}</span><span class="btn ghost sm">${ic('right')}</span>${ic('clock')}<span class="mut" style="margin-left:4px">${o.crumb || CRUMB[active] || ''}</span>`
+      : `<span class="sel">${ic('folder')} ${o.ws || 'All workspaces'}</span>${Pn(2)}
+      <div class="search">${ic('search')} Search agents, tasks, files… <kbd>Ctrl K</kbd></div>${Pn(3)}`;
     const tbar = `<div class="tbar">
-      <span class="sel">${ic('folder')} ${o.ws || 'All workspaces'}</span>${Pn(2)}
-      <div class="search">${ic('search')} Search agents, tasks, files… <kbd>Ctrl K</kbd></div>${Pn(3)}
+      ${tbarLeft}
       <span class="sp"></span>
       <span class="rt"><i></i>${runtimeLabel(S)}</span>${Pn(4)}
       <span class="stopall">${ic('stop')} Stop all</span>${Pn(5)}
@@ -142,15 +194,16 @@
     const cls = 'nav-' + (nav === 'top' ? 'top' : nav === 'rail' ? 'rail' : 'sidebar');
     return frame(S, `<div class="appg ${cls} ${o.tall ? 'tall' : ''}">${left}<div class="mainc">${topnav}${tbar}<div class="body ${o.np ? 'np' : ''}">${body}</div>${sbar}</div></div>`, { title: o.title || 'Orqivo' });
   }
-  const pageHead = (title, sub, actions = '', p = '') =>
-    `<div class="row sb"><div class="col" style="gap:2px"><span class="h1">${title} ${p}</span>${sub ? `<span class="mut">${sub}</span>` : ''}</div><div class="row">${actions}</div></div>`;
+  /* Page header, identical on every page: icon tile · title · status line · actions (turbo / Untitled UI pattern) */
+  const pageHead = (title, sub, actions = '', p = '', icon = '') =>
+    `<div class="phead">${icon ? `<span class="pico">${ic(icon, 'lg2')}</span>` : ''}<div class="col grow" style="gap:1px"><span class="h1">${title} ${p}</span>${sub ? `<span class="mut">${sub}</span>` : ''}</div><div class="row">${actions}</div></div>`;
 
   /* ================================================================ */
   const pages = {};
 
   /* ---------- App shell ---------- */
   pages.shell = (S) => shell(S, 'home', `
-    ${pageHead('Page title', 'Every screen renders inside this frame', btn('Secondary') + btn('Primary action', 'pri', 'plus'))}
+    ${pageHead('Page title', 'Every screen uses this header: icon, title, status line, actions', btn('Secondary') + btn('Primary action', 'pri', 'plus'), '', 'home')}
     <div class="g4">${[1, 2, 3, 4].map(() => `<div class="panel">${bars(40)}<div style="height:8px"></div>${b(70, 1)}</div>`).join('')}</div>
     <div class="g3" style="flex:1;min-height:0">
       <div class="panel" style="grid-column:span 2">${bars(30, 90, 80, 85, 60, 75, 40, 88, 64)}</div>
@@ -274,59 +327,89 @@
     ${AGENTS.slice(0, n).map((a) => `<tr><td><div class="row">${av(a.l, a.c, 'sm')}<div class="col" style="gap:0"><b class="xs">${a.n}</b><span class="mut" style="font-size:10px">${a.ws}</span></div></div></td><td>${status(a.s)}</td><td class="mut xs">${a.step}</td><td>${a.s === 'run' ? btn('Stop', 'sm danger') : btn('Open', 'sm ghost')}</td></tr>`).join('')}</table>`;
   const approvalsMini = (n = 3) => [['Dev Assistant', 'Edit 2 files in /src', 'c1', 'D'], ['Code Reviewer', 'Run: npm test', 'c2', 'R'], ['SEO Agent', 'Post to Slack #marketing', 'c5', 'S']].slice(0, n)
     .map(([n, t, c, l]) => `<div class="approve" style="padding:8px 10px"><div class="row">${av(l, c, 'sm')}<div class="grow col" style="gap:0"><b class="xs">${t}</b><span class="mut xs">${n} · 2m ago</span></div>${btn('Review', 'sm')}</div></div>`).join('');
+  const quickTiles = (p) => `<div class="g4">${p ? pin(p) : ''}${[['spark', 'New task', 'Ask any agent'], ['bot', 'New agent', 'Blank or template'], ['flow', 'New workflow', 'Chain agents'], ['store', 'Install a team', 'From marketplace']]
+    .map(([i, t, d]) => `<div class="tile">${ic(i, 'lg2')}<div class="col" style="gap:0"><b>${t}</b><span class="mut xs">${d}</span></div></div>`).join('')}</div>`;
+  const liveFeed = (n = 4) => [['D', 'c1', '<b>Dev Assistant</b> edited 2 files in /src', '1m'], ['T', 'c3', '<b>Tester</b> added 12 tests · all passing', '5m'], ['R', 'c2', '<b>Code Reviewer</b> asked to run npm test', '6m'], ['F', 'c6', '<b>File Organizer</b> was blocked by policy', '9m'], ['S', 'c5', '<b>SEO Agent</b> scheduled for 09:00', '12m']].slice(0, n)
+    .map(([l, c, t, m]) => `<div class="row top" style="gap:7px">${av(l, c, 'sm')}<span class="grow xs">${t}</span><span class="mut xs">${m}</span></div>`).join('');
+  /* Tasks over time: completed (series 1) vs failed (red). Same look on Home and Monitoring. */
+  const smooth = (P) => P.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [px, py] = P[i - 1], dx = (x - px) / 2; return `C${px + dx} ${py},${x - dx} ${y},${x} ${y}`; }).join(' ');
   const areaChart = (h = 130) => {
-    const w = 600, a = [20, 28, 26, 35, 40, 38, 52, 49, 60, 66, 63, 75, 80, 78], c = [3, 2, 4, 3, 2, 5, 3, 2, 3, 2, 4, 2, 1, 2];
-    const pts = (arr, mx) => arr.map((v, i) => `${(i / (arr.length - 1)) * w},${h - (v / mx) * (h - 10)}`).join(' ');
-    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block">
-      <polygon points="0,${h} ${pts(a, 90)} ${w},${h}" style="fill:color-mix(in oklab,var(--w-acc) 18%,transparent)"/>
-      <polyline points="${pts(a, 90)}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--w-acc);stroke-width:2"/>
-      <polyline points="${pts(c, 30)}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--bad);stroke-width:1.5;stroke-dasharray:4 3"/></svg>`;
+    const w = 600, done = [28, 34, 31, 42, 39, 47, 26], fail = [2, 1, 3, 1, 0, 2, 0], mx = 50, ticks = [0, 25, 50];
+    const y = (v) => 6 + (h - 7) * (1 - v / mx);
+    const P = (arr) => arr.map((v, i) => [(i / (arr.length - 1)) * w, y(v)]);
+    const area = (arr) => `${smooth(P(arr))} L${w} ${h} L0 ${h} Z`;
+    return `<div class="ac"><div class="yv" style="height:${h}px">${ticks.map((t) => `<span style="top:${y(t)}px">${t}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block">${ticks.map((t) => `<line x1="0" x2="${w}" y1="${y(t)}" y2="${y(t)}" vector-effect="non-scaling-stroke" style="stroke:var(--w-grid)"/>`).join('')}
+        <path d="${area(done)}" style="fill:var(--w-c1-soft)"/><path d="${smooth(P(done))}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--w-c1);stroke-width:2"/>
+        <path d="${area(fail)}" style="fill:color-mix(in oklab,var(--bad) 18%,transparent)"/><path d="${smooth(P(fail))}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--bad);stroke-width:2"/></svg>
+      <span></span><div class="xl">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('')}</div></div>`;
   };
+  const doneFailed = () => legend([['Completed', 'var(--w-c1)'], ['Failed', 'var(--bad)']]);
+  const liveSub = '<span class="live"></span> 2 agents running · 3 need you · Saturday 29 Nov';
   pages.home = (S) => {
     const v = S.d('ui_home');
+    if (v === 'hero') {
+      return shell(S, 'home', `
+        ${pageHead('Hi! Your agents are busy today', liveSub, pillt(['Today', 'Week', 'Month'], 0), '', 'home')}
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;flex:1;min-height:0">
+          <div class="col" style="gap:12px">
+            <div class="hero"><div class="row sb top"><div class="col" style="gap:4px">${pin(3)}<span style="font-weight:600;opacity:.8">Tasks completed today</span><span class="big">14</span><span class="hpill">↗ +5 vs yesterday · 2 running · 1 failed</span>
+              <div class="row" style="margin-top:6px"><span class="btn inv" style="height:30px">Watch live runs ${ic('play')}</span></div></div>
+              ${ring(70, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">70%</b><span style="font-size:9px;opacity:.75">daily goal</span></div>', 'currentColor', 'color-mix(in oklab,currentColor 18%,transparent)', 'var(--w-acc)').replace('class="ring"', 'class="ring" style="width:104px;height:104px"').replace('style="width:104px;height:104px" style="', 'style="width:104px;height:104px;')}</div></div>
+            ${quickTiles(2)}
+            <div class="g3">${[['D', 'c1', 'Dev Assistant', '4 tasks', [2, 3, 3, 5, 4, 6, 8]], ['T', 'c3', 'Tester', '6 tasks', [3, 4, 3, 5, 5, 6, 6]], ['F', 'c6', 'File Organizer', '1 failed', [4, 3, 4, 2, 3, 1, 1]]]
+              .map(([l, c, n, t, pts], i) => `<div class="panel"><div class="row">${av(l, c, 'sm')}<b class="xs grow">${n}</b>${i === 0 ? pin(4) : ''}</div><div class="row sb" style="margin-top:4px"><b class="h2">${t}</b>${spark(pts, i === 2)}</div></div>`).join('')}</div>
+            ${composer(1)}
+          </div>
+          <div class="col">
+            <div class="panel col stream"><div class="ph"><div class="row">${pin(5)}<b class="h3">Needs you</b></div>${btn('Inbox', 'ghost sm')}</div>${approvalsMini(2)}</div>
+            <div class="panel col stream" style="flex:1"><div class="row">${pin(6)}<span class="live"></span><b class="h3">Live activity</b></div>${liveFeed(5)}</div>
+          </div></div>`);
+    }
     if (v === 'analytics') {
       return shell(S, 'home', `
-        ${pageHead('Overview', 'Last 7 days · all workspaces', sel(ic('clock') + ' Last 7 days') + btn('New task', 'pri', 'plus'))}
-        <div class="g4">${pin(2)}${kpi('Tasks completed', '247', '↑ 18% vs last week', 0, [3, 4, 4, 6, 5, 7, 8])}${kpi('Success rate', '96%', '↑ 3.4%', 0, [90, 92, 91, 94, 95, 96, 96])}${kpi('Needs approval', '3', 'oldest 12m', 1, [1, 2, 1, 3, 2, 4, 3])}${kpi('Time saved (est.)', '18h', '↑ 4h', 0, [1, 2, 3, 3, 4, 5, 6])}</div>
-        <div class="g3" style="flex:1;min-height:0"><div class="panel col" style="grid-column:span 2"><div class="ph"><b class="h3">Agent activity</b><span class="mut xs">— completed · - - failed</span></div>${areaChart(170)}</div>
-          <div class="panel col"><div class="ph"><b class="h3">Needs you</b>${pin(4)}</div>${approvalsMini()}</div></div>
-        <div class="g2"><div class="panel">${pin(3)} <b class="h3">Active agents</b>${activeTable().replace('<table', '<table style="margin-top:6px"')}</div>${composer(1)}</div>`);
+        ${pageHead('Overview', 'Last 7 days · all workspaces', sel(ic('clock') + ' Last 7 days') + pin(2) + btn('New task', 'pri', 'plus') + btn('New agent', '', 'bot') + btn('New workflow', '', 'flow'), '', 'home')}
+        <div class="g4">${pin(3)}${kpi('Tasks completed', '247', '↑ 18% vs last week', 0, [3, 4, 4, 6, 5, 7, 8])}${kpi('Success rate', '96%', '↑ 3.4%', 0, [90, 92, 91, 94, 95, 96, 96])}${kpi('Needs you', '3', 'oldest 12m', 1, [1, 2, 1, 3, 2, 4, 3])}${kpi('Time saved (est.)', '18h', '↑ 4h', 0, [1, 2, 3, 3, 4, 5, 6])}</div>
+        <div class="g3" style="flex:1;min-height:0"><div class="panel col" style="grid-column:span 2"><div class="ph"><b class="h3">Agent activity</b>${doneFailed()}</div>${areaChart(140)}</div>
+          <div class="panel col stream"><div class="ph"><div class="row">${pin(5)}<b class="h3">Needs you</b></div></div>${approvalsMini(2)}<div class="row">${pin(6)}<span class="mut xs">Up next: SEO audit 09:00 · Blog pipeline Mon</span></div></div></div>
+        <div class="g2"><div class="panel">${pin(4)} <b class="h3">Active agents</b>${activeTable(2).replace('<table', '<table style="margin-top:6px"')}</div>${composer(1)}</div>`);
     }
     if (v === 'launcher') {
       return shell(S, 'home', `
-        <div class="col" style="align-items:center;text-align:center;gap:10px;padding-top:26px">
-          <div class="h1" style="font-size:22px">What should your agents do?</div><span class="mut">Pick an agent and describe the task. It works on your files, inside the permissions you set.</span>
+        <div class="col" style="align-items:center;text-align:center;gap:10px;padding-top:18px">
+          <div class="h1" style="font-size:22px">What should your agents do?</div><div class="row mut">${pin(3)}${liveSub}</div>
           <div style="width:640px;text-align:left">${composer(1)}</div>
-          <div class="row" style="flex-wrap:wrap;justify-content:center">${pin(2)}${['Review my last commit', 'Write tests for cart', 'Weekly SEO audit', 'Summarize competitor news', 'Organize Downloads'].map((t) => chip(t, 'plain')).join('')}</div>
+          <div class="row" style="flex-wrap:wrap;justify-content:center">${['Review my last commit', 'Write tests for cart', 'Weekly SEO audit', 'Summarize competitor news', 'Organize Downloads'].map((t) => chip(t, 'plain')).join('')}</div>
+          <div style="width:740px;text-align:left">${quickTiles(2)}</div>
         </div>
-        <div class="g3" style="margin-top:8px"><div class="panel">${pin(3)} <b class="h3">Running now</b>${AGENTS.slice(0, 2).map((a) => `<div class="row" style="margin-top:8px">${av(a.l, a.c, 'sm')}<span class="grow">${a.n}</span>${status(a.s)}</div>`).join('')}</div>
-          <div class="panel">${pin(4)} <b class="h3">Needs you (3)</b><div class="col" style="margin-top:8px">${approvalsMini()}</div></div>
-          <div class="panel">${pin(5)} <b class="h3">Recent sessions</b>${['Analyze e-commerce project', 'Fix flaky cart test', 'Competitor pricing table', 'Blog: AI agents 101'].map((t) => `<div class="row" style="margin-top:8px">${ic('spark')}<span class="grow">${t}</span><span class="mut xs">2h</span></div>`).join('')}</div></div>`);
+        <div class="g3" style="margin-top:4px"><div class="panel">${pin(4)} <b class="h3">Running now</b>${AGENTS.slice(0, 2).map((a) => `<div class="row" style="margin-top:8px">${av(a.l, a.c, 'sm')}<span class="grow">${a.n}</span>${status(a.s)}</div>`).join('')}</div>
+          <div class="panel">${pin(5)} <b class="h3">Needs you (3)</b><div class="col" style="margin-top:8px">${approvalsMini(1)}</div></div>
+          <div class="panel col" style="gap:7px">${pin(6)} <b class="h3">Live activity</b>${liveFeed(3)}</div></div>`);
     }
     return shell(S, 'home', `
-      ${pageHead('Good evening', '2 agents running · 3 need your approval', btn('New agent', '', 'plus') + btn('New workflow', '', 'flow'))}
+      ${pageHead('Good evening', liveSub, '', '', 'home')}
       ${composer(1)}
-      <div class="g4">${pin(2)}${kpi('Running', '2', 'Dev Assistant, Tester')}${kpi('Needs approval', '3', 'oldest 12 min', 1)}${kpi('Completed today', '14', '↑ 5 vs yesterday')}${kpi('Failed', '1', 'File Organizer', 1)}</div>
+      ${quickTiles(2)}
+      <div class="g4">${pin(3)}${kpi('Running', '2', 'Dev Assistant, Tester')}${kpi('Needs you', '3', 'oldest 12 min', 1)}${kpi('Completed today', '14', '↑ 5 vs yesterday')}${kpi('Failed', '1', 'File Organizer', 1)}</div>
       <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px;flex:1;min-height:0">
-        <div class="panel col"><div class="ph"><div class="row">${pin(3)}<b class="h3">Active agents</b></div>${btn('All agents', 'ghost sm')}</div>${activeTable()}</div>
+        <div class="panel col"><div class="ph"><div class="row">${pin(4)}<b class="h3">Active agents</b></div>${btn('All agents', 'ghost sm')}</div>${activeTable(3)}</div>
         <div class="col">
-          <div class="panel col stream"><div class="ph"><div class="row">${pin(4)}<b class="h3">Needs you</b></div>${btn('All 3', 'ghost sm')}</div>${approvalsMini(2)}</div>
-          <div class="panel col stream"><div class="row">${pin(5)}<b class="h3">Up next</b></div>
-            ${[['clock', 'Weekly SEO audit', 'Today 09:00'], ['clock', 'Blog post pipeline', 'Mon 09:00']].map(([i, t, m]) => `<div class="row">${ic(i)}<span class="grow">${t}</span><span class="mut xs">${m}</span></div>`).join('')}</div>
+          <div class="panel col stream"><div class="ph"><div class="row">${pin(5)}<b class="h3">Needs you</b></div>${btn('All 3', 'ghost sm')}</div>${approvalsMini(1)}</div>
+          <div class="panel col stream" style="flex:1;min-height:0;overflow:hidden"><div class="row">${pin(6)}<span class="live"></span><b class="h3">Live activity</b></div>${liveFeed(3)}</div>
         </div></div>`);
   };
 
   /* ---------- Agents ---------- */
   const agentCard = (a) => `<div class="panel col" style="gap:8px">
-    <div class="row top">${av(a.l, a.c, 'lg')}<div class="grow col" style="gap:1px"><b class="h3">${a.n}</b><span class="mut xs">${a.r}</span></div>${status(a.s)}</div>
-    <div class="row" style="gap:5px">${chip(a.ws, 'plain')}${perm(a.p)}</div>
-    <div class="g4" style="gap:5px">${[['Runs', a.runs], ['Success', a.ok], ['Approvals', a.ap], ['Avg', a.t]].map(([k, v]) => `<div style="background:var(--w-panel-2);border-radius:7px;padding:4px 7px"><div class="mut" style="font-size:9.5px">${k}</div><b class="xs">${v}</b></div>`).join('')}</div>
+    <div class="row">${av(a.l, a.c, 'lg')}<div class="grow col" style="gap:1px"><b class="h3 nowrap">${a.n}</b><span class="mut xs nowrap" style="overflow:hidden;text-overflow:ellipsis">${a.r}</span></div></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap">${status(a.s)}${chip(a.ws, 'plain')}${perm(a.p)}</div>
+    <div class="g4" style="gap:5px">${[['Runs', a.runs], ['Success', a.ok], ['Asked', a.ap], ['Avg', a.t]].map(([k, v]) => `<div style="background:var(--w-panel-2);border-radius:7px;padding:4px 6px;min-width:0"><div class="mut nowrap" style="font-size:9.5px">${k}</div><b class="xs nowrap">${v}</b></div>`).join('')}</div>
     <div class="row" style="gap:4px">${a.tags.map((t) => chip(t, 'plain')).join('')}</div>
     <div class="divider"></div><div class="row">${btn('Chat', 'sm', 'spark')}${btn('Edit', 'sm ghost')}<span class="grow"></span>${btn('', 'sm ghost', 'dots')}</div></div>`;
   const teamsPanel = () => `<div class="panel col" style="gap:2px;padding:10px 8px"><div class="row sb" style="padding:0 6px 6px"><b class="h3">Teams ${pin(1)}</b>${ic('plus')}</div>
     ${[['All agents', 12, 1], ['Development', 4], ['Marketing', 3], ['Research', 2], ['Personal', 3]].map(([t, n, on]) => `<div class="nav ${on ? 'on' : ''}">${ic('folder')}${t}<span class="grow"></span><span class="mut xs">${n}</span></div>`).join('')}
     <div class="divider" style="margin:8px 0"></div><div class="nav">${ic('users')}Install a team…</div></div>`;
-  const agentsToolbar = () => `<div class="row"><div class="inp grow">${ic('search')} Filter agents by name or tag…</div>${pin(2)}${sel('Workspace: All')}${sel('Status: All')}${sel('Permission: All')}${btn('New agent', 'pri', 'plus')}</div>`;
+  const agentsToolbar = () => `${pageHead('Agents', '12 agents · 2 running · 1 needs you', btn('Install a team', '', 'store') + btn('New agent', 'pri', 'plus'), '', 'bot')}<div class="row"><div class="inp grow">${ic('search')} Filter agents by name or tag…</div>${pin(2)}${sel('Workspace: All')}${sel('Status: All')}${sel('Permission: All')}</div>`;
   pages.agents = (S) => {
     const v = S.d('ui_agents');
     if (v === 'table') {
@@ -342,7 +425,7 @@
     }
     return shell(S, 'agents', `${agentsToolbar()}
       <div style="display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px;flex:1;min-height:0">${teamsPanel()}
-      <div class="g3" style="align-content:start">${AGENTS.map((a, i) => (i === 0 ? agentCard(a).replace('<b class="h3">', `${pin(3)}<b class="h3">`).replace('Chat</span>', `Chat</span>${pin(4)}`) : agentCard(a))).join('')}</div></div>`);
+      <div class="g3" style="align-content:start">${AGENTS.map((a, i) => (i === 0 ? agentCard(a).replace('<b class="h3 nowrap">', `${pin(3)}<b class="h3 nowrap">`).replace('Chat</span>', `Chat</span>${pin(4)}`) : agentCard(a))).join('')}</div></div>`);
   };
 
   /* ---------- Agent builder ---------- */
@@ -387,17 +470,17 @@
   const chatStream = () => `
     <div class="msg-u">Analyze my furniture e-commerce project and identify the five most important improvements.</div>
     <div class="row">${av('D', 'c1', 'sm')}<b>Dev Assistant</b><span class="mut xs">· working 2m</span></div>
-    <div class="panel" style="padding:9px 11px"><div class="row" style="margin-bottom:4px">${pin(3)}<b class="h3">Plan</b></div>
-      <div class="check d"><i></i><span>Map project structure</span></div><div class="check d"><i></i><span>Read checkout & cart flow</span></div>
-      <div class="check r"><i></i><span>Write improvement report</span></div><div class="check"><i></i><span>Propose fixes for the top 2</span></div></div>
+    <div class="row" style="flex-wrap:wrap;gap:5px">${pin(3)}<b class="xs">Plan</b><span class="check d"><i></i><span>Map structure</span></span><span class="check d"><i></i><span>Read checkout</span></span><span class="check r"><i></i><span>Write report</span></span><span class="check"><i></i><span>Fix top issue</span></span></div>
     <div class="col" style="gap:5px">${pin(4)}
       <div class="tool">${ic('file')}<b>Read</b> src/** · 214 files<span class="ok">✓</span></div>
-      <div class="tool">${ic('search')}<b>Grep</b> "useCart" · 31 matches<span class="ok">✓</span></div>
-      <div class="tool">${ic('term')}<b>Bash</b> npm run lint · allowlisted<span class="ok">✓</span></div></div>
-    <div class="approve"><div class="row sb" style="margin-bottom:6px"><div class="row">${pin(5)}${ic('alert')}<b>Edit 2 files</b><span class="mut xs">src/checkout/Checkout.tsx · src/lib/price.ts</span></div>${chip('Assisted policy', 'wait plain')}</div>
-      <div class="code"><span class="r">-  const total = items.reduce((s, i) =&gt; s + i.price, 0)</span><span class="a">+  const total = sumLineItems(items, { taxes, discount })</span>   if (!total) return &lt;EmptyCart /&gt;</div>
+      <div class="tool">${ic('search')}<b>Grep</b> "useCart" · 31 matches<span class="ok">✓</span></div></div>
+    <div class="ask"><div class="row" style="margin-bottom:6px">${pin(5)}${ic('spark')}<b class="xs">Report is ready. Which improvement should I fix first?</b></div>
+      ${[['1', 'Unify the price calculation', 'Recommended · fixes 3 rounding bugs in checkout', 1], ['2', 'Merge duplicate cart state', 'Removes a Redux slice, touches 9 files']]
+        .map(([n, t, d, on]) => `<div class="askopt ${on ? 'on' : ''}"><span class="mono mut">${n}</span><div class="col grow" style="gap:0"><b class="xs">${t}</b><span class="mut" style="font-size:10px">${d}</span></div>${on ? chip('Rec', 'acc plain') : ''}</div>`).join('')}
+      <div class="row" style="margin-top:6px">${btn('Do option 1', 'pri sm')}${btn('+1 more option', 'sm ghost')}${btn('Something else…', 'sm ghost')}<span class="grow"></span><span class="mut xs">also in Inbox</span></div></div>
+    <div class="approve"><div class="row sb" style="margin-bottom:6px"><div class="row">${ic('alert')}<b>Edit 2 files</b><span class="mut xs">Checkout.tsx · price.ts</span></div>${chip('Assisted policy', 'wait plain')}</div>
+      <div class="code"><span class="r">-  const total = items.reduce((s, i) =&gt; s + i.price, 0)</span><span class="a">+  const total = sumLineItems(items, { taxes, discount })</span></div>
       <div class="row" style="margin-top:8px">${btn('Approve', 'ok sm', 'check')}${btn('Deny', 'sm danger', 'x')}${btn('Always allow in /src', 'sm ghost')}<span class="grow"></span><span class="mut xs">auto-deny 23h</span></div></div>
-    <div class="col" style="gap:5px">${bars(95, 88, 76, 90, 55)}</div>
     <span class="mono mut">in 41.2k · out 3.1k tokens (est.) · 2m 10s</span>`;
   const terminal = () => `<div class="term"><span class="o">╭─ Claude Code ─────────────────────────────────────────────╮</span>
 <span class="o">│</span> cwd: C:\\projects\\furniture-shop      mode: manual (Orqivo approvals)
@@ -410,9 +493,25 @@
 <span class="y">⏺</span> Edit(src/checkout/Checkout.tsx)
   <span class="y">⎿ waiting for approval in Orqivo…</span>
 <span class="m">✻ Thinking… (2m 10s · ↓ 3.1k tokens)</span></div>`;
-  const composerSession = (p) => `<div class="panel" style="padding:8px 10px"><div class="row">${p ? pin(p) : ''}<div class="inp grow">Reply, or give Dev Assistant a new task…</div></div>
-    <div class="row" style="margin-top:7px">${btn('', 'ghost sm', 'clip')}${btn('', 'ghost sm', 'mic')}${sel(av('D', 'c1', 'sm') + ' Dev Assistant')}${sel(ic('folder') + ' E-commerce')}${sel('Default model · high')}<span class="grow"></span>${btn('Send', 'pri', 'play')}</div></div>`;
-  const sessionList = () => `<div class="col" style="background:var(--w-panel);border-right:1px solid var(--w-line);padding:10px 8px;gap:4px;min-height:0">
+  const composerSession = (p) => `<div class="col" style="gap:6px">
+    <div class="row" style="gap:6px;overflow:hidden">${['Fix option 2 next', 'Write tests for sumLineItems', 'Open a pull request'].map((t) => `<span class="sugg">${t} <span class="mut">↑</span></span>`).join('')}</div>
+    <div class="panel" style="padding:8px 10px"><div class="row">${p ? pin(p) : ''}<div class="inp grow">Message Dev Assistant… <span class="mut" style="margin-left:6px">/command · @file · $skill</span></div></div>
+      <div class="row" style="margin-top:7px">${btn('', 'ghost sm', 'plus')}${sel(ic('shield') + ' Assisted')}<span class="grow"></span>${btn('', 'ghost sm', 'mic')}${btn('Send', 'pri', 'play')}</div></div>
+    <div class="row mono mut" style="font-size:10px;gap:12px;padding:0 4px">${ic('bot')}Dev Assistant ${ic('folder')}E-commerce<span class="grow"></span>default model · high</div></div>`;
+  const sessCard = ([ws, time, title, stat, chips, on, live]) => `<div class="sess ${on ? 'on' : ''}"><div class="row sb"><span class="mut" style="font-size:9.5px">${ws}</span><span class="mut" style="font-size:9.5px">${time}</span></div>
+    <b class="xs" style="display:block;margin:2px 0">${title}</b><span style="font-size:10px;color:${live ? 'var(--w-acc)' : 'var(--w-ink-2)'}">${live ? '● ' : ''}${stat}</span>
+    ${chips ? `<div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap">${chips}</div>` : ''}</div>`;
+  const richSessions = () => `<div class="col" style="background:var(--w-panel);border-right:1px solid var(--w-line);padding:10px 8px;gap:5px;min-height:0;overflow:hidden">
+    <div class="row sb" style="padding:0 2px 2px"><b class="h3">Sessions ${pin(1)}</b>${btn('New', 'pri sm', 'plus')}</div><div class="inp">${ic('search')} Search sessions…</div>
+    <div class="row mut xs" style="padding:6px 2px 0">${ic('folder')}<b>In progress</b><span class="grow"></span>2</div>
+    ${sessCard(['Dev Assistant', '2m', 'Analyze e-commerce project', 'Thinking… step 4 of 7', chip('T-142', 'plain') + chip(ic('gh') + '#88', 'plain'), 1, 1])}
+    ${sessCard(['Tester', '6m', 'Fix flaky cart test', 'Running npm test…', chip('T-140', 'plain'), 0, 1])}
+    <div class="row mut xs" style="padding:6px 2px 0">${ic('folder')}<b>Needs you</b><span class="grow"></span>1</div>
+    ${sessCard(['Code Reviewer', '12m', 'Review PR #88', 'Waiting: run npm test?', chip(ic('gh') + '#88', 'plain') + chip('approval', 'wait plain')])}
+    <div class="row mut xs" style="padding:6px 2px 0">${ic('folder')}<b>Done today</b><span class="grow"></span>3</div>
+    ${sessCard(['Research Agent', '1h', 'Competitor pricing table', 'Report saved · 4 sources', ''])}
+    <div style="flex:1"></div>${btn('Run another in parallel', 'sm', 'plus')}</div>`;
+  const sessionList = (S) => (S && S.d('ui_session_list') !== 'compact' ? richSessions() : `<div class="col" style="background:var(--w-panel);border-right:1px solid var(--w-line);padding:10px 8px;gap:4px;min-height:0">
     <div class="row sb" style="padding:0 4px 4px"><b class="h3">Sessions ${pin(1)}</b>${ic('plus')}</div><div class="inp">${ic('search')} Filter…</div>
     <div class="mut xs mono" style="padding:8px 4px 2px">RUNNING</div>
     ${[['D', 'c1', 'Analyze e-commerce project', 'run', 1], ['T', 'c3', 'Fix flaky cart test', 'run']].map(([l, c, t, s, on]) => `<div class="nav ${on ? 'on' : ''}" style="white-space:normal">${av(l, c, 'sm')}<span class="grow xs">${t}</span><span style="width:7px;height:7px;border-radius:50%;background:var(--info)"></span></div>`).join('')}
@@ -420,13 +519,16 @@
     ${[['R', 'c2', 'Review PR #88'], ['R', 'c4', 'Competitor pricing table'], ['S', 'c5', 'SEO audit: /products']].map(([l, c, t]) => `<div class="nav">${av(l, c, 'sm')}<span class="grow xs">${t}</span></div>`).join('')}
     <div class="mut xs mono" style="padding:8px 4px 2px">THIS WEEK</div>
     ${[['D', 'c1', 'Add Stripe webhook'], ['F', 'c6', 'Sort invoices 2026']].map(([l, c, t]) => `<div class="nav">${av(l, c, 'sm')}<span class="grow xs">${t}</span></div>`).join('')}
-    <div style="flex:1"></div>${btn('Run another in parallel', 'sm', 'plus')}</div>`;
+    <div style="flex:1"></div>${btn('Run another in parallel', 'sm', 'plus')}</div>`);
   const changesPanel = () => `<div class="col" style="background:var(--w-panel);border-left:1px solid var(--w-line);padding:10px;gap:8px;min-height:0">
-    <div class="row">${pin(6)}${tabs(['Files', 'Changes 3', 'Activity', 'Memory'], 1)}</div>
-    <div class="row sb">${chip('Checkpoint · before task #142', 'plain')}${btn('Revert all', 'sm danger')}</div>
-    <div class="tree">${[['M', 'file-mod', 'src/checkout/Checkout.tsx', '+24 −9'], ['M', 'file-mod', 'src/lib/price.ts', '+6 −2'], ['A', 'file-add', 'docs/improvements.md', '+88']]
+    <div class="row">${pin(6)}${tabs(['Changes 3', 'Files', 'Activity', 'Memory'], 0)}</div>
+    <div class="panel" style="padding:8px 10px;background:var(--w-panel-2)"><div class="row sb"><div class="row">${ic('gh')}<b class="xs">PR #88</b>${chip('Open', 'ok plain')}</div>${ic('refresh')}</div>
+      <div class="xs" style="margin:4px 0 2px"><b>fix(checkout): unify price calculation</b></div>
+      <div class="mut" style="font-size:10px">fix/price → main · <span style="color:var(--ok)">+118</span> <span style="color:var(--bad)">−11</span> · 2 commits</div>
+      <div class="row" style="margin-top:6px;gap:4px">${chip('Checks 42/42', 'ok')}${chip('Review: pending', 'idle')}</div></div>
+    <div class="row sb">${chip('Checkpoint · before T-142', 'plain')}${btn('Revert all', 'sm danger')}</div>
+    <div class="tree">${[['M', 'file-mod', 'src/checkout/Checkout.tsx', '+24 −9'], ['M', 'file-mod', 'src/lib/price.ts', '+6 −2'], ['A', 'file-add', 'src/lib/price.test.ts', '+40'], ['A', 'file-add', 'docs/improvements.md', '+88']]
       .map(([k, c, f, d]) => `<div class="tr"><b class="${c}">${k}</b><span>${f}</span><span class="sp"></span><span class="mut">${d}</span>${ic('eye')}</div>`).join('')}</div>
-    <div class="code" style="font-size:9.5px"><span class="a">+ export function sumLineItems(items, opts) {</span><span class="a">+   const sub = items.reduce(…)</span>    return applyDiscount(sub, opts)</div>
     <div style="flex:1"></div><div class="inp">fix(checkout): price calc from Dev Assistant</div><div class="row">${btn('Commit', 'sm', 'git')}${btn('Commit & push', 'pri sm')}</div></div>`;
   pages.session = (S) => {
     const lay = S.d('ui_session'), out = S.d('ui_output');
@@ -440,13 +542,38 @@
     let grid;
     if (lay === 'two') grid = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100%">${conv.replace(pin(2), pin(1) + pin(2))}${changesPanel()}</div>`;
     else if (lay === 'focus') grid = `<div style="display:grid;grid-template-columns:1fr minmax(0,720px) 1fr;height:100%"><div class="col" style="padding:10px;gap:6px">${pin(1)}<span class="mut xs">Sessions: Ctrl+[</span></div>${conv}<div class="col" style="padding:10px;gap:6px;align-items:flex-end">${pin(6)}${btn('Changes 3', 'sm', 'git')}${btn('Files', 'sm', 'folder')}</div></div>`;
-    else grid = `<div style="display:grid;grid-template-columns:190px minmax(0,1fr) 265px;height:100%">${sessionList()}${conv}${changesPanel()}</div>`;
-    return shell(S, 'agents', grid, { np: true, ws: 'E-commerce', tall: true });
+    else grid = `<div style="display:grid;grid-template-columns:${S.d('ui_session_list') !== 'compact' ? '230px' : '190px'} minmax(0,1fr) 270px;height:100%">${sessionList(S)}${conv}${changesPanel()}</div>`;
+    return shell(S, 'agents', grid, { np: true, ws: 'E-commerce', tall: true, collapse: true, crumb: 'Agents › Dev Assistant › T-142' });
   };
 
   /* ---------- Workspaces ---------- */
-  pages.workspaces = (S) => shell(S, 'workspaces', `
-    ${pageHead('Workspaces', 'Local folders your agents work in', btn('Add folder', 'pri', 'plus'))}
+  const WS = [
+    ['E-commerce', 'C:\\projects\\furniture-shop', [['D', 'c1'], ['R', 'c2'], ['T', 'c3']], '1,204 files · 2m ago', ['src', 'api', 'tests', 'docs'], 1],
+    ['SaaS', 'C:\\projects\\crm-saas', [['T', 'c3'], ['D', 'c1']], '860 files · 1h ago', ['client', 'server', 'planning']],
+    ['Marketing', 'D:\\marketing', [['R', 'c4'], ['S', 'c5']], '312 files · 3h ago', ['content', 'campaigns', 'research']],
+    ['Company site', 'C:\\sites\\company', [['S', 'c5']], '214 files · yesterday', ['pages', 'blog']],
+    ['Personal', 'C:\\Users\\me\\Documents', [['F', 'c6']], '4,021 files · 9m ago', ['Invoices', 'Downloads']],
+  ];
+  const wsCard = ([n, p, agents, meta, dirs, on]) => `<div class="panel col" style="gap:7px;padding:9px;${on ? 'border-color:var(--w-acc)' : ''}">
+    <div class="thumb"><div class="tree" style="font-size:10px;line-height:1.7">${dirs.map((d) => `<div class="tr">${ic('folder')}${d}</div>`).join('')}</div><span class="thumb-md">README.md</span></div>
+    <div class="row sb"><b class="xs">${n}</b>${btn('', 'sm ghost', 'dots')}</div>
+    <div class="row sb"><span class="mut" style="font-size:10px">${meta}</span>${avstack(agents)}</div></div>`;
+  const wsDrawer = () => `<div class="panel col" style="gap:8px">
+    <div class="row sb"><div class="col" style="gap:0"><span class="h2">E-commerce</span><span class="mono mut">git: main · 2 uncommitted</span></div>${ic('x')}</div>
+    <div class="row">${pin(2)}<b class="h3">Folder access</b></div>${accessTree().replace('class="tree"', 'class="tree" style="font-size:10px;line-height:1.7"')}
+    <div class="row">${pin(3)}<b class="h3">Agents</b><span class="grow"></span>${avstack([['D', 'c1'], ['R', 'c2'], ['T', 'c3']])}${btn('', 'sm ghost', 'plus')}</div>
+    <div class="row">${pin(4)}<b class="h3">Instructions</b><span class="mono mut">CLAUDE.md</span><span class="grow"></span>${btn('Edit', 'sm ghost')}</div>
+    <div class="inp mono" style="font-size:10px">Stack: Next.js · Express · MongoDB…</div>
+    <div class="row">${pin(5)}<b class="h3">Activity</b></div>${liveFeed(2)}</div>`;
+  pages.workspaces = (S) => S.d('ui_workspaces') !== 'split' ? shell(S, 'workspaces', `
+    ${pageHead('Workspaces', 'Local folders your agents work in', '<div class="inp" style="width:220px">' + ic('search') + ' Search workspaces…</div>', '', 'folder')}
+    ${quickTiles().replace(/New task<\/b><span class="mut xs">Ask any agent/, 'Add folder</b><span class="mut xs">Connect a local folder').replace(/New agent<\/b><span class="mut xs">Blank or template/, 'Clone repo</b><span class="mut xs">From GitHub').replace(/New workflow<\/b><span class="mut xs">Chain agents/, 'New project</b><span class="mut xs">Empty folder + CLAUDE.md').replace(/Install a team<\/b><span class="mut xs">From marketplace/, 'From template</b><span class="mut xs">Starter + agents')}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;flex:1;min-height:0">
+      <div class="col" style="gap:10px"><div class="row">${pin(1)}${pillt(['Recent', 'Favourites', 'Shared (Team)', 'Archived'], 0)}</div>
+        <div class="g3" style="align-content:start">${WS.map(wsCard).join('')}<div class="panel dash col" style="align-items:center;justify-content:center;gap:4px">${ic('plus', 'lg2')}<span class="mut xs">Add folder</span></div></div></div>
+      ${wsDrawer()}
+    </div>`) : shell(S, 'workspaces', `
+    ${pageHead('Workspaces', 'Local folders your agents work in', btn('Add folder', 'pri', 'plus'), '', 'folder')}
     <div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:10px;flex:1;min-height:0">
       <div class="col">${pin(1)}${[['E-commerce', 'C:\\projects\\furniture-shop', 3, 1], ['SaaS', 'C:\\projects\\crm-saas', 2], ['Marketing', 'D:\\marketing', 2], ['Company site', 'C:\\sites\\company', 1], ['Personal', 'C:\\Users\\me\\Documents', 1]]
         .map(([n, p, a, on]) => `<div class="panel ${on ? '' : ''}" style="${on ? 'border-color:var(--w-acc)' : ''};padding:9px 11px"><div class="row sb"><b>${n}</b><span class="mut xs">${a} agents</span></div><span class="mono mut">${p}</span></div>`).join('')}</div>
@@ -465,14 +592,33 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
           </div></div></div></div>`);
 
   /* ---------- Tasks ---------- */
-  pages.tasks = (S) => shell(S, 'tasks', `
-    ${pageHead('Tasks & runs', 'Everything your agents did, across workspaces', sel('Workspace: All') + sel('Agent: All') + btn('Export', '', 'download'))}
+  const taskDetail = () => `<div class="panel col"><div class="row sb"><b class="h3">T-138 Sort Downloads folder</b>${status('fail')}</div><span class="mut xs">File Organizer · Personal · schedule “Daily 18:00”</span>
+        <div class="row">${pin(3)}<b class="h3">Timeline</b></div>
+        ${[['18:00:01', 'Session started', 'ok'], ['18:00:03', 'Read ~/Downloads (412 files)', 'ok'], ['18:00:09', 'Move → ~/Documents/Invoices', 'ok'], ['18:00:12', 'Denied: write outside allowed folders', 'fail']].map(([t, m, s]) => `<div class="row top"><span class="mono mut" style="width:56px">${t}</span><span style="width:8px;height:8px;border-radius:50%;margin-top:4px;background:${s === 'fail' ? 'var(--bad)' : 'var(--ok)'}"></span><span class="grow ${s === 'fail' ? '' : 'mut'}">${m}</span></div>`).join('')}
+        <div class="approve" style="border-color:color-mix(in oklab,var(--bad) 50%,transparent);background:color-mix(in oklab,var(--bad) 7%,var(--w-panel))"><b class="xs">Why it failed</b><div class="mut xs">~/Documents/Invoices is not in this agent’s allowed folders. Grant access or change the target folder.</div><div class="row" style="margin-top:6px">${btn('Grant write access', 'sm')}${btn('Edit agent', 'sm ghost')}</div></div>
+        <div class="row">${pin(4)}<b class="h3">Artifacts</b></div><div class="row">${chip('3 files moved', 'plain')}${chip('0 commands', 'plain')}${chip('log.json', 'plain')}</div>
+        <div style="flex:1"></div><div class="row">${pin(5)}${btn('Retry', 'pri sm', 'refresh')}${btn('Open session', 'sm')}${btn('Export report', 'sm ghost')}</div></div>`;
+  const TROWS = {
+    'Running': ['s-run', [[3, 'T-142', 'Analyze e-commerce project', 0, 'Manual', '2m'], [2, 'T-140', 'Fix flaky cart test', 2, 'Manual', '6m']]],
+    'Needs you': ['s-wait', [[3, 'T-141', 'Run npm test after fix', 1, 'Workflow', '12m']]],
+    'Queued': ['s-queue', [[1, 'T-139', 'Weekly SEO audit', 4, 'Schedule', '09:00']]],
+    'Failed': ['s-fail', [[2, 'T-138', 'Sort Downloads folder', 5, 'Schedule', '18:00', 1]]],
+    'Done today': ['s-done', [[1, 'T-137', 'Competitor pricing table', 3, 'Manual', '1h'], [1, 'T-136', 'Blog post: research step', 3, 'Workflow', '2h'], [2, 'T-135', 'Review PR #88', 1, 'Workflow', '3h']]],
+  };
+  pages.tasks = (S) => S.d('ui_tasks') !== 'table' ? shell(S, 'tasks', `
+    ${pageHead('Active tasks <span class="mut" style="font-weight:500;font-size:13px">△ 8</span>', 'Grouped by status · all workspaces', '<span class="filter-chip">+ Filter</span>' + sel('Workspace: All') + btn('Export', 'ghost', 'download'), pin(1), 'list')}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;flex:1;min-height:0">
+      <div class="panel p0" style="overflow:hidden">${Object.entries(TROWS).map(([g, [ring, rows]], gi) => `<div class="grp-h">${sring(ring)}<b>${g}</b><span class="mut">△ ${rows.length}</span>${gi === 0 ? pin(2) : ''}</div>` +
+        rows.map(([p, id, t, a, tr, time, cur]) => `<div class="trow ${cur ? 'cur' : ''}">${prio(p)}<span class="mono mut" style="width:44px">${id}</span>${sring(ring)}<b class="grow xs">${t}</b>${av(AGENTS[a].l, AGENTS[a].c, 'sm')}${chip(AGENTS[a].ws, 'plain')}${chip(tr, 'plain')}<span class="mut xs" style="width:38px;text-align:right">${time}</span></div>`).join('')).join('')}</div>
+      ${taskDetail()}
+    </div>`) : shell(S, 'tasks', `
+    ${pageHead('Tasks & runs', 'Everything your agents did, across workspaces', sel('Workspace: All') + sel('Agent: All') + btn('Export', '', 'download'), '', 'list')}
     <div class="row">${pin(1)}${tabs(['All 1,284', 'Running 2', 'Needs approval 3', 'Completed', 'Failed 9'], 0)}</div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;flex:1;min-height:0">
       <div class="panel p0">${pin(2)}<table class="wt"><tr><th>#</th><th>Task</th><th>Agent</th><th>Workspace</th><th>Trigger</th><th>Duration</th><th>Status</th></tr>
         ${[[142, 'Analyze e-commerce project', 0, 'Manual', '2m 10s', 'run'], [141, 'Run npm test after fix', 1, 'Workflow', '—', 'wait'], [140, 'Add tests for cart reducer', 2, 'Manual', '3m 40s', 'ok'], [139, 'Weekly SEO audit', 4, 'Schedule', '—', 'queue'], [138, 'Sort Downloads folder', 5, 'Schedule', '0m 12s', 'fail'], [137, 'Competitor pricing table', 3, 'Manual', '4m 05s', 'ok'], [136, 'Blog post: research step', 3, 'Workflow', '3m 12s', 'ok'], [135, 'Review PR #88', 1, 'Workflow', '1m 02s', 'ok'], [134, 'Generate API docs', 0, 'Manual', '5m 30s', 'ok']]
           .map(([n, t, a, tr, d, s], i) => `<tr class="${i === 4 ? 'cur' : ''}"><td class="mut">${n}</td><td><b>${t}</b></td><td><div class="row">${av(AGENTS[a].l, AGENTS[a].c, 'sm')}${AGENTS[a].n}</div></td><td class="mut">${AGENTS[a].ws}</td><td>${chip(tr, 'plain')}</td><td class="mut">${d}</td><td>${status(s)}</td></tr>`).join('')}</table></div>
-      <div class="panel col"><div class="row sb"><b class="h3">#138 Sort Downloads folder</b>${status('fail')}</div><span class="mut xs">File Organizer · Personal · schedule “Daily 18:00”</span>
+      <div class="panel col"><div class="row sb"><b class="h3">T-138 Sort Downloads folder</b>${status('fail')}</div><span class="mut xs">File Organizer · Personal · schedule “Daily 18:00”</span>
         <div class="row">${pin(3)}<b class="h3">Timeline</b></div>
         ${[['18:00:01', 'Session started', 'ok'], ['18:00:03', 'Read ~/Downloads (412 files)', 'ok'], ['18:00:09', 'Move → ~/Documents/Invoices', 'ok'], ['18:00:12', 'Denied: write outside allowed folders', 'fail']].map(([t, m, s]) => `<div class="row top"><span class="mono mut" style="width:56px">${t}</span><span style="width:8px;height:8px;border-radius:50%;margin-top:4px;background:${s === 'fail' ? 'var(--bad)' : 'var(--ok)'}"></span><span class="grow ${s === 'fail' ? '' : 'mut'}">${m}</span></div>`).join('')}
         <div class="approve" style="border-color:color-mix(in oklab,var(--bad) 50%,transparent);background:color-mix(in oklab,var(--bad) 7%,var(--w-panel))"><b class="xs">Why it failed</b><div class="mut xs">~/Documents/Invoices is not in this agent’s allowed folders. Grant access or change the target folder.</div><div class="row" style="margin-top:6px">${btn('Grant write access', 'sm')}${btn('Edit agent', 'sm ghost')}</div></div>
@@ -568,7 +714,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
   pages.approvals = (S) => {
     const v = S.d('ui_approvals');
     if (v === 'queue') {
-      return shell(S, 'approvals', `${pageHead('Approvals', '4 pending · triage with the keyboard', pillt(['Pending 4', 'History'], 0))}
+      return shell(S, 'approvals', `${pageHead('Approvals', '4 pending · triage with the keyboard', pillt(['Pending 4', 'History'], 0), '', 'shield')}
         <div class="col" style="align-items:center;flex:1;justify-content:center;position:relative">
           <div class="row" style="margin-bottom:10px">${pin(1)}<span class="mut">1 of 4</span><div class="hbar" style="width:160px"><i style="width:25%"></i></div></div>
           <div style="position:relative;width:660px">
@@ -579,15 +725,20 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
         </div>`);
     }
     if (v === 'table') {
-      return shell(S, 'approvals', `${pageHead('Approvals', '4 pending', btn('Approve selected', 'ok', 'check') + btn('Deny selected', 'danger', 'x'))}
+      return shell(S, 'approvals', `${pageHead('Approvals', '4 pending', btn('Approve selected', 'ok', 'check') + btn('Deny selected', 'danger', 'x'), '', 'shield')}
         <div class="row">${pin(1)}${tabs(['Pending 4', 'Approved', 'Denied', 'Expired'], 0)}</div>
         <div class="panel p0"><table class="wt"><tr><th></th><th>Action</th><th>Agent</th><th>Workspace</th><th>Risk</th><th>Age</th><th></th></tr>
           ${APPROVALS.map(([i, t, a, w, r, c, l, age], k) => `<tr class="${k < 2 ? 'cur' : ''}"><td><span class="check ${k < 2 ? 'd' : ''}"><i></i></span></td><td><div class="row">${ic(i)}<b>${t}</b></div></td><td><div class="row">${av(l, c, 'sm')}${a}</div></td><td class="mut">${w}</td><td>${risk(r)}</td><td class="mut">${age}</td><td>${btn('Preview', 'sm ghost', 'eye')}</td></tr>`).join('')}</table></div>
         <div class="row">${pin(2)}${pin(3)}${pin(4)}${pin(5)}<span class="mut xs">Preview opens the same detail drawer as the inbox layout. Bulk approve is disabled for High-risk rows.</span></div>`);
     }
-    return shell(S, 'approvals', `${pageHead('Approvals', 'Human-in-the-loop for risky actions', pillt(['Pending 4', 'Approved', 'Denied', 'Expired'], 0))}
+    const inbox = inboxMode(S);
+    const items = inbox
+      ? APPROVALS.slice(0, 2).concat([['spark', 'Question: which fix first? (3 options)', 'Dev Assistant', 'E-commerce', 'Q', 'c1', 'D', '3m'], ['mail', 'Post message to Slack #marketing', 'SEO Agent', 'Company site', 'High', 'c5', 'S', '12m'], ['alert', 'Failed: Sort Downloads folder', 'File Organizer', 'Personal', 'F', 'c6', 'F', '1h'], ['file', 'Report ready: Competitor pricing', 'Research Agent', 'Marketing', 'R', 'c4', 'R', '2h']])
+      : APPROVALS;
+    const tag = (r) => (r === 'Q' ? chip('Question', 'acc plain') : r === 'F' ? chip('Failure', 'fail plain') : r === 'R' ? chip('Report', 'idle') : risk(r));
+    return shell(S, 'approvals', `${pageHead(inbox ? 'Inbox' : 'Approvals', inbox ? 'Everything that needs you: approvals, questions, failures, reports' : 'Human-in-the-loop for risky actions', inbox ? pillt(['All 6', 'Approvals 3', 'Questions 1', 'Failures 1', 'Reports'], 0) : pillt(['Pending 4', 'Approved', 'Denied', 'Expired'], 0), '', inbox ? 'inbox' : 'shield')}
       <div style="display:grid;grid-template-columns:330px minmax(0,1fr);gap:10px;flex:1;min-height:0">
-        <div class="col">${pin(1)}${APPROVALS.map(([i, t, a, w, r, c, l, age], k) => `<div class="panel" style="padding:9px 11px;${k === 0 ? 'border-color:var(--w-acc)' : ''}"><div class="row">${ic(i)}<b class="grow xs">${t}</b><span class="mut xs">${age}</span></div><div class="row" style="margin-top:5px">${av(l, c, 'sm')}<span class="mut xs grow">${a} · ${w}</span>${risk(r)}</div></div>`).join('')}</div>
+        <div class="col stream" style="overflow:hidden">${pin(1)}${items.map(([i, t, a, w, r, c, l, age], k) => `<div class="panel" style="padding:9px 11px;${k === 0 ? 'border-color:var(--w-acc)' : ''}"><div class="row">${ic(i)}<b class="grow xs">${t}</b><span class="mut xs">${age}</span></div><div class="row" style="margin-top:5px">${av(l, c, 'sm')}<span class="mut xs grow">${a} · ${w}</span>${tag(r)}</div></div>`).join('')}</div>
         <div class="panel">${approvalDetail()}</div></div>`);
   };
 
@@ -606,7 +757,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
   ];
   pages.integrations = (S) => {
     const v = S.d('ui_integrations');
-    const head = `${pageHead('Integrations & MCP servers', 'Tools your agents can use', btn('Browse catalog', '', 'store') + btn('Add custom MCP server', 'pri', 'plus'))}
+    const head = `${pageHead('Integrations & MCP servers', 'Tools your agents can use', btn('Browse catalog', '', 'store') + btn('Add custom MCP server', 'pri', 'plus'), '', 'plug')}
       <div class="row">${pin(1)}${tabs(['All', 'Enabled 6', 'Dev tools', 'Productivity', 'Communication', 'Data', 'Custom'], 0)}</div>`;
     const customForm = `<div class="panel col" style="gap:6px"><div class="row">${pin(4)}<b class="h3">Add custom MCP server</b></div>
       ${lbl('Name')}<div class="inp">internal-api</div>${lbl('Transport')}${pillt(['stdio', 'HTTP'], 0)}
@@ -614,6 +765,30 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
       ${lbl('Environment')}<div class="inp mono">API_TOKEN = ${ic('key')} keychain:internal-api</div>
       <div class="mut xs">Third-party servers run with the agent’s permissions. Review the source before enabling.</div>
       <div class="row">${btn('Test connection', 'sm', 'refresh')}${btn('Save', 'pri sm')}</div></div>`;
+    if (v !== 'grid' && v !== 'list') {
+      const CAT = [
+        ['folder', 'Filesystem', 'LOCAL', 'Read/write inside allowed folders', '6 tools', 'Built-in', 6],
+        ['term', 'Terminal', 'LOCAL', 'Run commands under command policy', '1 tool', 'Built-in', 3],
+        ['gh', 'GitHub', 'OAUTH2', 'Repos, issues, pull requests, checks', '15 tools · 3 triggers', 'Connected', 3],
+        ['globe', 'Browser', 'LOCAL', 'Research the web (Playwright MCP)', '8 tools', 'Connected', 2],
+        ['hash', 'Slack', 'OAUTH2', 'Read channels, post messages', '6 tools · 2 triggers', 'Connected', 1],
+        ['mail', 'Gmail', 'OAUTH2', 'Search, read, draft emails', '6 tools · 2 triggers', 'Setup', 0],
+        ['file', 'Google Drive', 'OAUTH2', 'Search & read documents', '14 tools · 3 triggers', 'Setup', 0],
+        ['note', 'Notion', 'OAUTH2', 'Pages & databases', '11 tools · 3 triggers', 'Setup', 0],
+        ['db', 'PostgreSQL', 'API KEY', 'Query databases (read-only default)', '4 tools', 'Setup', 0],
+        ['list', 'Linear', 'OAUTH2', 'Issues & projects', '9 tools · 2 triggers', 'Setup', 0],
+        ['plug', 'internal-api', 'CUSTOM', 'stdio · node ./mcp/server.js', '3 tools', 'Connected', 1],
+      ];
+      const pillS = (s) => `<span class="spill ${s === 'Setup' ? '' : s === 'Built-in' ? 'bi' : 'on'}">${s}</span>`;
+      return shell(S, 'integrations', `
+        ${pageHead('Integrations ' + chip('6 connected', 'ok plain'), 'Tools & MCP servers for agents', pillt(['Providers', 'Connections'], 0) + pillt(['All', 'Connected', 'Not connected'], 0) + btn('', 'sm ghost', 'list') + btn('', 'sm', 'chart') + btn('Custom MCP server', 'pri sm', 'plus'), pin(1), 'plug')}
+        <div class="inp">${ic('search')} Search integrations…</div>
+        <div class="mut xs mono">ALL INTEGRATIONS (40+) · DEV TOOLS · PRODUCTIVITY · COMMUNICATION · DATA · CUSTOM</div>
+        <div class="g4" style="align-content:start">${CAT.map(([icn, n, a, d, caps, s, used], k) => `<div class="panel col" style="gap:4px;padding:9px 10px"><div class="row sb"><div class="av" style="background:var(--w-panel-2);color:var(--w-ink)">${ic(icn)}</div>${k === 2 ? pin(2) : k === 0 ? pin(3) : k === 10 ? pin(4) : ''}${pillS(s)}</div>
+          <div class="row" style="gap:5px"><b class="xs">${n}</b>${authBadge(a)}</div><span class="mut" style="font-size:10px;line-height:1.35">${d}</span>
+          <span class="mut" style="font-size:9.5px">${caps}${used ? ` · <span style="color:var(--ok)">used by ${used}</span>` : ''}</span></div>`).join('')}
+          <div class="panel dash col" style="gap:4px;align-items:center;justify-content:center">${ic('plus', 'lg2')}<b class="xs">Custom MCP server</b><span class="mut" style="font-size:10px">command, URL or JSON</span></div></div>`);
+    }
     if (v === 'list') {
       const groups = [['Built-in', [0, 1]], ['Dev tools', [2, 3, 8]], ['Productivity & communication', [4, 5, 6, 7]], ['Custom', [9]]];
       return shell(S, 'integrations', `${head}<div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;flex:1;min-height:0"><div class="panel p0" style="overflow:hidden">
@@ -626,7 +801,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
 
   /* ---------- Memory ---------- */
   pages.memory = (S) => shell(S, 'memory', `
-    ${pageHead('Memory & knowledge', 'What your agents remember: you can read, edit and delete all of it', btn('Add memory', 'pri', 'plus'))}
+    ${pageHead('Memory & knowledge', 'What your agents remember: you can read, edit and delete all of it', btn('Add memory', 'pri', 'plus'), '', 'brain')}
     <div class="row">${pin(1)}${tabs(['Global', 'Workspace: E-commerce', 'Agent: Dev Assistant'], 1)}<span class="grow"></span><div class="inp" style="width:260px">${ic('search')} Search memory…</div></div>
     <div class="approve"><div class="row sb"><div class="row">${pin(2)}${ic('spark')}<b>2 suggestions from agents</b></div>${btn('Review all', 'sm ghost')}</div>
       <div class="row" style="margin-top:6px">${av('D', 'c1', 'sm')}<span class="grow">“Backend uses Node.js + Express + MongoDB; frontend uses Redux Toolkit.” <span class="mut xs">from task #142</span></span>${btn('Save to workspace', 'ok sm')}${btn('Edit', 'sm')}${btn('Dismiss', 'sm ghost')}</div></div>
@@ -643,7 +818,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
   pages.marketplace = (S) => shell(S, 'marketplace', `
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;height:100%">
       <div class="col">
-        ${pageHead('Marketplace', 'Ready-made agents, teams and workflows', '<div class="inp" style="width:260px">' + ic('search') + ' Search templates…</div>')}
+        ${pageHead('Marketplace', 'Ready-made agents, teams and workflows', '<div class="inp" style="width:240px">' + ic('search') + ' Search templates…</div>', '', 'store')}
         <div class="row" style="gap:5px">${pin(1)}${['All', 'Teams', 'Development', 'Marketing', 'Research', 'Business', 'Personal'].map((t, i) => chip(t, i === 0 ? 'acc plain' : 'plain')).join('')}</div>
         <div class="row">${pin(2)}<b class="h3">Featured teams</b></div>
         <div class="g3">${[['Full-Stack Dev Team', '4 agents · 2 workflows', 'GitHub · Terminal', 'c1', 1], ['Content Agency', '5 agents · 3 workflows', 'Browser · Notion · Slack', 'c5'], ['Research Desk', '3 agents · 1 workflow', 'Browser · Drive', 'c4']]
@@ -662,11 +837,47 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     </div>`);
 
   /* ---------- Monitoring ---------- */
-  pages.monitoring = (S) => shell(S, 'monitoring', `
-    ${pageHead('Monitoring', 'All workspaces', sel(ic('clock') + ' Last 7 days') + sel('Agent: All') + btn('', 'ghost', 'refresh'))}
+  const gauge = (pct) => `<svg viewBox="0 0 120 68" style="width:100%;max-width:150px;display:block;margin:0 auto"><path d="M12 62 A48 48 0 0 1 108 62" pathLength="100" style="fill:none;stroke:var(--w-line);stroke-width:10;stroke-linecap:round"/><path d="M12 62 A48 48 0 0 1 108 62" pathLength="100" style="fill:none;stroke:var(--w-c1);stroke-width:10;stroke-linecap:round;stroke-dasharray:${pct} 100"/></svg>`;
+  const heatmap = () => `<div class="heat">${Array.from({ length: 42 }, (_, i) => `<i style="background:color-mix(in oklab,var(--w-c1) ${[8, 35, 70, 20, 90, 50, 15, 60, 30, 85, 45, 10][i % 12]}%,var(--w-panel-2))"></i>`).join('')}</div>`;
+  /* Default: analytics dashboard (layout from ref 14, colors from Orqivo tokens) */
+  const monDashboard = (S) => shell(S, 'monitoring', `
+    ${pageHead(`Monitoring <span class="mut" style="font-weight:500;font-size:13px">· All workspaces</span> <span class="mut">${ic('chevd')}</span><span class="mut">${ic('star')}</span>`, '<span class="live"></span> All agents healthy · 2 running · updated 1 min ago', avstack([['D', 'c1'], ['R', 'c2'], ['T', 'c3'], ['R', 'c4']]) + '<span class="mut xs">+2</span>' + btn('Export', '', 'download'), '', 'chart')}
+    ${vtabs(['Overview', 'Agents', 'Tools', `Usage (est.) ${pin(4)}`, 'Errors', 'Schedules'], 0, sel(ic('clock') + ' Last 7 days') + btn('Add chart', 'pri', 'plus'), pin(6))}
+    <div class="g4">${pin(1)}${kpi('Completed tasks', '247', 'Tasks · last 7 days', 'm', null, '1 filter')}${kpi('Failed tasks', '9', 'Tasks · last 7 days', 'm', null, '1 filter')}${kpi('Waiting for you', '3', 'Approvals & questions', 'm', null, '1 filter')}${kpi('Total tasks', '259', 'Tasks · last 7 days', 'm')}</div>
+    <div class="g2" style="flex:1.25;min-height:0">
+      <div class="panel col">${cardHead('Tasks by agent', fchip('2 filters'), pin(3))}${barChart([['Dev', 96], ['Reviewer', 41], ['Tester', 58], ['Research', 22], ['SEO', 14], ['Files', 16]], { ticks: [0, 50, 100], yl: 'Tasks', tip: [2, 'Tester · 58 tasks · 94% ok'] })}</div>
+      <div class="panel col">${cardHead('All tasks by result', fchip('1 filter'))}<div class="row" style="flex:1;justify-content:center;gap:26px">${donut([[95.4, 'var(--w-c1)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 150)}<div class="col" style="gap:7px">${callout('95%', 'Completed', 'var(--w-c1)')}${callout('3.5%', 'Failed', 'var(--bad)')}${callout('1%', 'Waiting for you', 'var(--warn)')}</div></div></div>
+    </div>
+    <div class="g2" style="flex:1;min-height:0">
+      <div class="panel col">${cardHead('Scheduled tasks by agent', '<span class="mut xs">next 7 days</span>', pin(5))}${hbars([[av('T', 'c3', 'sm') + ' Tester', 12], [av('S', 'c5', 'sm') + ' SEO Agent', 7], [av('D', 'c1', 'sm') + ' Dev Assistant', 5], [av('R', 'c4', 'sm') + ' Research', 3]], 15, [0, 5, 10, 15])}</div>
+      <div class="panel col">${cardHead('Tasks over time', doneFailed(), pin(2))}${areaChart(112)}</div>
+    </div>`, { tall: true });
+  pages.monitoring = (S) => {
+    const v = S.d('ui_monitoring');
+    if (v !== 'hero' && v !== 'grid') return monDashboard(S);
+    return v === 'hero' ? shell(S, 'monitoring', `
+    ${pageHead('Monitoring', liveSub.replace('3 need you · ', ''), pillt(['Daily', 'Weekly', 'Monthly'], 1) + sel('Agent: All'), '', 'chart')}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;flex:1;min-height:0">
+      <div class="col" style="gap:12px">
+        <div class="hero" style="padding:14px 18px"><div class="row sb"><div class="col" style="gap:3px">${pin(1)}<span style="font-weight:600;opacity:.8">Tasks completed this week</span><span class="big">247</span><span class="hpill">↗ +18% vs last week · 18h saved (self-reported)</span></div>
+          ${ring(86, '<div class="col" style="gap:0;align-items:center"><b style="font-size:17px">86%</b><span style="font-size:9px;opacity:.75">weekly goal</span></div>', 'currentColor', 'color-mix(in oklab,currentColor 18%,transparent)', 'var(--w-acc)').replace('class="ring"', 'class="ring" style="width:100px;height:100px"').replace('style="width:100px;height:100px" style="', 'style="width:100px;height:100px;')}</div></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:10px">
+          <div class="panel"><div class="row sb" style="margin-bottom:6px"><div class="row">${pin(2)}<b class="h3">Activity</b></div>${doneFailed()}</div>${pillt(['Tasks', 'Tokens (est.)', 'Duration'], 0)}<div style="height:6px"></div>${areaChart(70)}</div>
+          <div class="panel col" style="align-items:center;text-align:center"><b class="h3" style="align-self:flex-start">Success rate</b>${gauge(97)}<b class="h2" style="margin-top:-18px">97.4%</b><span class="mut xs">1,247 ok · 33 failed</span></div>
+          <div class="panel"><div class="row">${pin(3)}<b class="h3">Runs heatmap</b></div><div class="mut" style="font-size:9.5px;margin:4px 0">Sun → Sat · last 6 weeks</div>${heatmap()}</div>
+        </div>
+        <div class="g3">${[['D', 'c1', 'Dev Assistant', '312 tasks', '▲ 12%', [2, 3, 3, 5, 4, 6, 8]], ['R', 'c4', 'Research Agent', '208 tasks', 'steady', [4, 5, 4, 6, 5, 6, 5]], ['F', 'c6', 'File Organizer', '12 tasks', '▼ 3 failed', [5, 4, 3, 4, 2, 3, 1]]]
+          .map(([l, c, n, t, d, pts], i) => `<div class="panel"><div class="row">${av(l, c, 'sm')}<b class="xs grow">${n}</b>${i === 0 ? pin(5) : ''}<span class="mut xs">09:42</span></div><div class="row sb" style="margin-top:4px"><div class="col" style="gap:0"><b class="h2">${t}</b><span class="xs" style="color:${i === 2 ? 'var(--bad)' : 'var(--ok)'}">${d}</span></div>${spark(pts, i === 2).replace(/width="64" height="20"/, 'width="110" height="34"')}</div></div>`).join('')}</div>
+      </div>
+      <div class="col">
+        <div class="panel col stream" style="flex:1;min-height:0;overflow:hidden"><div class="row"><span class="live"></span><b class="h3">Live activity</b></div>${liveFeed(5)}</div>
+        <div class="panel col"><b class="h3">Model share (est.)</b>${[['Sonnet', 58], ['Opus', 31], ['Haiku', 11]].map(([m, p]) => `<div class="row"><span class="xs" style="width:52px">${m}</span><div class="hbar grow"><i style="width:${p}%"></i></div><span class="mono mut">${p}%</span></div>`).join('')}</div>
+        <div class="panel col"><div class="row">${pin(4)}<b class="h3">About these numbers</b></div><span class="mut" style="font-size:10px">Tokens and cost are client-side estimates from Claude Code, not your Anthropic bill. Subscription usage counts against plan limits.</span></div>
+      </div></div>`) : shell(S, 'monitoring', `
+    ${pageHead('Monitoring', 'All workspaces', sel(ic('clock') + ' Last 7 days') + sel('Agent: All') + btn('', 'ghost', 'refresh'), '', 'chart')}
     <div class="g5">${pin(1)}${kpi('Tasks', '247', '↑ 18.6%', 0, [3, 4, 4, 6, 5, 7, 8])}${kpi('Success rate', '96%', '↑ 3.4%', 0, [90, 92, 91, 94, 95, 96, 96])}${kpi('Avg duration', '3m 12s', '↓ 22s', 0, [5, 4, 4, 3, 4, 3, 3])}${kpi('Approvals', '64', '12 denied', 1, [6, 8, 7, 9, 10, 11, 13])}${kpi('Tokens (est.)', '4.1M', 'client-side estimate', 0, [3, 5, 4, 6, 7, 6, 8])}</div>
     <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px">
-      <div class="panel"><div class="ph"><div class="row">${pin(2)}<b class="h3">Agent activity</b></div><span class="mut xs">— completed  - - failed</span></div>${areaChart(150)}</div>
+      <div class="panel"><div class="ph"><div class="row">${pin(2)}<b class="h3">Agent activity</b></div>${doneFailed()}</div>${areaChart(130)}</div>
       <div class="panel"><div class="ph"><div class="row">${pin(3)}<b class="h3">Tool calls by integration</b></div></div>
         ${[['Filesystem', 1245, 100], ['Terminal', 642, 52], ['GitHub', 412, 33], ['Browser', 308, 25], ['Slack', 61, 5]].map(([n, v, w]) => `<div class="row" style="margin-bottom:7px"><span style="width:76px" class="xs">${n}</span><div class="hbar grow"><i style="width:${w}%"></i></div><span class="mono mut" style="width:38px;text-align:right">${v}</span></div>`).join('')}</div>
     </div>
@@ -674,8 +885,9 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
       <div class="panel col" style="align-items:center"><b class="h3">Error rate</b>${ring(96, '0.8%')}<span class="mut xs">2,412 ok · 21 failed</span></div>
       <div class="panel"><div class="row">${pin(5)}<b class="h3">Top agents</b></div>${AGENTS.slice(0, 4).map((a, i) => `<div class="row" style="margin-top:7px">${av(a.l, a.c, 'sm')}<span class="grow">${a.n}</span><span class="mono mut">${a.runs}</span><span class="xs" style="color:var(--ok);width:40px">↑${24 - i * 5}%</span>${spark([2, 3, 3, 5, 4, 6, 7 - i])}</div>`).join('')}</div>
       <div class="panel col"><div class="row">${pin(4)}<b class="h3">About usage numbers</b></div><span class="mut xs">Token and cost figures come from Claude Code’s session results. They are client-side estimates, not your Anthropic bill. With a Claude subscription, usage counts against your plan limits instead.</span>
-        <b class="h3">Workspace activity</b><div class="row" style="gap:3px">${Array.from({ length: 28 }, (_, i) => `<span style="width:12px;height:12px;border-radius:3px;background:color-mix(in oklab,var(--w-acc) ${[10, 30, 55, 80, 20, 65, 40][i % 7]}%,var(--w-panel-2))"></span>`).join('')}</div></div>
+        <b class="h3">Workspace activity</b><div class="row" style="gap:3px">${Array.from({ length: 28 }, (_, i) => `<span style="width:12px;height:12px;border-radius:3px;background:color-mix(in oklab,var(--w-c1) ${[10, 30, 55, 80, 20, 65, 40][i % 7]}%,var(--w-panel-2))"></span>`).join('')}</div></div>
     </div>`);
+  };
 
   /* ---------- Security ---------- */
   pages.security = (S) => {
@@ -685,7 +897,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     <div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;height:100%">
       <div class="col" style="gap:2px">${['Account', 'Claude connection', 'Appearance', 'Notifications', 'Security & permissions', 'Data & privacy', 'Plan', 'Advanced'].map((t, i) => `<div class="nav ${i === 4 ? 'on' : ''}">${t}</div>`).join('')}</div>
       <div class="col" style="overflow:hidden">
-        <span class="h1">Security & permissions</span>
+        ${pageHead('Security & permissions', 'Guardrails for every agent. Never paywalled.', '', '', 'shield')}
         <div class="g2">
           <div class="panel col"><div class="row">${pin(1)}<b class="h3">Default level for new agents</b></div>${pillt(['Read-only', 'Assisted', 'From template'], dp === 'assisted' ? 1 : dp === 'template' ? 2 : 0)}
             <div class="row">${pin(2)}<b class="h3">Protected paths</b><span class="mut xs">never accessible</span></div>
@@ -712,7 +924,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     <div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;height:100%">
       <div class="col" style="gap:2px">${pin(1)}${['Account', 'Claude connection', 'Appearance', 'Notifications', 'Security & permissions', 'Data & privacy', 'Plan', 'Advanced'].map((t, i) => `<div class="nav ${i === 1 ? 'on' : ''}">${t}</div>`).join('')}</div>
       <div class="col" style="overflow:hidden">
-        <span class="h1">Claude connection</span>
+        ${pageHead('Claude connection', 'How Orqivo runs Claude on this computer', '', '', 'key')}
         <div class="panel col"><div class="row sb"><div class="row">${pin(2)}${ic('term', 'lg2')}<div class="col" style="gap:0"><b>Claude Code runtime</b><span class="mono mut">v2.x · C:\\Users\\me\\.local\\bin\\claude.exe</span></div></div>${chip('Healthy', 'ok')}</div>
           <div class="g3">${[['Installed', 'claude --version ✓'], ['Auth', 'claude auth status → exit 0'], ['Last test', '1-turn prompt · 2.1s']].map(([k, v]) => `<div style="background:var(--w-panel-2);border-radius:8px;padding:7px 9px"><div class="mut xs">${k}</div><span class="mono">${v}</span></div>`).join('')}</div>
           <div class="row">${btn('Test connection', 'sm', 'refresh')}${btn('Check for updates', 'sm ghost')}<span class="mut xs">Orqivo supports Claude Code 2.x (contract-tested). Users install and update it from Anthropic.</span></div></div>
@@ -735,7 +947,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     <div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;height:100%">
       <div class="col" style="gap:2px">${['Account', 'Claude connection', 'Appearance', 'Notifications', 'Security & permissions', 'Data & privacy', 'Plan', 'Advanced'].map((t, i) => `<div class="nav ${i === 6 ? 'on' : ''}">${t}</div>`).join('')}</div>
       <div class="col" style="overflow:hidden">
-        <span class="h1">Plan</span>
+        ${pageHead('Plan', 'Free beta · everything unlocked', '', '', 'spark')}
         <div class="panel row sb" style="border-color:var(--w-acc);padding:14px"><div class="col" style="gap:3px"><div class="row">${pin(1)}<b class="h2">Free beta</b>${chip('Everything unlocked', 'acc plain')}${chip('★ ' + perk, 'wait plain')}</div><span class="mut">Orqivo is free while in beta. You’ll get 30 days’ notice before any paid plan starts. Free stays free.</span></div>${btn('What’s coming', 'ghost')}</div>
         <div class="g4">${pin(2)}${[['Agents', '7', '∞', 14], ['Active workflows', '3', '∞', 9], ['Parallel sessions', '3', '∞', 18], ['History kept', '30 days', '∞', 22]].map(([k, v, l, w]) => `<div class="panel"><div class="mut xs">${k}</div><div class="row sb"><b class="h2">${v}</b><span class="mut xs">limit ${l}</span></div><div class="hbar" style="margin-top:6px"><i style="width:${w}%"></i></div></div>`).join('')}</div>
         <div class="panel row sb"><div class="row">${pin(3)}${tg(1)}<div class="col" style="gap:0"><b>Tell me when Pro launches</b><span class="mut xs">We’ll also ask 3 quick questions about what you’d pay for.</span></div></div></div>
@@ -748,6 +960,9 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
   /* ================================================================ */
   /* component specimens                                               */
   const mini = (S, html, style = '') => `<div class="wf ${light(S) ? 'light' : ''}" style="min-width:0;${style}">${html}</div>`;
+  const themeCard = () => `<div class="col" style="gap:8px">${kpi('Completed tasks', '247', 'last 7 days', 'm', null, '1 filter')}<div class="row" style="gap:5px;flex-wrap:wrap">${btn('Primary', 'pri sm')}${btn('Secondary', 'sm')}${status('run')}${status('wait')}${status('fail')}</div>
+    <div class="row" style="gap:4px">${['var(--w-bg)', 'var(--w-panel)', 'var(--w-line)', 'var(--w-ink-2)', 'var(--w-ink)', 'var(--w-c1)', 'var(--ok)', 'var(--warn)', 'var(--bad)'].map((c) => `<i class="sw" style="background:${c}"></i>`).join('')}</div></div>`;
+  const themePair = () => `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${['', 'light'].map((t) => `<div class="wf ${t}" style="min-width:0;padding:12px;box-shadow:none"><div class="mut xs" style="margin-bottom:8px">${t ? '☀ Light' : '☾ Dark'}</div>${themeCard()}</div>`).join('')}</div>`;
   WF.components = (S) => [
     ['Status chips', 'One color per state, used everywhere (tables, cards, nodes).', mini(S, `<div class="row" style="flex-wrap:wrap;gap:6px">${['run', 'ok', 'wait', 'fail', 'idle', 'queue', 'paused'].map(status).join('')}</div>`), 'StatusChip status=“running”'],
     ['Permission chips & selector', 'Same three words in every screen.', mini(S, `<div class="col"><div class="row">${perm('r')}${perm('a')}${perm('x')}</div>${pillt(['Read-only', 'Assisted', 'Autonomous'], 1)}</div>`), 'PermissionLevel'],
@@ -756,7 +971,7 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     ['Inline approval card', 'Appears in the session and in the Approvals inbox.', mini(S, `<div class="approve"><div class="row" style="margin-bottom:6px">${ic('alert')}<b>Run: npm test</b>${chip('Low risk', 'ok')}</div><div class="code">$ npm test -- --run</div><div class="row" style="margin-top:8px">${btn('Approve', 'ok sm', 'check')}${btn('Deny', 'sm danger')}${btn('Always allow', 'sm ghost')}</div></div>`, 'padding:10px'), 'ApprovalCard'],
     ['Diff viewer', 'Monaco diff in the real app; per-file accept / revert.', mini(S, `<div class="code"><span class="r">- const total = calc(items)</span><span class="a">+ const total = sumLineItems(items, opts)</span>  return total</div>`, 'padding:10px'), 'DiffView'],
     ['Workflow node', 'Color bar = node type; dot = run state.', mini(S, `<svg viewBox="0 0 280 70" style="width:100%"><rect x="6" y="6" width="130" height="58" rx="10" class="wfnode" style="stroke:var(--w-acc);stroke-width:2.5"/><rect x="6" y="14" width="4" height="42" rx="2" style="fill:var(--w-acc)"/><text x="18" y="30" style="font-size:13px;font-weight:650">Writing Agent</text><text x="18" y="50" class="m" style="font-size:11px">● running</text><circle cx="127" cy="15" r="3.5" style="fill:var(--info)"/><path d="M136 35 C160 35,160 35,170 35" style="stroke:var(--info);stroke-width:2.4;stroke-dasharray:6 5;fill:none"/><rect x="170" y="6" width="104" height="58" rx="10" class="wfnode" style="stroke-width:1.2"/><rect x="170" y="14" width="4" height="42" rx="2" style="fill:var(--warn)"/><text x="182" y="30" style="font-size:13px;font-weight:650">Approval</text><text x="182" y="50" class="m" style="font-size:11px">You · 24h</text></svg>`, 'padding:10px'), 'FlowNode'],
-    ['KPI tile', 'Value, delta, sparkline.', mini(S, `<div class="g2">${kpi('Tasks', '247', '↑ 18.6%', 0, [3, 4, 4, 6, 5, 7, 8])}${kpi('Failed', '9', '↑ 2', 1, [1, 2, 1, 2, 3, 2, 3])}</div>`, 'padding:10px'), 'KpiTile'],
+    ['KPI card', 'Title, number, caption; then a sparkline or a filter chip. One card style on every page.', mini(S, `<div class="g2">${kpi('Tasks', '247', '↑ 18.6%', 0, [3, 4, 4, 6, 5, 7, 8])}${kpi('Failed tasks', '9', 'last 7 days', 'm', null, '1 filter')}</div>`, 'padding:10px'), 'KpiCard'],
     ['Integration card', 'Toggle + auth state + usage.', mini(S, `<div class="panel row top" style="gap:10px"><div class="av" style="background:var(--w-panel-2);color:var(--w-ink)">${ic('gh')}</div><div class="grow col" style="gap:2px"><div class="row sb"><b>GitHub</b>${tg(1)}</div><span class="mut xs">Repos, issues, pull requests</span><span class="xs" style="color:var(--ok)">OAuth connected · 3 agents</span></div></div>`, 'padding:10px'), 'IntegrationCard'],
     ['Folder access tree', 'Per-folder None / Read / Write; protected paths locked.', mini(S, accessTree(), 'padding:10px'), 'FolderAccessTree'],
     ['Runtime pill states', 'Always in the top bar.', mini(S, `<div class="col"><span class="rt"><i></i>Claude · API key · healthy</span><span class="rt" style="border-color:color-mix(in oklab,var(--warn) 50%,transparent);background:color-mix(in oklab,var(--warn) 10%,transparent)"><i style="background:var(--warn)"></i>Claude Code · not signed in</span><span class="rt" style="border-color:color-mix(in oklab,var(--bad) 50%,transparent);background:color-mix(in oklab,var(--bad) 10%,transparent)"><i style="background:var(--bad)"></i>Claude Code not found · Install</span></div>`, 'padding:10px'), 'RuntimePill'],
@@ -767,6 +982,17 @@ Stack: Next.js 15, Node/Express API, MongoDB, Redux Toolkit
     ['Approval toast', 'OS notification + in-app toast when an agent waits.', mini(S, `<div class="panel row" style="gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)">${av('R', 'c2')}<div class="grow col" style="gap:0"><b class="xs">Code Reviewer needs approval</b><span class="mut xs">Run: npm test · E-commerce</span></div>${btn('Review', 'pri sm')}</div>`, 'padding:10px'), 'Toast'],
     ['Plan gate (Phase 3 only)', 'Hidden during free beta. Later: lock + “Pro” on paid features.', mini(S, `<div class="panel row sb"><div class="row">${ic('lock')}<span>Event triggers</span></div>${chip('Pro', 'pro plain')}</div><div class="mut xs" style="margin-top:6px">can("workflows.eventTriggers") → false ⇒ show upgrade sheet</div>`, 'padding:10px'), 'PlanGate'],
     ['Empty state', 'Every list has one, with a primary action.', mini(S, `<div class="panel dash col" style="align-items:center;text-align:center;gap:6px">${ic('flow', 'lg2')}<b>No workflows yet</b><span class="mut xs">Chain agents into an automation that runs on schedule.</span><div class="row">${btn('Create workflow', 'pri sm', 'plus')}${btn('From template', 'sm')}</div></div>`, 'padding:10px'), 'EmptyState'],
+    ['Session card (rich)', 'Kiro Crew style: status line, task & PR chips, time.', mini(S, `<div style="background:var(--w-panel);padding:8px;border-radius:10px">${sessCard(['Dev Assistant', '2m', 'Analyze e-commerce project', 'Thinking… step 4 of 7', chip('T-142', 'plain') + chip(ic('gh') + '#88', 'plain'), 1, 1])}</div>`, 'padding:10px'), 'SessionCard'],
+    ['Agent question', 'The agent offers options; you pick. Also lands in the Inbox.', mini(S, `<div class="ask">${[['1', 'Unify the price calculation', 'Recommended', 1], ['2', 'Merge duplicate cart state', 'touches 9 files']].map(([n, t, d, on]) => `<div class="askopt ${on ? 'on' : ''}"><span class="mono mut">${n}</span><div class="col grow" style="gap:0"><b class="xs">${t}</b><span class="mut" style="font-size:10px">${d}</span></div></div>`).join('')}<div class="row" style="margin-top:6px">${btn('Do option 1', 'pri sm')}${btn('Something else…', 'sm ghost')}</div></div>`, 'padding:10px'), 'AgentQuestion'],
+    ['Follow-up suggestions', 'One-click next steps above the composer.', mini(S, `<div class="row" style="gap:6px;flex-wrap:wrap">${['Fix option 2 next', 'Write tests', 'Open a pull request'].map((t) => `<span class="sugg">${t} <span class="mut">↑</span></span>`).join('')}</div>`, 'padding:10px'), 'FollowUps'],
+    ['Quick-create tile', 'Untitled UI style action tiles.', mini(S, `<div class="g2">${['spark|New task|Ask any agent', 'store|Install a team|From marketplace'].map((x) => { const [i, t, d] = x.split('|'); return `<div class="tile">${ic(i, 'lg2')}<div class="col" style="gap:0"><b>${t}</b><span class="mut xs">${d}</span></div></div>`; }).join('')}</div>`, 'padding:10px'), 'QuickTile'],
+    ['Task row (grouped list)', 'Linear style: priority, ID, status ring, agent, workspace.', mini(S, `<div class="panel p0"><div class="grp-h">${sring('s-run')}<b>Running</b><span class="mut">△ 2</span></div><div class="trow">${prio(3)}<span class="mono mut" style="width:44px">T-142</span>${sring('s-run')}<b class="grow xs">Analyze e-commerce</b>${av('D', 'c1', 'sm')}</div></div>`, 'padding:10px'), 'TaskRow'],
+    ['Integration catalog card', 'AKAIA style: auth badge, capabilities, status pill.', mini(S, `<div class="panel col" style="gap:4px;padding:9px 10px;max-width:220px"><div class="row sb"><div class="av" style="background:var(--w-panel-2);color:var(--w-ink)">${ic('gh')}</div><span class="spill on">Connected</span></div><div class="row" style="gap:5px"><b class="xs">GitHub</b>${authBadge('OAUTH2')}</div><span class="mut" style="font-size:10px">Repos, issues, pull requests, checks</span><span class="mut" style="font-size:9.5px">15 tools · 3 triggers · <span style="color:var(--ok)">used by 3</span></span></div>`, 'padding:10px'), 'IntegrationCard'],
+    ['Hero metric card', 'Pulse style headline number on the accent color.', mini(S, `<div class="hero" style="padding:12px 14px"><span style="font-weight:600;opacity:.8;font-size:11px">Tasks completed today</span><div class="big" style="font-size:34px">14</div><span class="hpill">↗ +5 vs yesterday</span></div>`, 'padding:10px'), 'HeroMetric'],
+    ['Run targets (Phase 3)', 'Kiro-style environment tabs once cloud runners exist.', mini(S, `<div class="row" style="gap:6px">${[['home', 'This PC', 1], ['term', 'Office PC', 0], ['globe', 'Cloud runner', 0]].map(([i, t, on]) => `<span class="btn sm ${on ? '' : 'ghost'}" style="${on ? 'border-color:var(--w-acc)' : ''}">${ic(i)}${t}${on ? ' <span class="cnt" style="background:var(--w-acc);color:var(--accent-fg);border-radius:8px;padding:0 5px;font-size:9.5px">2</span>' : ''}</span>`).join('')}${chip('Paid · later', 'pro plain')}</div>`, 'padding:10px'), 'RunTargetTabs'],
+    ['Page header + view tabs', 'Every page: icon tile, title, status line, actions. Analytics pages add view tabs with one primary action.', mini(S, `<div class="col" style="gap:8px">${pageHead('Monitoring', '<span class="live"></span> All agents healthy', btn('Export', 'sm', 'download'), '', 'chart')}${vtabs(['Overview', 'Agents'], 0, btn('Add chart', 'pri sm', 'plus'))}</div>`, 'padding:10px'), 'PageHeader · ViewTabs'],
+    ['Chart kit', 'One chart style everywhere: accent = main series, red = failures only, amber = waiting, quiet gridlines, legend for 2+ series, hover tooltip.', mini(S, `<div style="display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.2fr);gap:18px;align-items:center">${barChart([['Dev', 96], ['Rev', 41], ['Test', 58], ['Res', 22], ['SEO', 14]], { ticks: [0, 50, 100], h: 130, tip: [2, 'Tester · 58'] })}${donut([[95.4, 'var(--w-c1)'], [3.5, 'var(--bad)'], [1.1, 'var(--warn)']], '259', 'tasks', 104)}<div class="col" style="gap:6px">${doneFailed()}${areaChart(90)}</div></div>`, 'padding:14px'), 'BarChart · Donut · AreaChart · Legend', 1],
+    ['Theme tokens: dark & light', 'Same components, same tokens, two themes. Use the Preview switch above any wireframe.', themePair(), 'tokens.css → [data-theme]', 1],
   ];
 
   WF.icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.dot}</svg>`;
