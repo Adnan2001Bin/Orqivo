@@ -1,0 +1,67 @@
+# Testing plan
+
+Tests define “done” for every chunk. A chunk is ✅ only when its tests pass in CI.
+
+## Layers
+
+| Layer | Tool | What it covers | Where |
+|---|---|---|---|
+| Unit | Vitest | pure logic: zod schemas, scenario engine (virtual clock), graph validation, theme presets, later policy engine | `packages/*/src/**/*.test.ts` |
+| Component | Vitest + React Testing Library + user-event | components and hooks: states, keyboard, a11y roles | next to the component (`*.test.tsx`) |
+| Contract | Vitest | every `MockClient` response validates against `packages/shared` schemas; later the real core passes the same tests | `packages/mock/test/contract.test.ts` |
+| E2E | Playwright | user flows F00–F21 against the renderer in a browser (`pnpm dev` / preview build) on deterministic mock scenarios | `apps/desktop/e2e/*.spec.ts` |
+| Visual | Playwright screenshots | key screens × dark/light (Phoenix), gallery × styles | `apps/desktop/e2e/visual/` |
+| Accessibility | `@axe-core/playwright` | no serious/critical violations on every route | inside E2E specs |
+| Electron E2E | Playwright `_electron` | from C16: app boots, IPC works, same flows on Electron | `apps/desktop/e2e-electron/` |
+| Security | Vitest (table-driven) | from C20: protected paths, command denylist, outside-workspace, injection cases | `packages/core/test/policy/` |
+
+## Commands (set up in C01)
+
+| Command | Runs |
+|---|---|
+| `pnpm test` | unit + component + contract (all packages, via Turborepo) |
+| `pnpm test:e2e` | Playwright E2E + axe (starts the dev server) |
+| `pnpm test:visual` | screenshot comparisons; `--update-snapshots` only when a change is intended and reviewed |
+| `pnpm lint` · `pnpm typecheck` | ESLint · tsc |
+
+CI runs lint, typecheck, `test` and `test:e2e` on every push and PR, and uploads the Playwright report when something fails.
+
+## Conventions
+
+- **Deterministic mocks.** E2E runs the mock with `?scenario=<id>&speed=instant&seed=1` (or the equivalent dev hook) so streams and timers don’t make tests flaky. Never wait on real time; wait on UI state.
+- **Selectors:** prefer roles and labels (`getByRole`, `getByLabel`); use `data-testid` only for things without an accessible name.
+- **One flow per spec file**, named after the flow ID: `F09-approve-and-revert.spec.ts`.
+- **Visual baselines** only for stable screens; review image diffs before updating snapshots.
+- **No real secrets in tests or fixtures.** Real runtime fixtures (C15) are scrubbed.
+- **Report honestly**: if a test is skipped or flaky, say so in the Session log and in the flow tracker below.
+
+## E2E flow tracker
+
+Update the status when a flow is written (🟨) and when it passes in CI (✅).
+
+| Flow | What it proves | Chunk | Status | Spec file |
+|---|---|---|---|---|
+| F00 | Smoke: app loads, axe passes on the placeholder | C01 | ⬜ | |
+| F01 | Every route renders without console errors | C04 | ⬜ | |
+| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | ⬜ | |
+| F03 | Stop all (confirm) cancels running tasks | C04, C08 | ⬜ | |
+| F04 | Onboarding end to end → running first session | C05 | ⬜ | |
+| F05 | Create a task from Home → session opens and streams | C06, C08 | ⬜ | |
+| F06 | Failed task → detail → retry | C06 | ⬜ | |
+| F07 | Create / edit / delete an agent | C07 | ⬜ | |
+| F08 | Session: answer an agent question | C08 | ⬜ | |
+| F09 | Session: approve an edit → change listed → revert | C08 | ⬜ | |
+| F10 | Session: deny with note; cancel; retry | C08 | ⬜ | |
+| F11 | Inbox: approve resumes the session; always-allow creates a rule | C09 | ⬜ | |
+| F12 | Approval timeout auto-denies | C09 | ⬜ | |
+| F13 | Workspace folder access edit is reflected in the builder | C10 | ⬜ | |
+| F14 | Memory suggestion approved into the right scope | C10 | ⬜ | |
+| F15 | Connect an integration → tools selectable | C11 | ⬜ | |
+| F16 | Install a template team → agents created | C11 | ⬜ | |
+| F17 | Build and run a workflow with an approval node | C12 | ⬜ | |
+| F18 | Monitoring renders and date range filters | C13 | ⬜ | |
+| F19 | Add a protected path → audit entry | C13 | ⬜ | |
+| F20 | Visual baselines: 8 key screens × dark/light | C02, C14 | ⬜ | |
+| F21 | Accessibility: no serious axe violations on any route | C14 | ⬜ | |
+
+Phase 2 re-runs F03–F19 on Electron against the real core with a record/replay runtime (C23).

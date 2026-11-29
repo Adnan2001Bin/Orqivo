@@ -1,0 +1,133 @@
+# Orqivo · Project status
+
+> **Every session starts here.** Read this file, then the spec of the chunk you’re working on. Update it before you stop. The protocol is in [README.md](README.md).
+>
+> Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
+
+_Last updated: 2026-11-29 by Claude (planning session)_
+
+## Snapshot
+
+| | |
+|---|---|
+| Current phase | Phase 0 · Setup |
+| In progress | **C00**: DECISIONS.md exported (18/39 confirmed). Still to confirm: the tech stack C01 needs (`desktop_fw`, `ui_stack`, `wf_lib`, `repo_tool`) and the theme group |
+| Next | Finish **C00**, merge the branch to `main`, then **C01** scaffold |
+| Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
+| Blocked | C32 (mode C) waits on O1 |
+| Branch / repo | Planning, theme and specs are committed and pushed on `docs/design-refs-monitoring-themes`. Merge it into `main` (PR) before C01. |
+
+## Done before tracking started
+
+- ✅ **Planning & architecture**: `docs/ARCHITECTURE.html` v0.4 with system design, Claude connection policy, 18 wireframes, Phoenix theme (neon green) + Theme studio, 39 decision cards and the scope board.
+- ✅ **Plan & tracking**: this folder (roadmap, specs, testing plan, session prompts).
+
+## Phase 0 · Setup
+
+Lock decisions, scaffold the monorepo, build the design system and the mock backend the whole UI runs on.
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | 🟨 In progress | — | — | 2026-11-29 | First export done (18/39). Confirm the tech stack for C01 + the theme group, then re-export |
+| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ⬜ Todo | C00 | F00 | — |  |
+| C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ⬜ Todo | C01 | F02 F20 | — |  |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ⬜ Todo | C01 | unit | — |  |
+
+## Phase 1 · Frontend prototype (mock data)
+
+The real desktop UI, clickable end to end, on mock data with simulated behaviour, so the owner can try every feature before any backend exists.
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | ⬜ Todo | C02, C03 | F01 F02 F03 | — |  |
+| C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | ⬜ Todo | C04 | F04 | — |  |
+| C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ⬜ Todo | C04 | F05 F06 | — |  |
+| C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ⬜ Todo | C04 | F07 | — |  |
+| C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ⬜ Todo | C06, C07 | F08 F09 F10 F05 | — |  |
+| C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | ⬜ Todo | C08 | F11 F12 | — |  |
+| C10 | [Workspaces & memory](phase-1-frontend/C10-workspaces-memory.md) | ⬜ Todo | C04 | F13 F14 | — |  |
+| C11 | [Integrations & marketplace](phase-1-frontend/C11-integrations-marketplace.md) | ⬜ Todo | C07 | F15 F16 | — |  |
+| C12 | [Workflows (builder + runs on the mock engine)](phase-1-frontend/C12-workflows-ui.md) | ⬜ Todo | C08, C09 | F17 | — |  |
+| C13 | [Monitoring dashboard & settings pages](phase-1-frontend/C13-monitoring-settings.md) | ⬜ Todo | C04 | F18 F19 | — |  |
+| C14 | [Prototype polish, feature tour & owner review (M1)](phase-1-frontend/C14-prototype-review.md) | ⬜ Todo | C05, C06, C07, C08, C09, C10, C11, C12, C13 | F20 F21 | — |  |
+
+## Phase 2 · Local Core (make it real)
+
+Electron + IPC + SQLite + Claude runtime + policy engine, then swap the mock client for the real one screen by screen.
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C15 | [Spike: Agent SDK runtime + permission round-trip](phase-2-local-core/C15-spike-agent-sdk.md) | ⬜ Todo | C03 | — | — |  |
+| C16 | [Electron shell hardening & typed IPC bridge](phase-2-local-core/C16-electron-ipc.md) | ⬜ Todo | C14, C15 | — | — |  |
+| C17 | [Local database & event log](phase-2-local-core/C17-local-db.md) | ⬜ Todo | C16 | — | — |  |
+| C18 | [Claude connection (mode A) & runtime manager](phase-2-local-core/C18-claude-connection.md) | ⬜ Todo | C16 | — | — |  |
+| C19 | [Sessions: RuntimeAdapter, Agent SDK adapter, orchestrator, context composer](phase-2-local-core/C19-sessions-runtime.md) | ⬜ Todo | C17, C18 | — | — |  |
+| C20 | [Policy engine, approvals, audit & Stop all (real)](phase-2-local-core/C20-policy-approvals.md) | ⬜ Todo | C19 | — | — |  |
+| C21 | [Workspace service: folders, access, git checkpoints, diffs](phase-2-local-core/C21-workspace-service.md) | ⬜ Todo | C17 | — | — |  |
+| C22 | [Memory service, template installer & MCP hub](phase-2-local-core/C22-memory-templates-mcp.md) | ⬜ Todo | C19, C20 | — | — |  |
+| C23 | [Wire the prototype to the real core (M2)](phase-2-local-core/C23-wire-real-core.md) | ⬜ Todo | C20, C21, C22 | — | — |  |
+
+## Phase 3 · Free beta launch
+
+Accounts, entitlements (free_beta), installers, auto-update, website, beta QA.
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C24 | [Accounts, entitlements & thin cloud (Supabase)](phase-3-beta/C24-accounts-entitlements.md) | ⬜ Todo | C23 | — | — |  |
+| C25 | [Packaging, signing & auto-update](phase-3-beta/C25-packaging-release.md) | ⬜ Todo | C23 | — | — |  |
+| C26 | [Website (Next.js)](phase-3-beta/C26-website.md) | ⬜ Todo | C02 | — | — |  |
+| C27 | [Beta readiness & launch (M3)](phase-3-beta/C27-beta-readiness.md) | ⬜ Todo | C24, C25, C26 | — | — |  |
+
+## Phase 4 · Free v1.x
+
+Real workflow engine, more integrations, monitoring on real metrics, session extras, community templates.
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C28 | [Workflow engine + scheduler (real)](phase-4-v1/C28-workflow-engine.md) | ⬜ Todo | C23 | — | — |  |
+| C29 | [Integrations v1](phase-4-v1/C29-integrations-v1.md) | ⬜ Todo | C22 | — | — |  |
+| C30 | [Monitoring on real metrics + session extras](phase-4-v1/C30-monitoring-session-extras.md) | ⬜ Todo | C23 | — | — |  |
+| C31 | [Community templates & web account](phase-4-v1/C31-community-web-account.md) | ⬜ Todo | C24 | — | — |  |
+| C32 | [Mode C: own Claude Code sign-in (gated)](phase-4-v1/C32-mode-c-claude-code.md) | ⛔ Blocked | C19, O1 | — | — | Waits on O1 (legal / Anthropic) |
+
+## Phase 5 · Paid plans
+
+Billing and the paid feature set, switched on through can(feature).
+
+| ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
+|---|---|---|---|---|---|---|
+| C33 | [Billing & plans (Paddle)](phase-5-paid/C33-billing.md) | ⬜ Todo | C24 | — | — |  |
+| C34 | [Paid features](phase-5-paid/C34-paid-features.md) | ⬜ Todo | C33, C28 | — | — |  |
+| C35 | [Cloud runners & run targets](phase-5-paid/C35-cloud-runners.md) | ⬜ Todo | C33 | — | — |  |
+| C36 | [Sync, Team plan & mobile remote](phase-5-paid/C36-sync-team-mobile.md) | ⬜ Todo | C33 | — | — |  |
+
+## Owner tasks (any time, in parallel)
+
+| ID | Task | Status | Blocks |
+|---|---|---|---|
+| O1 | [Legal & Anthropic: Commercial Terms, mode C question](owner/O1-legal-anthropic.md) | ⬜ Todo | C32 (and any “use your Claude plan” marketing) |
+| O2 | [Product name, domain & trademark check](owner/O2-name-domain.md) | ⬜ Todo | C26 launch |
+| O3 | [10 user interviews](owner/O3-user-interviews.md) | ⬜ Todo | informs C14 review and Phase 2 priorities |
+
+## Test summary
+
+| Layer | Status |
+|---|---|
+| Unit (Vitest) | not set up yet (C01) |
+| E2E flows (Playwright) | 0 / 22 passing. The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Visual baselines | none yet (C02, C14) |
+| Accessibility (axe) | none yet (C01 onward) |
+| CI | not set up yet (C01) |
+
+## Blockers & waiting on owner
+
+- **O1**: legal / Anthropic answer needed before C32 (mode C) and before any “use your Claude plan” marketing.
+- **C00**: owner choices needed before C01 builds on the stack defaults.
+- **Merge**: branch `docs/design-refs-monitoring-themes` → `main` before C01.
+
+## Session log (newest first)
+
+| Date | Chunk | What happened | Next |
+|---|---|---|---|
+| 2026-11-29 | C00 | Owner exported DECISIONS.md: 18/39 confirmed, no notes, scope unchanged. Onboarding = Template-first and Agents = Dense table differ from the defaults, so C05 and C07 were updated. | Finish C00 |
+| 2026-11-29 | planning | Created the frontend-first roadmap, chunk specs C00–C36 + O1–O3, testing plan and session prompts. Architecture v0.4 (Phoenix theme in neon green) done. All committed and pushed on `docs/design-refs-monitoring-themes`. | Merge to main, then C00 |
