@@ -26,7 +26,7 @@ Everything else builds on it. Running the renderer in a plain browser keeps the 
 - `tsconfig.base.json` (strict), ESLint + Prettier, `.editorconfig`, `.nvmrc` (Node LTS), `.gitignore`.
 - `apps/desktop` with the electron-vite layout (`src/main`, `src/preload`, `src/renderer`). During Phase 1 the renderer **also runs standalone**: `pnpm dev` → http://localhost:5173 with the mock client; `pnpm dev:electron` shows the same renderer in an Electron window (contextIsolation on, nodeIntegration off).
 - Empty packages with build/test wiring: `packages/ui`, `packages/shared`, `packages/mock`. (core, runtime, db, entitlements, templates, mcp-servers come in Phase 2.)
-- Renderer stack from the ROADMAP table: React + TypeScript + Vite, Tailwind CSS, shadcn/ui (Radix), TanStack Query, router, lucide icons.
+- Renderer stack from the ROADMAP table: React + TypeScript + Vite, Tailwind CSS, shadcn/ui (Radix), TanStack Query, TanStack Router, lucide icons.
 - Tests: Vitest + React Testing Library + user-event; Playwright against the dev/preview server with `@axe-core/playwright`.
 - GitHub Actions CI on push/PR: install (cached), lint, typecheck, unit, E2E (Chromium), upload Playwright report on failure.
 - Pin exact versions. Check each tool’s current docs (Context7) before writing config; don’t rely on memory for APIs.
@@ -46,7 +46,7 @@ Everything else builds on it. Running the renderer in a plain browser keeps the 
 - [ ] pnpm workspace + Turborepo pipelines
 - [ ] Shared TS / ESLint / Prettier configs
 - [ ] apps/desktop via electron-vite; renderer runs in browser and in Electron
-- [ ] Renderer stack installed (React, Tailwind, shadcn/ui init, TanStack Query, router, icons)
+- [ ] Renderer stack installed (React, Tailwind, shadcn/ui init, TanStack Query, TanStack Router, icons)
 - [ ] Vitest + RTL with one sample test
 - [ ] Playwright with smoke test + axe check
 - [ ] CI workflow green

@@ -1,19 +1,19 @@
 # Orqivo: Decisions & Notes
 
-> Exported 11/29/2026, 10:48:02 PM from `docs/ARCHITECTURE.html` (doc v0.4).
+> Exported 11/29/2026, 11:19:45 PM from `docs/ARCHITECTURE.html` (doc v0.4).
 > **For Claude:** read this before any Orqivo work. **Confirmed** = the owner chose it, treat as final.
 > **Default** = Claude’s recommendation that the owner has not confirmed yet (tentative, ask before betting big on it).
 > Follow every **open** note. Done notes are history. Custom options marked *(owner’s own option)* override the listed ones.
 
-## Decisions (18/39 confirmed)
+## Decisions (35/39 confirmed)
 
 ### Product & Claude connection
 
 | Decision | Choice | Status |
 |---|---|---|
 | How users connect their Claude | API key first + optional Claude Code sign-in | Confirmed |
-| Launch platforms | Windows + macOS | Default |
-| Background running | Tray app (keeps running when window closes) | Default |
+| Launch platforms | Windows + macOS | Confirmed |
+| Background running | Tray app (keeps running when window closes) | Confirmed |
 | Default permission for new agents | Read-only | Confirmed |
 | Product telemetry | Opt-in, anonymous counts | Confirmed |
 
@@ -21,13 +21,13 @@
 
 | Decision | Choice | Status |
 |---|---|---|
-| Desktop framework | Electron | Default |
-| UI stack | React + TypeScript + Tailwind + shadcn/ui | Default |
-| Local database | SQLite + Drizzle ORM | Default |
-| Cloud backend (thin) | Supabase | Default |
-| Workflow canvas library | React Flow (xyflow) | Default |
+| Desktop framework | Electron | Confirmed |
+| UI stack | React + TypeScript + Tailwind + shadcn/ui | Confirmed |
+| Local database | SQLite + Drizzle ORM | Confirmed |
+| Cloud backend (thin) | Supabase | Confirmed |
+| Workflow canvas library | React Flow (xyflow) | Confirmed |
 | Memory storage & search | Markdown files + SQLite FTS5 | Confirmed |
-| Repository setup | pnpm workspaces + Turborepo monorepo | Default |
+| Repository setup | pnpm workspaces + Turborepo monorepo | Confirmed |
 
 ### Monetization (later)
 
@@ -42,7 +42,7 @@
 
 | Decision | Choice | Status |
 |---|---|---|
-| Sidebar header | Top of the sidebar | Default |
+| Sidebar header | Top of the sidebar | Confirmed |
 | Main navigation | Labeled sidebar | Confirmed |
 | Home screen focus | Control center | Confirmed |
 | Onboarding style | Template-first | Confirmed |
@@ -53,7 +53,7 @@
 | Agent output view | Structured chat | Confirmed |
 | Workflow builder style | Free canvas (n8n style) | Confirmed |
 | Approvals or unified Inbox | Unified Inbox | Confirmed |
-| Approval center | Inbox list + detail | Default |
+| Approval center | Inbox list + detail | Confirmed |
 | Integrations page | Catalog cards (AKAIA) | Confirmed |
 | Workspaces page layout | Preview cards (Untitled UI) | Confirmed |
 | Tasks list style | Grouped by status (Linear) | Confirmed |
@@ -63,13 +63,13 @@
 
 | Decision | Choice | Status |
 |---|---|---|
-| Visual style | Phoenix | Default |
-| Display font | From style | Default |
-| Corners | From style | Default |
-| Effects | From style | Default |
-| Heading case | From style | Default |
-| App theme | Follow system | Default |
-| Accent color | Neon green | Default |
+| Visual style | Phoenix | Confirmed |
+| Display font | From style | Confirmed |
+| Corners | From style | Confirmed |
+| Effects | From style | Confirmed |
+| Heading case | From style | Confirmed |
+| App theme | Follow system | Confirmed |
+| Accent color | Neon green | Confirmed |
 
 ## Feature scope
 
@@ -224,7 +224,24 @@ _None._
   "memory_store": "md_fts",
   "ui_monitoring": "dashboard",
   "telemetry": "optin",
-  "ui_nav": "sidebar"
+  "ui_nav": "sidebar",
+  "platforms": "win_mac",
+  "bg_mode": "tray",
+  "desktop_fw": "electron",
+  "ui_stack": "react",
+  "local_db": "sqlite",
+  "cloud_backend": "supabase",
+  "wf_lib": "reactflow",
+  "repo_tool": "turbo",
+  "ui_sidebar_head": "switcher",
+  "ui_approvals": "split",
+  "ui_skin": "phoenix",
+  "theme_font": "auto",
+  "theme_radius": "auto",
+  "theme_effects": "auto",
+  "theme_case": "auto",
+  "ui_theme": "system",
+  "brand_accent": "neon"
  },
  "confirmed": {
   "claude_mode": true,
@@ -244,7 +261,24 @@ _None._
   "memory_store": true,
   "ui_monitoring": true,
   "telemetry": true,
-  "ui_nav": true
+  "ui_nav": true,
+  "platforms": true,
+  "bg_mode": true,
+  "desktop_fw": true,
+  "ui_stack": true,
+  "local_db": true,
+  "cloud_backend": true,
+  "wf_lib": true,
+  "repo_tool": true,
+  "ui_sidebar_head": true,
+  "ui_approvals": true,
+  "ui_skin": true,
+  "theme_font": true,
+  "theme_radius": true,
+  "theme_effects": true,
+  "theme_case": true,
+  "ui_theme": true,
+  "brand_accent": true
  },
  "custom": {},
  "scope": {},

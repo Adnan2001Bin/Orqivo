@@ -21,9 +21,11 @@ flowchart LR
   C -- "Phase 2" --> I["IPC bridge (preload)"] --> L["Local Core<br/>runtime · policy · db · workspaces"]
 ```
 
-## Frontend stack (defaults, confirm in C00)
+## Frontend stack (confirmed in C00, 2026-11-29)
 
-| Area | Default | Notes |
+Every row was confirmed by the owner in C00. Change it only through an owner decision (see “Changing the plan” in [README.md](README.md)).
+
+| Area | Choice | Notes |
 |---|---|---|
 | Monorepo | pnpm workspaces + Turborepo | decision `repo_tool` |
 | Desktop shell | Electron + electron-vite | the renderer also runs in a plain browser during Phase 1 |
@@ -31,7 +33,7 @@ flowchart LR
 | Styling | Tailwind CSS + shadcn/ui (Radix) | restyled with Orqivo tokens |
 | Server state | TanStack Query | over `OrqivoClient` |
 | UI state | Zustand | small, local stores only |
-| Routing | TanStack Router *or* React Router | pick in C00 |
+| Routing | TanStack Router | typed routes + search params; hash or memory history in Electron (no file:// paths) |
 | Forms + validation | react-hook-form + zod | schemas shared from `packages/shared` |
 | Workflow canvas | React Flow (`@xyflow/react`) | decision `wf_lib` |
 | Charts | Recharts | wrapped by the `packages/ui` chart kit |

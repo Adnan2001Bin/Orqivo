@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-29 by Claude (planning session)_
+_Last updated: 2026-11-29 by Claude (C00 session)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C00**: DECISIONS.md exported (18/39 confirmed). Still to confirm: the tech stack C01 needs (`desktop_fw`, `ui_stack`, `wf_lib`, `repo_tool`) and the theme group |
-| Next | Finish **C00**, merge the branch to `main`, then **C01** scaffold |
+| In progress | Nothing. **C00 is done**: DECISIONS.md is at 35/39 confirmed (only the 4 monetization decisions are still Default, on purpose until Phase 5). The Frontend stack table is confirmed (TanStack Router). |
+| Next | **C01** Monorepo scaffold (frontend-first) + test tooling + CI, starting from `main` |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | Planning, theme and specs are committed and pushed on `docs/design-refs-monitoring-themes`. Merge it into `main` (PR) before C01. |
+| Branch / repo | `docs/design-refs-monitoring-themes` was fast-forward merged into `main` and pushed. Work from `main` (or a chunk branch off it). |
 
 ## Done before tracking started
 
@@ -28,8 +28,8 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
-| C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | 🟨 In progress | — | — | 2026-11-29 | First export done (18/39). Confirm the tech stack for C01 + the theme group, then re-export |
-| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ⬜ Todo | C00 | F00 | — |  |
+| C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
+| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 👉 Next | C00 | F00 | — | Start from `main` |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ⬜ Todo | C01 | F02 F20 | — |  |
 | C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ⬜ Todo | C01 | unit | — |  |
 
@@ -122,12 +122,13 @@ Billing and the paid feature set, switched on through can(feature).
 ## Blockers & waiting on owner
 
 - **O1**: legal / Anthropic answer needed before C32 (mode C) and before any “use your Claude plan” marketing.
-- **C00**: owner choices needed before C01 builds on the stack defaults.
-- **Merge**: branch `docs/design-refs-monitoring-themes` → `main` before C01.
+- **Architecture page sync (owner, quick):** the page in your browser still holds the old 18/39 state. Before the next “💾 Save for Claude”, click **Import** and pick `docs/decisions/DECISIONS.md` (or click Confirm on the 17 cards). Otherwise the save overwrites the file back to 18/39.
+- **Open questions (non-blocking):** first user, product name, mobile remote timing, cloud runners pricing. Answer them as notes in the page whenever you like. They feed C05/C14 and later phases, not C01.
 
 ## Session log (newest first)
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-29 | C00 | Owner confirmed the 17 remaining non-monetization decisions, all as recommended: tech stack (Electron, React+TS+Tailwind+shadcn, React Flow, pnpm+Turborepo, SQLite+Drizzle, Supabase), theme (Phoenix, neon green, follow system, parts from style), sidebar header, approval center, Win+macOS, tray app. Frontend stack table confirmed with TanStack Router. DECISIONS.md regenerated at 35/39 with the page’s own export function. Branch fast-forward merged into `main` and pushed. C00 ✅ | C01 |
 | 2026-11-29 | C00 | Owner exported DECISIONS.md: 18/39 confirmed, no notes, scope unchanged. Onboarding = Template-first and Agents = Dense table differ from the defaults, so C05 and C07 were updated. | Finish C00 |
 | 2026-11-29 | planning | Created the frontend-first roadmap, chunk specs C00–C36 + O1–O3, testing plan and session prompts. Architecture v0.4 (Phoenix theme in neon green) done. All committed and pushed on `docs/design-refs-monitoring-themes`. | Merge to main, then C00 |
