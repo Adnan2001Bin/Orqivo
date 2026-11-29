@@ -1,0 +1,15 @@
+# planning docs and specs are hand-formatted
+docs/
+specs/
+*.md
+
+# generated
+pnpm-lock.yaml
+**/routeTree.gen.ts
+node_modules/
+dist/
+out/
+.turbo/
+coverage/
+playwright-report/
+test-results/

@@ -4,15 +4,15 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-29 by Claude (C00 session)_
+_Last updated: 2026-11-29 by Claude (C01 session)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | Nothing. **C00 is done**: DECISIONS.md is at 35/39 confirmed (only the 4 monetization decisions are still Default, on purpose until Phase 5). The Frontend stack table is confirmed (TanStack Router). |
-| Next | **C01** Monorepo scaffold (frontend-first) + test tooling + CI, starting from `main` |
+| In progress | **C01** Monorepo scaffold (frontend-first) + test tooling + CI, on branch `c01-monorepo-scaffold` |
+| Next | **C02** Design system ∥ **C03** Mock backend (both need C01) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
 | Branch / repo | `docs/design-refs-monitoring-themes` was fast-forward merged into `main` and pushed. Work from `main` (or a chunk branch off it). |
@@ -29,7 +29,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
-| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 👉 Next | C00 | F00 | — | Start from `main` |
+| C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | 🟨 In progress | C00 | F00 | 2026-11-29 | Branch `c01-monorepo-scaffold`. E2E runs in CI only (owner's choice) |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ⬜ Todo | C01 | F02 F20 | — |  |
 | C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ⬜ Todo | C01 | unit | — |  |
 
