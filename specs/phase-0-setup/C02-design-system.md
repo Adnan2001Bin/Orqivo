@@ -82,5 +82,7 @@ The owner wants one consistent design in both themes, and wants to change the lo
 - Radix Tabs: every trigger's panel must exist, so `ViewTabs` takes its `TabsContent` panels as children (axe `aria-valid-attr-value`).
 - Michroma draws `%` in a stylised way (see the donut callouts). That's the font, not a bug.
 
+**Playwriter pass (owner's request, 2026-11-30)**: drove `/dev/ui` in the owner's Brave through Playwriter (no fresh browser). 15 theme checks (each style × mode, overrides, custom hex, persistence, reset, follow system) and 23 component checks (dialog focus + Esc, sheet, palette keyboard search, toast, select/combobox by keyboard, toggle Space, segmented, tab arrows, filter chip, tooltip on focus, chart hover) all pass, no console errors. Found and fixed: token table read colors via canvas, which Brave adds noise to (now `cssColorToHex`, exact); Segmented stretched in the panel (now `w-fit`). Baselines refreshed. Owner's saved theme restored afterwards. Note: an off-screen browser window gets frames slowly, so CSS transitions/media-query events lag there; poll, don't read once.
+
 **Next step**
 Owner review: `pnpm dev`, open http://localhost:5173/dev/ui and try the theme panel (or look at the three PNGs in `apps/desktop/e2e/visual/F20-gallery.spec.ts-snapshots/`). Confirm the `#696762` change, then merge `c02-design-system` into `main`. After that: C03 (mock backend), then C04.
