@@ -164,11 +164,19 @@ describe('Tabs, ViewTabs, Segmented', () => {
           { value: 'board', label: 'Board' },
         ]}
         tools={<button>Filter</button>}
-      />,
+      >
+        <TabsContent value="list">List view</TabsContent>
+        <TabsContent value="board">Board view</TabsContent>
+      </ViewTabs>,
     );
     expect(screen.getByRole('tablist', { name: 'Views' })).toBeTruthy();
     await userEvent.click(screen.getByRole('tab', { name: 'Board' }));
     expect(onValueChange).toHaveBeenCalledWith('board');
+    // every tab controls a panel that exists (axe aria-valid-attr-value)
+    const active = screen.getByRole('tab', { selected: true });
+    expect(document.getElementById(active.getAttribute('aria-controls') ?? '')?.textContent).toBe(
+      'Board view',
+    );
     expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
   });
 

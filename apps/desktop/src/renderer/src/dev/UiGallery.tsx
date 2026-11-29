@@ -297,7 +297,13 @@ export function UiGallery() {
                   ]}
                 />
               }
-            />
+            >
+              {['list', 'board', 'calendar'].map((v) => (
+                <TabsContent key={v} value={v} className="px-1 pt-2 text-[13px] text-ink-2">
+                  The {v} view of tasks · range: {range}
+                </TabsContent>
+              ))}
+            </ViewTabs>
             <Card>
               <Tabs defaultValue="overview">
                 <TabsList aria-label="Agent sections">

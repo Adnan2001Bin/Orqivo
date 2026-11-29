@@ -24,7 +24,9 @@ Tests define “done” for every chunk. A chunk is ✅ only when its tests pass
 | `pnpm test:visual` | screenshot comparisons, project `visual` (`apps/desktop/e2e/visual/`); `--update-snapshots` only when a change is intended and reviewed |
 | `pnpm lint` · `pnpm format:check` · `pnpm typecheck` | ESLint · Prettier · tsc |
 
-CI (`.github/workflows/ci.yml`) runs lint, format, typecheck, `test`, build and `test:e2e` on every push and PR, and uploads the Playwright report when something fails.
+CI (`.github/workflows/ci.yml`) runs lint, format, typecheck, `test`, build, `test:e2e` and the visual project on every push and PR, and uploads the Playwright report when something fails.
+
+**Visual baselines are made in CI** (Linux screenshots; the owner's machine never runs Playwright). CI runs the visual project with `--update-snapshots=missing`: a missing baseline is written, uploaded as the `visual-baselines` artifact, and the job fails until it's committed. To add or refresh baselines: push, download the artifact (`gh run download <run-id> -n visual-baselines -D apps/desktop/e2e/visual`), review the PNGs, commit. A changed screen with an existing baseline fails as a normal diff; delete the old PNG to have CI write a new one after review.
 
 **On the owner's Windows machine, Playwright runs in CI only** (owner's choice, 2026-11-29): launching a browser with a fresh profile can trigger Windows login attempts that lock the account. Locally, verify with unit/component tests, `pnpm build` and the dev server; prove E2E flows by pushing the chunk branch and reading the CI run.
 
@@ -45,7 +47,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 |---|---|---|---|---|
 | F00 | Smoke: app loads, axe passes on the placeholder | C01 | ✅ | `apps/desktop/e2e/F00-smoke.spec.ts` |
 | F01 | Every route renders without console errors | C04 | ⬜ | |
-| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | ⬜ | |
+| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part written (gallery + axe ×3 themes); C04 adds Settings › Appearance | `apps/desktop/e2e/F02-theme.spec.ts` |
 | F03 | Stop all (confirm) cancels running tasks | C04, C08 | ⬜ | |
 | F04 | Onboarding end to end → running first session | C05 | ⬜ | |
 | F05 | Create a task from Home → session opens and streams | C06, C08 | ⬜ | |
@@ -63,7 +65,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F17 | Build and run a workflow with an approval node | C12 | ⬜ | |
 | F18 | Monitoring renders and date range filters | C13 | ⬜ | |
 | F19 | Add a protected path → audit entry | C13 | ⬜ | |
-| F20 | Visual baselines: 8 key screens × dark/light | C02, C14 | ⬜ | |
+| F20 | Visual baselines: 8 key screens × dark/light | C02, C14 | 🟨 C02 part: gallery × Phoenix dark / Phoenix light / Classic dark | `apps/desktop/e2e/visual/F20-gallery.spec.ts` |
 | F21 | Accessibility: no serious axe violations on any route | C14 | ⬜ | |
 
 Phase 2 re-runs F03–F19 on Electron against the real core with a record/replay runtime (C23).

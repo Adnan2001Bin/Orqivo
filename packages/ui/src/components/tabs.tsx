@@ -36,6 +36,8 @@ export interface ViewTabsProps extends Omit<ComponentProps<typeof TabsPrimitive.
   /** Right side: filters, view options. */
   tools?: ReactNode;
   'aria-label': string;
+  /** The views' panels: one `<TabsContent value=…>` per view (each tab controls its panel). */
+  children: ReactNode;
 }
 
 export function ViewTabs({
@@ -43,6 +45,7 @@ export function ViewTabs({
   tools,
   className,
   'aria-label': ariaLabel,
+  children,
   ...props
 }: ViewTabsProps) {
   return (
@@ -71,6 +74,7 @@ export function ViewTabs({
         <span className="flex-1" />
         {tools}
       </div>
+      {children}
     </TabsPrimitive.Root>
   );
 }
