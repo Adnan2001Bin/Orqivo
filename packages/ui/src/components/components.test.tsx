@@ -9,10 +9,25 @@ import { Button, IconButton } from './button';
 import { Chip, FilterChip, PermissionChip, STATUS_META, StatusChip, type TaskStatus } from './chip';
 import { CommandPalette } from './command-palette';
 import { EmptyState } from './empty-state';
-import { Kbd, Progress, Stepper } from './feedback';
+import { Kbd, Progress, Skeleton, Stepper } from './feedback';
 import { Combobox, Field, Input } from './input';
 import { KpiCard } from './kpi-card';
-import { Dialog, DialogContent, DialogTrigger, Sheet, SheetContent, SheetTrigger } from './overlay';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from './overlay';
 import { PageHeader } from './page-header';
 import { Segmented, Tabs, TabsContent, TabsList, TabsTrigger, ViewTabs } from './tabs';
 import { Toggle } from './toggle';
@@ -397,5 +412,56 @@ describe('Overlays', () => {
     expect(settings).toHaveBeenCalledOnce();
     expect(newTask).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('Skeleton', () => {
+  it('is hidden from assistive tech and takes size classes', () => {
+    const { container } = render(<Skeleton className="h-4 w-32" />);
+    const el = container.querySelector('[data-slot="skeleton"]');
+    expect(el?.getAttribute('aria-hidden')).toBe('true');
+    expect(el?.classList.contains('h-4') && el.classList.contains('w-32')).toBe(true);
+    expect(el?.classList.contains('animate-pulse')).toBe(true);
+  });
+});
+
+describe('DropdownMenu & Popover', () => {
+  it('DropdownMenu radio items pick a value from the keyboard', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>Workspace</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="all" onValueChange={onChange}>
+            <DropdownMenuRadioItem value="all">All workspaces</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="saas">SaaS</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Workspace' }));
+    const menu = await screen.findByRole('menu');
+    expect(
+      within(menu)
+        .getByRole('menuitemradio', { name: 'All workspaces' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    await user.click(within(menu).getByRole('menuitemradio', { name: 'SaaS' }));
+    expect(onChange).toHaveBeenCalledWith('saas');
+  });
+
+  it('Popover opens from its trigger and closes on Escape', async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover>
+        <PopoverTrigger>Bell</PopoverTrigger>
+        <PopoverContent aria-label="Notifications">Nothing new</PopoverContent>
+      </Popover>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Bell' }));
+    expect(await screen.findByText('Nothing new')).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('Nothing new')).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 // F02 · Theme: style / mode / accent / overrides change live and persist (C02 part: /dev/ui gallery;
-// C04 adds Settings › Appearance). Also: axe on the gallery in Phoenix dark, Phoenix light, Classic dark.
+// C04 part: Settings › Appearance persists across reload). Also: axe on the gallery in Phoenix dark, Phoenix light, Classic dark.
 // Runs in CI only on the owner's machine (see specs/TESTING.md).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -120,5 +120,52 @@ test.describe('F02 theme', () => {
     page.on('pageerror', (err) => errors.push(err.message));
     await openGallery(page);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('F02 theme · Settings › Appearance (C04)', () => {
+  test('theme changes in Settings › Appearance apply live and persist across reload', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/settings/appearance?speed=instant&reset=1');
+    await expect(page.getByRole('heading', { level: 2, name: 'Appearance' })).toBeVisible();
+    const html = page.locator('html');
+
+    await page.getByRole('radio', { name: 'Classic', exact: true }).click();
+    await page.getByRole('radio', { name: 'Light', exact: true }).click();
+    await page.getByRole('radio', { name: 'Violet', exact: true }).click();
+    await page.getByRole('radio', { name: 'Sharp', exact: true }).click();
+    await expect(html).toHaveAttribute('data-skin', 'classic');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-radius', 'sharp');
+    expect(await cssVar(page, '--orq-accent')).toBe('#7c5cff');
+    // the sidebar's primary button follows the accent
+    await expect(
+      page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /New task/ }),
+    ).toHaveCSS('background-color', 'rgb(124, 92, 255)');
+
+    // saved in the settings store behind OrqivoClient too (the mock keeps it in localStorage)
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('orqivo.mock.v1') ?? ''))
+      .toContain('"skin":"classic"');
+
+    // reload without ?reset so the mock keeps its data
+    await page.goto('/settings/appearance?speed=instant');
+    await expect(page.getByRole('heading', { level: 2, name: 'Appearance' })).toBeVisible();
+    await expect(html).toHaveAttribute('data-skin', 'classic');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-radius', 'sharp');
+    expect(await cssVar(page, '--orq-accent')).toBe('#7c5cff');
+    await expect(page.getByRole('radio', { name: 'Classic', exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
+  test('Settings › Appearance has no serious or critical axe violations', async ({ page }) => {
+    await page.goto('/settings/appearance?speed=instant&reset=1');
+    await expect(page.getByRole('heading', { level: 2, name: 'Appearance' })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
   });
 });

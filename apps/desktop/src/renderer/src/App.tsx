@@ -4,17 +4,22 @@ import { RouterProvider } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ClientProvider, createAppClient, type AppClient } from './client';
 import { createAppRouter } from './router';
+import { AppErrorBoundary } from './shell/states';
+import { createClientThemeStore, ThemeSync } from './shell/theme-sync';
+import { WorkspaceScopeProvider } from './shell/workspace-scope';
 
 // Development builds only: the constant folds to `null` in production, so the panel isn't bundled.
 const DevPanel = import.meta.env.DEV ? lazy(() => import('./dev/DevPanel')) : null;
 
-export function App({ appClient }: { appClient?: AppClient }) {
+export function App({ appClient, initialPath }: { appClient?: AppClient; initialPath?: string }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } }),
   );
-  const [router] = useState(() => createAppRouter());
+  const [router] = useState(() => createAppRouter(initialPath));
   const [{ client, controls, startScenario }] = useState(() => appClient ?? createAppClient());
+  const [themeStore] = useState(() => createClientThemeStore(client));
+  const [hadLocalTheme] = useState(() => themeStore.load() !== null);
 
   // `?scenario=s1` (dev/E2E): start it once the app is on screen.
   useEffect(() => {
@@ -22,21 +27,26 @@ export function App({ appClient }: { appClient?: AppClient }) {
   }, [startScenario, controls]);
 
   return (
-    <ThemeProvider>
-      <TooltipProvider delayDuration={300}>
-        <QueryClientProvider client={queryClient}>
-          <ClientProvider client={client} controls={controls}>
-            <RouterProvider router={router} />
-            <ThemedToaster />
-            {DevPanel ? (
-              <Suspense fallback={null}>
-                <DevPanel />
-              </Suspense>
-            ) : null}
-          </ClientProvider>
-        </QueryClientProvider>
-      </TooltipProvider>
-    </ThemeProvider>
+    <AppErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ClientProvider client={client} controls={controls}>
+          <ThemeProvider store={themeStore}>
+            <ThemeSync hadLocalTheme={hadLocalTheme} />
+            <TooltipProvider delayDuration={300}>
+              <WorkspaceScopeProvider>
+                <RouterProvider router={router} />
+              </WorkspaceScopeProvider>
+              <ThemedToaster />
+              {DevPanel ? (
+                <Suspense fallback={null}>
+                  <DevPanel />
+                </Suspense>
+              ) : null}
+            </TooltipProvider>
+          </ThemeProvider>
+        </ClientProvider>
+      </QueryClientProvider>
+    </AppErrorBoundary>
   );
 }
 

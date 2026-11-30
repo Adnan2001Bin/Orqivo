@@ -1,5 +1,10 @@
-import { X } from 'lucide-react';
-import { Dialog as DialogPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
+import { Check, X } from 'lucide-react';
+import {
+  Dialog as DialogPrimitive,
+  DropdownMenu as MenuPrimitive,
+  Popover as PopoverPrimitive,
+  Tooltip as TooltipPrimitive,
+} from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../cn';
 
@@ -159,4 +164,101 @@ export function Tooltip({
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   );
+}
+
+/* ---------- Popover (notification centre, small panels) ---------- */
+
+export const Popover = PopoverPrimitive.Root;
+export const PopoverTrigger = PopoverPrimitive.Trigger;
+export const PopoverClose = PopoverPrimitive.Close;
+
+const floating = 'z-50 rounded-in border border-line bg-surface text-ink shadow-pop outline-none';
+
+export function PopoverContent({
+  className,
+  align = 'end',
+  sideOffset = 6,
+  ...props
+}: ComponentProps<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(floating, 'w-80', className)}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
+  );
+}
+
+/* ---------- DropdownMenu (workspace switcher, profile menu) ---------- */
+
+export const DropdownMenu = MenuPrimitive.Root;
+export const DropdownMenuTrigger = MenuPrimitive.Trigger;
+export const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
+
+export function DropdownMenuContent({
+  className,
+  align = 'start',
+  sideOffset = 6,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Content>) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.Content
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(floating, 'min-w-48 p-1', className)}
+        {...props}
+      />
+    </MenuPrimitive.Portal>
+  );
+}
+
+const menuItem =
+  'relative flex cursor-pointer select-none items-center gap-2 rounded-[calc(var(--orq-r-in)-4px)] px-2 py-1.5 text-[13px] text-ink outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-2 [&_svg]:size-4 [&_svg]:text-ink-2';
+
+export function DropdownMenuItem({
+  className,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Item>) {
+  return <MenuPrimitive.Item className={cn(menuItem, className)} {...props} />;
+}
+
+export function DropdownMenuRadioItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.RadioItem>) {
+  return (
+    <MenuPrimitive.RadioItem className={cn(menuItem, 'pl-7', className)} {...props}>
+      <MenuPrimitive.ItemIndicator className="absolute left-2 grid place-items-center">
+        <Check className="size-3.5 !text-accent-ink" aria-hidden />
+      </MenuPrimitive.ItemIndicator>
+      {children}
+    </MenuPrimitive.RadioItem>
+  );
+}
+
+export function DropdownMenuLabel({
+  className,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Label>) {
+  return (
+    <MenuPrimitive.Label
+      className={cn(
+        'px-2 pb-1 pt-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function DropdownMenuSeparator({
+  className,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.Separator>) {
+  return <MenuPrimitive.Separator className={cn('my-1 h-px bg-line', className)} {...props} />;
 }

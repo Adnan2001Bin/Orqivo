@@ -130,7 +130,12 @@ test('renderer stack is wired: Tailwind, shadcn, TanStack Router (file routes) +
     'a renderer stylesheet must @import "tailwindcss"',
   );
   assert.ok(has(`${app}/src/renderer/src/routes/__root.tsx`), 'routes/__root.tsx is missing');
-  assert.ok(has(`${app}/src/renderer/src/routes/index.tsx`), 'routes/index.tsx is missing');
+  // Home: routes/index.tsx, or inside the app-shell layout (routes/_app/index.tsx) since C04.
+  assert.ok(
+    has(`${app}/src/renderer/src/routes/index.tsx`) ||
+      has(`${app}/src/renderer/src/routes/_app/index.tsx`),
+    'home route (routes/index.tsx or routes/_app/index.tsx) is missing',
+  );
   assert.ok(
     has(`${app}/src/renderer/src/routeTree.gen.ts`),
     'generated routeTree.gen.ts must be committed',

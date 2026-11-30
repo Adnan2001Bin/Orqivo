@@ -9,86 +9,705 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as DevRouteImport } from './routes/dev'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
+import { Route as AppMarketplaceRouteImport } from './routes/_app/marketplace'
+import { Route as AppMemoryRouteImport } from './routes/_app/memory'
+import { Route as AppMonitoringRouteImport } from './routes/_app/monitoring'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as DevMockRouteImport } from './routes/dev/mock'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
+import { Route as AppAgentsIndexRouteImport } from './routes/_app/agents.index'
+import { Route as AppAgentsAgentIdRouteImport } from './routes/_app/agents.$agentId'
+import { Route as AppAgentsNewRouteImport } from './routes/_app/agents.new'
+import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox.index'
+import { Route as AppInboxApprovalIdRouteImport } from './routes/_app/inbox.$approvalId'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
+import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings.account'
+import { Route as AppSettingsAdvancedRouteImport } from './routes/_app/settings.advanced'
+import { Route as AppSettingsAppearanceRouteImport } from './routes/_app/settings.appearance'
+import { Route as AppSettingsClaudeRouteImport } from './routes/_app/settings.claude'
+import { Route as AppSettingsDataRouteImport } from './routes/_app/settings.data'
+import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings.notifications'
+import { Route as AppSettingsPlanRouteImport } from './routes/_app/settings.plan'
+import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings.security'
+import { Route as AppTasksIndexRouteImport } from './routes/_app/tasks.index'
+import { Route as AppTasksTaskIdRouteImport } from './routes/_app/tasks.$taskId'
+import { Route as AppWorkflowsIndexRouteImport } from './routes/_app/workflows.index'
+import { Route as AppWorkflowsWorkflowIdRouteImport } from './routes/_app/workflows.$workflowId'
+import { Route as AppWorkspacesIndexRouteImport } from './routes/_app/workspaces.index'
+import { Route as AppWorkspacesWorkspaceIdRouteImport } from './routes/_app/workspaces.$workspaceId'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevRoute = DevRouteImport.update({
+  id: '/dev',
+  path: '/dev',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketplaceRoute = AppMarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMemoryRoute = AppMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMonitoringRoute = AppMonitoringRouteImport.update({
+  id: '/monitoring',
+  path: '/monitoring',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
 } as any)
 const DevMockRoute = DevMockRouteImport.update({
-  id: '/dev/mock',
-  path: '/dev/mock',
-  getParentRoute: () => rootRouteImport,
+  id: '/mock',
+  path: '/mock',
+  getParentRoute: () => DevRoute,
 } as any)
 const DevUiRoute = DevUiRouteImport.update({
-  id: '/dev/ui',
-  path: '/dev/ui',
-  getParentRoute: () => rootRouteImport,
+  id: '/ui',
+  path: '/ui',
+  getParentRoute: () => DevRoute,
 } as any)
+const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsAgentIdRoute = AppAgentsAgentIdRouteImport.update({
+  id: '/agents/$agentId',
+  path: '/agents/$agentId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsNewRoute = AppAgentsNewRouteImport.update({
+  id: '/agents/new',
+  path: '/agents/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInboxIndexRoute = AppInboxIndexRouteImport.update({
+  id: '/inbox/',
+  path: '/inbox/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInboxApprovalIdRoute = AppInboxApprovalIdRouteImport.update({
+  id: '/inbox/$approvalId',
+  path: '/inbox/$approvalId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAccountRoute = AppSettingsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAdvancedRoute = AppSettingsAdvancedRouteImport.update({
+  id: '/advanced',
+  path: '/advanced',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAppearanceRoute = AppSettingsAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsClaudeRoute = AppSettingsClaudeRouteImport.update({
+  id: '/claude',
+  path: '/claude',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsDataRoute = AppSettingsDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsNotificationsRoute =
+  AppSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppSettingsRoute,
+  } as any)
+const AppSettingsPlanRoute = AppSettingsPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppTasksIndexRoute = AppTasksIndexRouteImport.update({
+  id: '/tasks/',
+  path: '/tasks/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTasksTaskIdRoute = AppTasksTaskIdRouteImport.update({
+  id: '/tasks/$taskId',
+  path: '/tasks/$taskId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkflowsIndexRoute = AppWorkflowsIndexRouteImport.update({
+  id: '/workflows/',
+  path: '/workflows/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkflowsWorkflowIdRoute = AppWorkflowsWorkflowIdRouteImport.update({
+  id: '/workflows/$workflowId',
+  path: '/workflows/$workflowId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspacesIndexRoute = AppWorkspacesIndexRouteImport.update({
+  id: '/workspaces/',
+  path: '/workspaces/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspacesWorkspaceIdRoute =
+  AppWorkspacesWorkspaceIdRouteImport.update({
+    id: '/workspaces/$workspaceId',
+    path: '/workspaces/$workspaceId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/dev': typeof DevRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/integrations': typeof AppIntegrationsRoute
+  '/marketplace': typeof AppMarketplaceRoute
+  '/memory': typeof AppMemoryRoute
+  '/monitoring': typeof AppMonitoringRoute
+  '/settings': typeof AppSettingsRouteWithChildren
   '/dev/mock': typeof DevMockRoute
   '/dev/ui': typeof DevUiRoute
+  '/agents/$agentId': typeof AppAgentsAgentIdRoute
+  '/agents/new': typeof AppAgentsNewRoute
+  '/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/settings/account': typeof AppSettingsAccountRoute
+  '/settings/advanced': typeof AppSettingsAdvancedRoute
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/claude': typeof AppSettingsClaudeRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/plan': typeof AppSettingsPlanRoute
+  '/settings/security': typeof AppSettingsSecurityRoute
+  '/tasks/$taskId': typeof AppTasksTaskIdRoute
+  '/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
+  '/workspaces/$workspaceId': typeof AppWorkspacesWorkspaceIdRoute
+  '/agents/': typeof AppAgentsIndexRoute
+  '/inbox/': typeof AppInboxIndexRoute
+  '/settings/': typeof AppSettingsIndexRoute
+  '/tasks/': typeof AppTasksIndexRoute
+  '/workflows/': typeof AppWorkflowsIndexRoute
+  '/workspaces/': typeof AppWorkspacesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/dev': typeof DevRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/integrations': typeof AppIntegrationsRoute
+  '/marketplace': typeof AppMarketplaceRoute
+  '/memory': typeof AppMemoryRoute
+  '/monitoring': typeof AppMonitoringRoute
   '/dev/mock': typeof DevMockRoute
   '/dev/ui': typeof DevUiRoute
+  '/': typeof AppIndexRoute
+  '/agents/$agentId': typeof AppAgentsAgentIdRoute
+  '/agents/new': typeof AppAgentsNewRoute
+  '/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/settings/account': typeof AppSettingsAccountRoute
+  '/settings/advanced': typeof AppSettingsAdvancedRoute
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/claude': typeof AppSettingsClaudeRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/plan': typeof AppSettingsPlanRoute
+  '/settings/security': typeof AppSettingsSecurityRoute
+  '/tasks/$taskId': typeof AppTasksTaskIdRoute
+  '/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
+  '/workspaces/$workspaceId': typeof AppWorkspacesWorkspaceIdRoute
+  '/agents': typeof AppAgentsIndexRoute
+  '/inbox': typeof AppInboxIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
+  '/tasks': typeof AppTasksIndexRoute
+  '/workflows': typeof AppWorkflowsIndexRoute
+  '/workspaces': typeof AppWorkspacesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/dev': typeof DevRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/_app/integrations': typeof AppIntegrationsRoute
+  '/_app/marketplace': typeof AppMarketplaceRoute
+  '/_app/memory': typeof AppMemoryRoute
+  '/_app/monitoring': typeof AppMonitoringRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
   '/dev/mock': typeof DevMockRoute
   '/dev/ui': typeof DevUiRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/agents/$agentId': typeof AppAgentsAgentIdRoute
+  '/_app/agents/new': typeof AppAgentsNewRoute
+  '/_app/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/_app/settings/account': typeof AppSettingsAccountRoute
+  '/_app/settings/advanced': typeof AppSettingsAdvancedRoute
+  '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/_app/settings/claude': typeof AppSettingsClaudeRoute
+  '/_app/settings/data': typeof AppSettingsDataRoute
+  '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/_app/settings/plan': typeof AppSettingsPlanRoute
+  '/_app/settings/security': typeof AppSettingsSecurityRoute
+  '/_app/tasks/$taskId': typeof AppTasksTaskIdRoute
+  '/_app/workflows/$workflowId': typeof AppWorkflowsWorkflowIdRoute
+  '/_app/workspaces/$workspaceId': typeof AppWorkspacesWorkspaceIdRoute
+  '/_app/agents/': typeof AppAgentsIndexRoute
+  '/_app/inbox/': typeof AppInboxIndexRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/tasks/': typeof AppTasksIndexRoute
+  '/_app/workflows/': typeof AppWorkflowsIndexRoute
+  '/_app/workspaces/': typeof AppWorkspacesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev/mock' | '/dev/ui'
+  fullPaths:
+    | '/'
+    | '/dev'
+    | '/onboarding'
+    | '/integrations'
+    | '/marketplace'
+    | '/memory'
+    | '/monitoring'
+    | '/settings'
+    | '/dev/mock'
+    | '/dev/ui'
+    | '/agents/$agentId'
+    | '/agents/new'
+    | '/inbox/$approvalId'
+    | '/settings/account'
+    | '/settings/advanced'
+    | '/settings/appearance'
+    | '/settings/claude'
+    | '/settings/data'
+    | '/settings/notifications'
+    | '/settings/plan'
+    | '/settings/security'
+    | '/tasks/$taskId'
+    | '/workflows/$workflowId'
+    | '/workspaces/$workspaceId'
+    | '/agents/'
+    | '/inbox/'
+    | '/settings/'
+    | '/tasks/'
+    | '/workflows/'
+    | '/workspaces/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/mock' | '/dev/ui'
-  id: '__root__' | '/' | '/dev/mock' | '/dev/ui'
+  to:
+    | '/dev'
+    | '/onboarding'
+    | '/integrations'
+    | '/marketplace'
+    | '/memory'
+    | '/monitoring'
+    | '/dev/mock'
+    | '/dev/ui'
+    | '/'
+    | '/agents/$agentId'
+    | '/agents/new'
+    | '/inbox/$approvalId'
+    | '/settings/account'
+    | '/settings/advanced'
+    | '/settings/appearance'
+    | '/settings/claude'
+    | '/settings/data'
+    | '/settings/notifications'
+    | '/settings/plan'
+    | '/settings/security'
+    | '/tasks/$taskId'
+    | '/workflows/$workflowId'
+    | '/workspaces/$workspaceId'
+    | '/agents'
+    | '/inbox'
+    | '/settings'
+    | '/tasks'
+    | '/workflows'
+    | '/workspaces'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/dev'
+    | '/onboarding'
+    | '/_app/integrations'
+    | '/_app/marketplace'
+    | '/_app/memory'
+    | '/_app/monitoring'
+    | '/_app/settings'
+    | '/dev/mock'
+    | '/dev/ui'
+    | '/_app/'
+    | '/_app/agents/$agentId'
+    | '/_app/agents/new'
+    | '/_app/inbox/$approvalId'
+    | '/_app/settings/account'
+    | '/_app/settings/advanced'
+    | '/_app/settings/appearance'
+    | '/_app/settings/claude'
+    | '/_app/settings/data'
+    | '/_app/settings/notifications'
+    | '/_app/settings/plan'
+    | '/_app/settings/security'
+    | '/_app/tasks/$taskId'
+    | '/_app/workflows/$workflowId'
+    | '/_app/workspaces/$workspaceId'
+    | '/_app/agents/'
+    | '/_app/inbox/'
+    | '/_app/settings/'
+    | '/_app/tasks/'
+    | '/_app/workflows/'
+    | '/_app/workspaces/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  DevMockRoute: typeof DevMockRoute
-  DevUiRoute: typeof DevUiRoute
+  AppRoute: typeof AppRouteWithChildren
+  DevRoute: typeof DevRouteWithChildren
+  OnboardingRoute: typeof OnboardingRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev': {
+      id: '/dev'
+      path: '/dev'
+      fullPath: '/dev'
+      preLoaderRoute: typeof DevRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/integrations': {
+      id: '/_app/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof AppIntegrationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketplace': {
+      id: '/_app/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AppMarketplaceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/memory': {
+      id: '/_app/memory'
+      path: '/memory'
+      fullPath: '/memory'
+      preLoaderRoute: typeof AppMemoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/monitoring': {
+      id: '/_app/monitoring'
+      path: '/monitoring'
+      fullPath: '/monitoring'
+      preLoaderRoute: typeof AppMonitoringRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/dev/mock': {
       id: '/dev/mock'
-      path: '/dev/mock'
+      path: '/mock'
       fullPath: '/dev/mock'
       preLoaderRoute: typeof DevMockRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DevRoute
     }
     '/dev/ui': {
       id: '/dev/ui'
-      path: '/dev/ui'
+      path: '/ui'
       fullPath: '/dev/ui'
       preLoaderRoute: typeof DevUiRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DevRoute
+    }
+    '/_app/agents/': {
+      id: '/_app/agents/'
+      path: '/agents'
+      fullPath: '/agents/'
+      preLoaderRoute: typeof AppAgentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents/$agentId': {
+      id: '/_app/agents/$agentId'
+      path: '/agents/$agentId'
+      fullPath: '/agents/$agentId'
+      preLoaderRoute: typeof AppAgentsAgentIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents/new': {
+      id: '/_app/agents/new'
+      path: '/agents/new'
+      fullPath: '/agents/new'
+      preLoaderRoute: typeof AppAgentsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inbox/': {
+      id: '/_app/inbox/'
+      path: '/inbox'
+      fullPath: '/inbox/'
+      preLoaderRoute: typeof AppInboxIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inbox/$approvalId': {
+      id: '/_app/inbox/$approvalId'
+      path: '/inbox/$approvalId'
+      fullPath: '/inbox/$approvalId'
+      preLoaderRoute: typeof AppInboxApprovalIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/account': {
+      id: '/_app/settings/account'
+      path: '/account'
+      fullPath: '/settings/account'
+      preLoaderRoute: typeof AppSettingsAccountRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/advanced': {
+      id: '/_app/settings/advanced'
+      path: '/advanced'
+      fullPath: '/settings/advanced'
+      preLoaderRoute: typeof AppSettingsAdvancedRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/appearance': {
+      id: '/_app/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof AppSettingsAppearanceRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/claude': {
+      id: '/_app/settings/claude'
+      path: '/claude'
+      fullPath: '/settings/claude'
+      preLoaderRoute: typeof AppSettingsClaudeRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/data': {
+      id: '/_app/settings/data'
+      path: '/data'
+      fullPath: '/settings/data'
+      preLoaderRoute: typeof AppSettingsDataRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/notifications': {
+      id: '/_app/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/plan': {
+      id: '/_app/settings/plan'
+      path: '/plan'
+      fullPath: '/settings/plan'
+      preLoaderRoute: typeof AppSettingsPlanRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/security': {
+      id: '/_app/settings/security'
+      path: '/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof AppSettingsSecurityRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/tasks/': {
+      id: '/_app/tasks/'
+      path: '/tasks'
+      fullPath: '/tasks/'
+      preLoaderRoute: typeof AppTasksIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tasks/$taskId': {
+      id: '/_app/tasks/$taskId'
+      path: '/tasks/$taskId'
+      fullPath: '/tasks/$taskId'
+      preLoaderRoute: typeof AppTasksTaskIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workflows/': {
+      id: '/_app/workflows/'
+      path: '/workflows'
+      fullPath: '/workflows/'
+      preLoaderRoute: typeof AppWorkflowsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workflows/$workflowId': {
+      id: '/_app/workflows/$workflowId'
+      path: '/workflows/$workflowId'
+      fullPath: '/workflows/$workflowId'
+      preLoaderRoute: typeof AppWorkflowsWorkflowIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workspaces/': {
+      id: '/_app/workspaces/'
+      path: '/workspaces'
+      fullPath: '/workspaces/'
+      preLoaderRoute: typeof AppWorkspacesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workspaces/$workspaceId': {
+      id: '/_app/workspaces/$workspaceId'
+      path: '/workspaces/$workspaceId'
+      fullPath: '/workspaces/$workspaceId'
+      preLoaderRoute: typeof AppWorkspacesWorkspaceIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+interface AppSettingsRouteChildren {
+  AppSettingsAccountRoute: typeof AppSettingsAccountRoute
+  AppSettingsAdvancedRoute: typeof AppSettingsAdvancedRoute
+  AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
+  AppSettingsClaudeRoute: typeof AppSettingsClaudeRoute
+  AppSettingsDataRoute: typeof AppSettingsDataRoute
+  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
+  AppSettingsPlanRoute: typeof AppSettingsPlanRoute
+  AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsAccountRoute: AppSettingsAccountRoute,
+  AppSettingsAdvancedRoute: AppSettingsAdvancedRoute,
+  AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
+  AppSettingsClaudeRoute: AppSettingsClaudeRoute,
+  AppSettingsDataRoute: AppSettingsDataRoute,
+  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
+  AppSettingsPlanRoute: AppSettingsPlanRoute,
+  AppSettingsSecurityRoute: AppSettingsSecurityRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppIntegrationsRoute: typeof AppIntegrationsRoute
+  AppMarketplaceRoute: typeof AppMarketplaceRoute
+  AppMemoryRoute: typeof AppMemoryRoute
+  AppMonitoringRoute: typeof AppMonitoringRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppAgentsAgentIdRoute: typeof AppAgentsAgentIdRoute
+  AppAgentsNewRoute: typeof AppAgentsNewRoute
+  AppInboxApprovalIdRoute: typeof AppInboxApprovalIdRoute
+  AppTasksTaskIdRoute: typeof AppTasksTaskIdRoute
+  AppWorkflowsWorkflowIdRoute: typeof AppWorkflowsWorkflowIdRoute
+  AppWorkspacesWorkspaceIdRoute: typeof AppWorkspacesWorkspaceIdRoute
+  AppAgentsIndexRoute: typeof AppAgentsIndexRoute
+  AppInboxIndexRoute: typeof AppInboxIndexRoute
+  AppTasksIndexRoute: typeof AppTasksIndexRoute
+  AppWorkflowsIndexRoute: typeof AppWorkflowsIndexRoute
+  AppWorkspacesIndexRoute: typeof AppWorkspacesIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppIntegrationsRoute: AppIntegrationsRoute,
+  AppMarketplaceRoute: AppMarketplaceRoute,
+  AppMemoryRoute: AppMemoryRoute,
+  AppMonitoringRoute: AppMonitoringRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppAgentsAgentIdRoute: AppAgentsAgentIdRoute,
+  AppAgentsNewRoute: AppAgentsNewRoute,
+  AppInboxApprovalIdRoute: AppInboxApprovalIdRoute,
+  AppTasksTaskIdRoute: AppTasksTaskIdRoute,
+  AppWorkflowsWorkflowIdRoute: AppWorkflowsWorkflowIdRoute,
+  AppWorkspacesWorkspaceIdRoute: AppWorkspacesWorkspaceIdRoute,
+  AppAgentsIndexRoute: AppAgentsIndexRoute,
+  AppInboxIndexRoute: AppInboxIndexRoute,
+  AppTasksIndexRoute: AppTasksIndexRoute,
+  AppWorkflowsIndexRoute: AppWorkflowsIndexRoute,
+  AppWorkspacesIndexRoute: AppWorkspacesIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface DevRouteChildren {
+  DevMockRoute: typeof DevMockRoute
+  DevUiRoute: typeof DevUiRoute
+}
+
+const DevRouteChildren: DevRouteChildren = {
   DevMockRoute: DevMockRoute,
   DevUiRoute: DevUiRoute,
+}
+
+const DevRouteWithChildren = DevRoute._addFileChildren(DevRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  AppRoute: AppRouteWithChildren,
+  DevRoute: DevRouteWithChildren,
+  OnboardingRoute: OnboardingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

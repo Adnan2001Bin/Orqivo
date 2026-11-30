@@ -1,4 +1,4 @@
-// F00 · Smoke: the app loads and axe passes on the placeholder (chunk C01).
+// F00 · Smoke: the app loads into the shell and axe passes on Home (C01; Home moved into the C04 shell).
 // Runs in CI only on the owner's machine (see specs/TESTING.md).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -11,7 +11,7 @@ async function seriousViolations(page: Page): Promise<string[]> {
 }
 
 test.describe('F00 smoke', () => {
-  test('loads the Orqivo placeholder without console errors', async ({ page }) => {
+  test('loads the Orqivo shell without console errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text());
@@ -21,7 +21,7 @@ test.describe('F00 smoke', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Orqivo/);
     await expect(
-      page.getByRole('main').getByRole('heading', { level: 1, name: 'Orqivo' }),
+      page.getByRole('main').getByRole('heading', { level: 1, name: 'Home' }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -29,14 +29,14 @@ test.describe('F00 smoke', () => {
   test('has no serious or critical axe violations (light)', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Orqivo' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
 
   test('has no serious or critical axe violations (dark)', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Orqivo' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
 });

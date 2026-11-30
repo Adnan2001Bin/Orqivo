@@ -145,3 +145,17 @@ export function Stepper({ steps, current, orientation = 'vertical', className }:
     </ol>
   );
 }
+
+/* ---------- Skeleton (loading placeholder) ---------- */
+
+/** Grey block that stands in for content while it loads. Size it with classes (h-4 w-32…). */
+export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      aria-hidden
+      data-slot="skeleton"
+      className={cn('animate-pulse rounded-in bg-bar motion-reduce:animate-none', className)}
+      {...props}
+    />
+  );
+}
