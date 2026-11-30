@@ -11,11 +11,11 @@ _Last updated: 2026-11-30 by Claude (C03 session)_
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C03** 🔁 ready for owner review: mock backend on `c03-mock-backend`, CI green. Try `/dev/mock` + dev panel, then merge |
-| Next | **C04** App shell (needs C02 ✅ + C03) |
+| In progress | Nothing. **C03 is done**: mock backend merged into `main` (owner approved). |
+| Next | **C04** App shell (C02 ✅ + C03 ✅): start when the owner says |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c02-design-system` fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
+| Branch / repo | `c03-mock-backend` fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
 
 ## Done before tracking started
 
@@ -31,7 +31,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ✅ Done | C01 | F02 F20 | 2026-11-30 | CI green; owner approved (incl. `#696762`). Merged into `main` |
-| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 🔁 Needs owner review | C01 | unit | 2026-11-30 | All Done-when items met, CI green. Owner: try `/dev/mock` (Ctrl+Shift+D), merge |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | ✅ Done | C01 | unit | 2026-11-30 | CI green; owner approved. Merged into `main` |
 
 ## Phase 1 · Frontend prototype (mock data)
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C03 | Owner approved and asked to merge. C03 ✅; `c03-mock-backend` fast-forward merged into `main` and pushed. Phase 0 complete. | C04 when the owner says |
 | 2026-11-30 | C03 | Built the mock backend on `c03-mock-backend`: shared zod schemas + `OrqivoClient`, `MockClient` (seed from wireframes, latency, localStorage, reset), virtual clock + generator scenarios S1–S7, React hooks with live events + optimistic updates, dev panel (Ctrl+Shift+D, dev builds only), `/dev/mock` playground, URL scenario hooks. 116 unit tests; CI green incl. new mock smoke E2E. C03 🔁 | Owner: try `/dev/mock`, merge. Then C04 |
 | 2026-11-30 | C02 | Owner approved and asked to merge (not to start C03 yet). C02 ✅; `c02-design-system` fast-forward merged into `main` and pushed. | C03 when the owner says |
 | 2026-11-30 | C02 | Owner asked for a Playwriter pass on `/dev/ui` (their Brave, no fresh browser): 38/38 theme + component checks pass, no console errors. Fixed: token table now exact in Brave (no canvas), Segmented hugs its options; gallery baselines refreshed in CI. Still 🔁 | Owner: confirm `#696762`, merge. Then C03 |
