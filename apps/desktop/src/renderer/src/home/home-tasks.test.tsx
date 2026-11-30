@@ -72,8 +72,8 @@ describe('Home', () => {
     );
     await user.type(box, 'Summarize the checkout flow{Enter}');
 
-    const title = await pageTitle(/T-143/);
-    expect(title.textContent).toMatch(/Summarize the checkout flow/);
+    // the header shows the id first and the title once the task has loaded
+    await pageTitle(/T-143 · Summarize the checkout flow/i);
     const log = await screen.findByRole('list', { name: 'Session events' });
     await waitFor(() => expect(log.textContent).toMatch(/You: Summarize the checkout flow/));
     await advance(15_000);
