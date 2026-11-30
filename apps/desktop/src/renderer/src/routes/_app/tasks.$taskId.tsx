@@ -44,6 +44,21 @@ function line(e: TaskEvent): string | null {
   }
 }
 
+/** Lines to show; streamed text chunks that follow each other become one line. */
+function mergeDeltas(events: readonly TaskEvent[]) {
+  const out: { e: TaskEvent; text: string }[] = [];
+  for (const e of events) {
+    const prev = out.at(-1);
+    if (e.type === 'message.delta' && prev?.e.type === 'message.delta') {
+      prev.text += e.text;
+      continue;
+    }
+    const text = line(e);
+    if (text) out.push({ e, text });
+  }
+  return out;
+}
+
 /** Session stub until C08: header + a live event log, so Home → session works end to end. */
 function SessionPage() {
   const { taskId } = Route.useParams();
@@ -84,14 +99,11 @@ function SessionPage() {
             aria-live="polite"
             className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto font-mono text-[12.5px]"
           >
-            {(events.data ?? []).map((e) => {
-              const text = line(e);
-              return text ? (
-                <li key={e.seq} data-type={e.type} className="whitespace-pre-wrap break-words">
-                  {text}
-                </li>
-              ) : null;
-            })}
+            {mergeDeltas(events.data ?? []).map(({ e, text }) => (
+              <li key={e.seq} data-type={e.type} className="whitespace-pre-wrap break-words">
+                {text}
+              </li>
+            ))}
           </ol>
         )}
       </Card>

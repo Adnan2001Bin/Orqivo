@@ -53,5 +53,6 @@ Shows the core loop: give a task → watch it → step in when asked.
 - **Session stub** (`tasks.$taskId.tsx`): header + a plain live “Session events” log so F05 works end to end. **C08 replaces it.** F01 and App tests now look for the h1 “T-142” instead of “Session”.
 - Pure logic in `tasks/task-logic.ts` (unit tested); `StatusRing`, `PriorityBars`, `TaskStatusChip`, `useNow` in `tasks/parts.tsx` (C08/C09 can reuse).
 - Gotcha: a full-app RTL test once timed out under turbo’s parallel load; `home-tasks.test.tsx` sets `asyncUtilTimeout: 3000`. Could not reproduce after that.
-- Not done: no Playwriter/visual pass in the owner’s Brave yet; F05/F06 E2E not run (CI only).
+- **Brave check (Playwriter, 2026-11-30):** Home, composer → T-143 session streaming at 1×, Tasks list, T-138 drawer → Grant write access → Retry → T-144 Running → Completed (2 files + report): all work, no console errors, light + dark look right. Fixed from it: the session stub printed every streamed chunk on its own line (now merged). Noted, not fixed: the success toast sits over the drawer’s footer buttons for a few seconds (shell Toaster position; revisit in C14 polish). The owner’s localStorage was backed up and restored.
+- Not done: F05/F06 E2E not run (CI only).
 - **Next step:** owner OKs the push → CI (F05, F06, F01 with the new Session h1, axe on Home/Tasks) → fix anything red → owner tries Home + Tasks → 🔁 → merge.
