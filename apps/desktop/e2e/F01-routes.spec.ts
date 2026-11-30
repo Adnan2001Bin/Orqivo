@@ -107,6 +107,16 @@ test.describe('F01 routes', () => {
       'aria-expanded',
       'false',
     );
+    // the Inbox badge sits fully inside the rail, and the rail never scrolls sideways
+    const badge = page.getByTestId('inbox-badge');
+    await expect(badge).toBeVisible();
+    const [b, n] = [await badge.boundingBox(), await nav.boundingBox()];
+    expect(b && n && b.x >= n.x && b.x + b.width <= n.x + n.width && b.y >= n.y).toBe(true);
+    expect(
+      await nav.evaluate((el) =>
+        [...el.querySelectorAll('div')].every((d) => d.scrollWidth <= d.clientWidth),
+      ),
+    ).toBe(true);
     // icons keep working while collapsed
     await nav.getByRole('link', { name: 'Agents' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Agents' })).toBeVisible();

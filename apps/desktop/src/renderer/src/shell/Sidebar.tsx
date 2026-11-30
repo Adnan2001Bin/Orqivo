@@ -93,8 +93,11 @@ function NavLink({ item, rail, count }: { item: NavItem; rail: boolean; count?: 
         <span
           data-testid={item.badge ? `${item.badge}-badge` : undefined}
           className={cn(
-            'grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-accent-fg',
-            rail && 'absolute -right-1 -top-1',
+            'grid place-items-center rounded-full bg-accent font-mono font-bold text-accent-fg',
+            // rail: a small badge on the icon's corner, kept inside the link so nothing clips it
+            rail
+              ? 'absolute right-0.5 top-0.5 h-4 min-w-4 px-[3px] text-[9px] leading-none ring-2 ring-chrome'
+              : 'h-[18px] min-w-[18px] px-1 text-[10px]',
           )}
         >
           {count > 99 ? '99+' : count}
@@ -168,7 +171,7 @@ export function Sidebar({ rail, onSearch }: { rail: boolean; onSearch: () => voi
           <IconButton label="Search (Ctrl K)" icon={<Search />} onClick={onSearch} />
         </div>
       )}
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden">
         {NAV_GROUPS.map((g) => (
           <div key={g.label} role="group" aria-label={g.label} className="flex flex-col gap-0.5">
             {rail ? (
