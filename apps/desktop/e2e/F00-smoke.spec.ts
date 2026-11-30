@@ -52,7 +52,9 @@ test.describe('F00 smoke · mock backend (C03)', () => {
     await tasks.getByText('T-143').click();
     const detail = page.getByLabel('Task T-143');
     await expect(detail.getByText('Failed', { exact: true })).toBeVisible();
-    await expect(detail.getByText(/Permission denied: Downloads is read-only/).first()).toBeVisible();
+    await expect(
+      detail.getByText(/Permission denied: Downloads is read-only/).first(),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
