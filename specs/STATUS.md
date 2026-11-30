@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-30 by Claude (C06 needs owner review)_
+_Last updated: 2026-11-30 by Claude (C06 done)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C06 Home & Tasks** 🔁: pushed on `c06-home-tasks`, CI green ([run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262): 56 E2E + 3 visual). Waiting on the owner to try it and approve. |
-| Next | Owner: try Home + Tasks (`pnpm dev:electron`), approve → merge into `main`. Then C07 (then C08). C05, C10, C13 are also unblocked |
+| In progress | Nothing. C06 ✅ (owner approved, merged into `main`) |
+| Next | C07 Agents & builder when the owner says (then C08). C05, C10, C13 are also unblocked |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c06-home-tasks` pushed (CI green), not merged. `main` has C00–C04. |
+| Branch / repo | `main` has C00–C04 + C06 (fast-forward from `c06-home-tasks`). |
 
 ## Done before tracking started
 
@@ -41,7 +41,7 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 |---|---|---|---|---|---|---|
 | C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | ✅ Done | C02, C03 | F01 F02 F03 | 2026-11-30 | CI green; owner approved. Merged into `main` |
 | C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | 👉 Next | C04 | F04 | — |  |
-| C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | 🔁 Needs owner review | C04 | F05 F06 | 2026-11-30 | CI green (F05, F06, axe on Home/Tasks). Owner: try it, approve, merge |
+| C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ✅ Done | C04 | F05 F06 | 2026-11-30 | Owner approved; merged into `main`. Session page is a stub until C08 |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | 👉 Next | C04 | F07 | — |  |
 | C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ⬜ Todo | C06, C07 | F08 F09 F10 F05 | — |  |
 | C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | ⬜ Todo | C08 | F11 F12 | — |  |
@@ -117,7 +117,7 @@ Billing and the paid feature set, switched on through can(feature).
 | E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). F05 Home part ✅ + F06 ✅ in CI on `c06-home-tasks` (56 E2E + 3 visual, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)). F01's Session row now expects h1 “T-142”. The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
-| CI | GitHub Actions green on `c04-app-shell` ([run 46423429912](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46423429912): 49 E2E + 3 visual). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
+| CI | GitHub Actions green on `c06-home-tasks` ([run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262): 56 E2E + 3 visual), now on `main`. E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C06 | Owner approved. C06 ✅; `c06-home-tasks` fast-forward merged into `main` and pushed. | C07 (or C05 / C10 / C13) when the owner says |
 | 2026-11-30 | C06 | CI green ([run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)): 56 E2E (F00, F01, F02, F03, F05, F06, axe) + 3 visual, unit + guardrails. C06 🔁 | Owner: try Home + Tasks, approve, merge |
 | 2026-11-30 | C06 | CI run 46429155247: unit green. E2E: 7 failed. (1) axe `label-content-name-mismatch` on Home: the KPI card links had aria-labels without their visible text (hit F00, F01 shell, F05 axe); labels removed. (2) F06 spec looked for the drawer by aria-label, but Radix names it from the title; spec fixed. F02 “Appearance persists” was flaky (passed on retry; C04 test, unchanged). | CI again |
 | 2026-11-30 | C06 | Owner said push. CI run 46428817631 failed in unit tests: it was the intermittent failure, now identified. The F05 RTL test read the session h1 before the title loaded (id only). Fixed the test to wait for the full title; the app was fine. E2E did not run on that attempt. | CI again → owner review |
