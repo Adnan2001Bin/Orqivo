@@ -51,21 +51,21 @@ export function NotificationCenter() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <span className="relative inline-flex">
+      <span className="relative inline-flex">
+        <PopoverTrigger asChild>
           <IconButton
             label={unread.length ? `Notifications, ${unread.length} unread` : 'Notifications'}
             variant="ghost"
             icon={<Bell />}
           />
-          {unread.length ? (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute right-1 top-1 size-2 rounded-full bg-accent ring-2 ring-chrome"
-            />
-          ) : null}
-        </span>
-      </PopoverTrigger>
+        </PopoverTrigger>
+        {unread.length ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-1 top-1 size-2 rounded-full bg-accent ring-2 ring-chrome"
+          />
+        ) : null}
+      </span>
       <PopoverContent className="w-96 p-0" aria-label="Notifications">
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h2 className="font-display text-sm caps">Notifications</h2>

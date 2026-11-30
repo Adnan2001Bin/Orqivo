@@ -91,6 +91,7 @@ describe('App shell', () => {
   it('shows Not found for unknown paths', async () => {
     setup('/nope');
     expect(await screen.findByText('Page not found', {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
   });
 
   it('/settings opens the first settings section', async () => {

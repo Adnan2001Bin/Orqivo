@@ -27,11 +27,11 @@ export function StatusBar() {
       aria-label="Status bar"
       className="flex h-7 flex-none items-center gap-4 overflow-hidden border-t border-line bg-chrome px-3 font-mono text-[11px] text-ink-2"
     >
-      <span className="flex items-center gap-1.5 text-ok-ink">
+      <span className="flex items-center gap-1.5">
         <span aria-hidden className="size-1.5 rounded-full bg-ok" />
         {running} running
       </span>
-      <span className="flex items-center gap-1.5 text-warn-ink">
+      <span className="flex items-center gap-1.5">
         <span aria-hidden className="size-1.5 rounded-full bg-warn" />
         {waiting} need you
       </span>

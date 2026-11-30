@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppSplatRouteImport } from './routes/_app/$'
 import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppMarketplaceRouteImport } from './routes/_app/marketplace'
 import { Route as AppMemoryRouteImport } from './routes/_app/memory'
@@ -58,6 +59,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSplatRoute = AppSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => AppRoute,
 } as any)
 const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/dev': typeof DevRouteWithChildren
   '/onboarding': typeof OnboardingRoute
+  '/$': typeof AppSplatRoute
   '/integrations': typeof AppIntegrationsRoute
   '/marketplace': typeof AppMarketplaceRoute
   '/memory': typeof AppMemoryRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/dev': typeof DevRouteWithChildren
   '/onboarding': typeof OnboardingRoute
+  '/$': typeof AppSplatRoute
   '/integrations': typeof AppIntegrationsRoute
   '/marketplace': typeof AppMarketplaceRoute
   '/memory': typeof AppMemoryRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/dev': typeof DevRouteWithChildren
   '/onboarding': typeof OnboardingRoute
+  '/_app/$': typeof AppSplatRoute
   '/_app/integrations': typeof AppIntegrationsRoute
   '/_app/marketplace': typeof AppMarketplaceRoute
   '/_app/memory': typeof AppMemoryRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dev'
     | '/onboarding'
+    | '/$'
     | '/integrations'
     | '/marketplace'
     | '/memory'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
   to:
     | '/dev'
     | '/onboarding'
+    | '/$'
     | '/integrations'
     | '/marketplace'
     | '/memory'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/dev'
     | '/onboarding'
+    | '/_app/$'
     | '/_app/integrations'
     | '/_app/marketplace'
     | '/_app/memory'
@@ -428,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/$': {
+      id: '/_app/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AppSplatRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/integrations': {
@@ -651,6 +670,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppSplatRoute: typeof AppSplatRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppMarketplaceRoute: typeof AppMarketplaceRoute
   AppMemoryRoute: typeof AppMemoryRoute
@@ -671,6 +691,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppSplatRoute: AppSplatRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppMarketplaceRoute: AppMarketplaceRoute,
   AppMemoryRoute: AppMemoryRoute,

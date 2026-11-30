@@ -39,7 +39,7 @@ function WorkspaceSwitcher({ rail }: { rail: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Workspace: ${label}`}
+        aria-label={rail ? `Workspace: ${label}` : undefined}
         className={cn(
           'flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-in p-1.5 text-left outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent',
           rail && 'justify-center',
