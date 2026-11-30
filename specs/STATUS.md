@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-30 by Claude (C04 session 1, CI green)_
+_Last updated: 2026-11-30 by Claude (C04 done)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C04** App shell 🔁 needs owner review. Built; CI green incl. F01, F02 Appearance, F03 and visual |
-| Next | Owner tries the shell (`pnpm dev` / `pnpm dev:electron`), approves, merge. Then C05 / C06 / C07 / C10 / C13 (all only need C04) |
+| In progress | Nothing. **C04 is done**: app shell merged into `main` (owner approved). |
+| Next | C05 Onboarding, C06 Home & Tasks, C07 Agents, C10 Workspaces & memory, C13 Monitoring & settings: all unblocked (need only C04). Suggested order: C06 → C07 → C08. Start when the owner says |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c04-app-shell` pushed (owner OK, 2026-11-30), not merged. |
+| Branch / repo | `c04-app-shell` fast-forward merged into `main` and pushed (2026-11-30). Work from `main` (or a chunk branch off it). |
 
 ## Done before tracking started
 
@@ -39,9 +39,9 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
-| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | 🔁 Needs owner review | C02, C03 | F01 F02 F03 | 2026-11-30 | CI green; owner: try the shell, approve, merge |
-| C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | ⬜ Todo | C04 | F04 | — |  |
-| C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ⬜ Todo | C04 | F05 F06 | — |  |
+| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | ✅ Done | C02, C03 | F01 F02 F03 | 2026-11-30 | CI green; owner approved. Merged into `main` |
+| C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | 👉 Next | C04 | F04 | — |  |
+| C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | 👉 Next | C04 | F05 F06 | — |  |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ⬜ Todo | C04 | F07 | — |  |
 | C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ⬜ Todo | C06, C07 | F08 F09 F10 F05 | — |  |
 | C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | ⬜ Todo | C08 | F11 F12 | — |  |
@@ -117,7 +117,7 @@ Billing and the paid feature set, switched on through can(feature).
 | E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
-| CI | GitHub Actions green on `c04-app-shell` ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
+| CI | GitHub Actions green on `c04-app-shell` ([run 46423429912](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46423429912): 49 E2E + 3 visual). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C04 | Badge + textarea fixes green in CI ([run 46423429912](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46423429912); gallery baselines unchanged). Owner approved. C04 ✅; `c04-app-shell` fast-forward merged into `main` and pushed. | C05 / C06 / C07 / C10 / C13 when the owner says |
 | 2026-11-30 | C04 | Owner review: textarea had pill corners. Root cause: `cn`/tailwind-merge did not know the named radius/shadow tokens, so radius overrides lost. Fixed in `packages/ui` (extendTailwindMerge + Textarea `rounded-in`), tests added. 159 unit + 20 guardrails pass locally. Gallery baselines may need a refresh. Still 🔁 | CI; refresh baselines if they differ; owner re-check |
 | 2026-11-30 | C04 | Collapse toggle green in CI (49 E2E + 3 visual). Owner review: Inbox badge clipped in rail mode (and a stray horizontal scrollbar). Badge now sits inside the icon; nav never scrolls sideways; F01 guards it. Still 🔁 | Owner: re-check, approve, merge |
 | 2026-11-30 | C04 | Owner review: asked for a sidebar collapse option. Added a top-bar toggle + Ctrl/⌘+B, remembered across restarts (editor pages still start collapsed; the toggle expands them for that visit). Unit + E2E tests added; 157 unit + 20 guardrails pass locally. Still 🔁 | Owner: re-check, approve, merge |

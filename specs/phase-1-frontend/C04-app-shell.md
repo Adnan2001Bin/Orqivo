@@ -54,6 +54,10 @@ Every later chunk plugs a page into this frame.
 
 ## Handoff notes
 
+### 2026-11-30 · done (Claude)
+
+Badge and textarea fixes green in CI ([run 46423429912](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46423429912): 49 E2E + 3 visual; gallery baselines unchanged). Owner approved; merged into `main`. C04 ✅. For later chunks: plug pages in by replacing the placeholder in `routes/_app/<page>.tsx`, keeping its `staticData.crumbs` (and `collapseNav` for editors); use `PageSkeleton` while loading, `useWorkspaceScope()` for the sidebar scope, `useNewTask()` / `useStopAllAction()` for the shell actions.
+
 ### 2026-11-30 · owner feedback: rounded textarea (Claude)
 
 The New task textarea had pill corners. Root cause in `packages/ui`: `cn` (tailwind-merge) did not know our named tokens (`rounded-card/ctl/in`, `shadow-card/pop`), so the Textarea's inherited `rounded-ctl` (999px in Phoenix) and its arbitrary `[border-radius:min(…,12px)]` override both survived and the pill won. Fixed: `cn` now uses `extendTailwindMerge` with those radius/shadow tokens, and Textarea uses `rounded-in` (11px Phoenix · 8px soft · 3px sharp). Tests: cn token merging, Textarea radius. Any other component that overrides radius/shadow via className now merges correctly too. The gallery shows a Textarea, so the F20 gallery baselines may need refreshing (intended change).
