@@ -211,20 +211,11 @@ export function QuickTiles() {
 
 /* ---------------- KPIs ---------------- */
 
-function KpiLink({
-  status,
-  label,
-  children,
-}: {
-  status: string;
-  label: string;
-  children: ReactNode;
-}) {
+function KpiLink({ status, children }: { status: string; children: ReactNode }) {
   return (
     <Link
       to="/tasks"
       search={{ status }}
-      aria-label={label}
       className="block rounded-card outline-none transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent"
     >
       {children}
@@ -244,17 +235,14 @@ export function KpiRow({ kpis, agentName }: { kpis: HomeKpis; agentName: (id: st
         : `${list.slice(0, 2).join(', ')} +${list.length - 2}`;
   return (
     <section aria-label="Headline numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <KpiLink status="running" label={`Running: ${kpis.running.length}. Show running tasks`}>
+      <KpiLink status="running">
         <KpiCard
           title="Running"
           value={kpis.running.length}
           caption={short(uniq(kpis.running)) || 'Nothing running'}
         />
       </KpiLink>
-      <KpiLink
-        status="needs_you"
-        label={`Needs you: ${kpis.needsYou.length}. Show tasks waiting on you`}
-      >
+      <KpiLink status="needs_you">
         <KpiCard
           title="Needs you"
           value={kpis.needsYou.length}
@@ -268,7 +256,7 @@ export function KpiRow({ kpis, agentName }: { kpis: HomeKpis; agentName: (id: st
           }
         />
       </KpiLink>
-      <KpiLink status="done" label={`Completed today: ${kpis.completedToday}. Show done tasks`}>
+      <KpiLink status="done">
         <KpiCard
           title="Completed today"
           value={kpis.completedToday}
@@ -276,7 +264,7 @@ export function KpiRow({ kpis, agentName }: { kpis: HomeKpis; agentName: (id: st
           caption={`${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta)} vs yesterday`}
         />
       </KpiLink>
-      <KpiLink status="failed" label={`Failed today: ${kpis.failed.length}. Show failed tasks`}>
+      <KpiLink status="failed">
         <KpiCard
           title="Failed"
           value={kpis.failed.length}

@@ -58,7 +58,7 @@ export function TaskDetailSheet({
           title={t ? `${t.id} · ${t.title}` : taskId}
           description={t ? <TaskMeta task={t} /> : 'Loading…'}
           className="w-[min(460px,100vw)]"
-          aria-label={`Task ${taskId}`}
+          data-task-id={taskId}
           footer={t ? <TaskActions task={t} onOpenTask={onOpenTask} /> : undefined}
         >
           {t ? (

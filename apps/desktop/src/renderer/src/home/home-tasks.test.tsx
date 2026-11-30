@@ -51,7 +51,7 @@ describe('Home', () => {
     const kpis = screen.getByRole('region', { name: 'Headline numbers' });
     expect(
       within(kpis)
-        .getByRole('link', { name: /^Running: 1\./ })
+        .getByRole('link', { name: /^Running/ })
         .getAttribute('href'),
     ).toBe('/tasks?status=running');
     const table = await screen.findByRole('table', { name: 'Active agents' });

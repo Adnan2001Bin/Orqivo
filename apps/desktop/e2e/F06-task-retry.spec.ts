@@ -13,8 +13,9 @@ test.describe('F06 failed task → retry', () => {
     await expect(row).toBeVisible();
     await row.click();
 
-    const sheet = page.getByRole('dialog', { name: /^Task T-\d+$/ });
-    await expect(sheet).toContainText('Sort Downloads folder');
+    // the drawer is named by its title, e.g. “T-143 · Sort Downloads folder”
+    const sheet = page.getByRole('dialog', { name: /^T-\d+ · Sort Downloads folder$/ });
+    await expect(sheet).toBeVisible();
     const why = sheet.getByRole('region', { name: 'Why it failed' });
     await expect(why).toContainText('read-only');
     await expect(sheet.getByRole('region', { name: 'Timeline' })).toContainText(
@@ -24,11 +25,11 @@ test.describe('F06 failed task → retry', () => {
     await why.getByRole('button', { name: 'Grant write access to Downloads' }).click();
     await expect(why).toContainText('Write access to Downloads granted');
 
-    const before = await sheet.getAttribute('aria-label');
+    const before = await sheet.getAttribute('data-task-id');
     await sheet.getByRole('button', { name: 'Retry' }).click();
     // the drawer switches to the new run
-    await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-label', before ?? '');
     const retried = page.getByRole('dialog');
+    await expect(retried).not.toHaveAttribute('data-task-id', before ?? '');
     await expect(page.getByText(/T-\d+ started/)).toBeVisible();
     await expect(retried.locator('[data-slot=chip][data-status]').first()).toHaveText(
       /Running|Completed/,
