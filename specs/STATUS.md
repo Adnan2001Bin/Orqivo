@@ -10,7 +10,7 @@ _Last updated: 2026-11-30 by Claude (C03 session)_
 
 | | |
 |---|---|
-| Current phase | Phase 0 · Setup |
+| Current phase | Phase 0 · Setup done → Phase 1 · Frontend prototype starts with C04 |
 | In progress | Nothing. **C03 is done**: mock backend merged into `main` (owner approved). |
 | Next | **C04** App shell (C02 ✅ + C03 ✅): start when the owner says |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
