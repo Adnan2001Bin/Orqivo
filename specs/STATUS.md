@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-30 by Claude (C04 session 1)_
+_Last updated: 2026-11-30 by Claude (C04 session 1, CI green)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C04** App shell 🟨. All Progress items built; unit tests pass locally; E2E (F01, F02 Appearance, F03) written but not run in CI yet |
-| Next | Owner OKs pushing `c04-app-shell` → CI run → owner review. Then C05 / C06 / C07 / C10 / C13 (all only need C04) |
+| In progress | **C04** App shell 🔁 needs owner review. Built; CI green incl. F01, F02 Appearance, F03 and visual |
+| Next | Owner tries the shell (`pnpm dev` / `pnpm dev:electron`), approves, merge. Then C05 / C06 / C07 / C10 / C13 (all only need C04) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `c04-app-shell` (local, committed, **not pushed**) off `main`. |
+| Branch / repo | `c04-app-shell` pushed (owner OK, 2026-11-30), not merged. |
 
 ## Done before tracking started
 
@@ -39,7 +39,7 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
-| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | 🟨 In progress | C02, C03 | F01 F02 F03 | 2026-11-30 | Built + unit tests green locally; push `c04-app-shell` (owner OK) and read CI for F01/F02/F03 |
+| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | 🔁 Needs owner review | C02, C03 | F01 F02 F03 | 2026-11-30 | CI green; owner: try the shell, approve, merge |
 | C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | ⬜ Todo | C04 | F04 | — |  |
 | C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ⬜ Todo | C04 | F05 F06 | — |  |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ⬜ Todo | C04 | F07 | — |  |
@@ -113,11 +113,11 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 153 passing locally (ui 69, shared 5, mock 35, desktop 44) + 20 repo guardrail checks (`scripts/*.test.mjs`). C04 branch, not yet in CI |
-| E2E flows (Playwright) | F00 ✅ (updated for the shell in C04, re-run pending); F02 and F20 C02 parts passing in CI. C04 wrote F01, F03 (shell part) and the F02 Appearance part: **not run yet** (CI only, branch not pushed). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Unit (Vitest) | 153 passing (ui 69, shared 5, mock 35, desktop 44) + 20 repo guardrail checks (`scripts/*.test.mjs`), green in CI |
+| E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
-| Accessibility (axe) | No serious/critical violations: F00 (light + dark; Home in the shell from C04, CI pending), F01 shell dark/light and Settings › Appearance (written, CI pending) and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
-| CI | GitHub Actions green on `c03-mock-backend` ([run 46404745898](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46404745898)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
+| Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
+| CI | GitHub Actions green on `c04-app-shell` ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C04 | Owner OK'd the push. First CI run failed: axe on the shell (switcher accessible name ≠ visible text, `aria-haspopup` on a span around the bell, status-bar green text contrast) and unknown paths rendered Not found outside the shell. Fixed all four (+ catch-all `routes/_app/$.tsx`, unit test). Second run green: 48 E2E + 3 visual ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)). C04 🔁 | Owner: try the shell, approve, merge |
 | 2026-11-30 | C04 | Built the app shell on `c04-app-shell`: shell layout route + all page routes (placeholders), sidebar (switcher, New task, groups, live Inbox badge, plan card, rail on Session/Workflow editor), top bar (back/forward, breadcrumb, runtime pill, Stop all + confirm, notification centre, profile menu), status bar, Ctrl K palette, Ctrl+Shift+. Stop all, settings frame + Appearance (theme now also saved via OrqivoClient), error/not-found/skeleton states; ui gained Skeleton, Popover, DropdownMenu. Extras: minimal New task dialog, Ctrl+N. 153 unit tests + 20 guardrails pass locally; lint/format/typecheck/build clean. E2E F01/F03/F02-Appearance written, not run (CI only, not pushed). F00 + one guardrail updated for the new layout. C04 🟨 | Owner: OK to push → CI → review |
 | 2026-11-30 | C03 | Owner approved and asked to merge. C03 ✅; `c03-mock-backend` fast-forward merged into `main` and pushed. Phase 0 complete. | C04 when the owner says |
 | 2026-11-30 | C03 | Built the mock backend on `c03-mock-backend`: shared zod schemas + `OrqivoClient`, `MockClient` (seed from wireframes, latency, localStorage, reset), virtual clock + generator scenarios S1–S7, React hooks with live events + optimistic updates, dev panel (Ctrl+Shift+D, dev builds only), `/dev/mock` playground, URL scenario hooks. 116 unit tests; CI green incl. new mock smoke E2E. C03 🔁 | Owner: try `/dev/mock`, merge. Then C04 |

@@ -45,10 +45,10 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 
 | Flow | What it proves | Chunk | Status | Spec file |
 |---|---|---|---|---|
-| F00 | Smoke: app loads, axe passes on Home (placeholder in C01, the shell from C04) | C01 | ✅ (C04 update: re-run in CI pending) | `apps/desktop/e2e/F00-smoke.spec.ts` |
-| F01 | Every route renders without console errors | C04 | 🟨 written (27 routes in the right frame, nav, back, not found, runtime pill, Ctrl K, axe on the shell dark/light); CI pending | `apps/desktop/e2e/F01-routes.spec.ts` |
-| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part ✅ in CI (gallery: live restyle, persist, reset, axe × 3 themes); C04 part (Settings › Appearance persists across reload + axe) written, CI pending | `apps/desktop/e2e/F02-theme.spec.ts` |
-| F03 | Stop all (confirm) cancels running tasks | C04, C08 | 🟨 C04 shell part written (button, Ctrl+Shift+., palette, Keep running); CI pending. C08 adds the Session page | `apps/desktop/e2e/F03-stop-all.spec.ts` |
+| F00 | Smoke: app loads, axe passes on Home (placeholder in C01, the shell from C04) | C01 | ✅ (C04 update passes in CI) | `apps/desktop/e2e/F00-smoke.spec.ts` |
+| F01 | Every route renders without console errors | C04 | ✅ in CI (27 routes in the right frame, nav, back, not found in the shell, runtime pill, Ctrl K, axe on the shell dark/light) | `apps/desktop/e2e/F01-routes.spec.ts` |
+| F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part ✅ in CI (gallery: live restyle, persist, reset, axe × 3 themes); C04 part ✅ in CI (Settings › Appearance persists across reload + axe) | `apps/desktop/e2e/F02-theme.spec.ts` |
+| F03 | Stop all (confirm) cancels running tasks | C04, C08 | 🟨 C04 shell part ✅ in CI (button, Ctrl+Shift+., palette, Keep running); C08 adds the Session page | `apps/desktop/e2e/F03-stop-all.spec.ts` |
 | F04 | Onboarding end to end → running first session | C05 | ⬜ | |
 | F05 | Create a task from Home → session opens and streams | C06, C08 | ⬜ | |
 | F06 | Failed task → detail → retry | C06 | ⬜ | |
