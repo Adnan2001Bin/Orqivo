@@ -44,15 +44,19 @@ Every later chunk plugs a page into this frame.
 - [x] Settings frame + Appearance
 - [x] Toasts / error boundary / skeletons
 - [x] Unit + component tests (pass locally)
-- [ ] E2E specs F01, F02 (Appearance part), F03 written; **not yet run in CI**
+- [x] E2E specs F01, F02 (Appearance part), F03: green in CI
 
 ## Done when
-- [ ] **F01**: E2E visits every route with no console errors. _(spec written; CI pending)_
-- [ ] **F03** (shell part): Stop all → confirm → running mock tasks become Cancelled. _(unit test passes; E2E CI pending)_
-- [ ] **F02**: theme changes in Settings › Appearance persist across reload. _(unit test passes; E2E CI pending)_
-- [ ] Ctrl K opens the palette; Ctrl+Shift+. triggers Stop all. _(unit tests pass; E2E CI pending)_
+- [x] **F01**: E2E visits every route with no console errors.
+- [x] **F03** (shell part): Stop all → confirm → running mock tasks become Cancelled.
+- [x] **F02**: theme changes in Settings › Appearance persist across reload.
+- [x] Ctrl K opens the palette; Ctrl+Shift+. triggers Stop all.
 
 ## Handoff notes
+
+### 2026-11-30 · session 1, CI (Claude)
+
+Pushed (owner OK). The first CI run failed on axe (the workspace switcher's accessible name did not contain its visible text; aria-haspopup on a span wrapping the bell; small green status-bar text below 4.5:1) and on unknown paths rendering Not found without the shell. Fixed: the switcher uses its visible text as its name (aria-label only in rail mode), the bell's PopoverTrigger sits on the button with the unread dot beside it, status-bar labels are neutral (the dots keep the colour), and a catch-all `routes/_app/$.tsx` renders NotFound inside the shell. Second run green: 48 E2E + 3 visual ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)); gallery baselines unchanged. **Next:** owner review → merge into `main`.
 
 ### 2026-11-30 · session 1 (Claude)
 
