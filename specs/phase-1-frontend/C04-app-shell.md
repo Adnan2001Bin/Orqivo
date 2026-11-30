@@ -54,6 +54,10 @@ Every later chunk plugs a page into this frame.
 
 ## Handoff notes
 
+### 2026-11-30 · owner feedback: rounded textarea (Claude)
+
+The New task textarea had pill corners. Root cause in `packages/ui`: `cn` (tailwind-merge) did not know our named tokens (`rounded-card/ctl/in`, `shadow-card/pop`), so the Textarea's inherited `rounded-ctl` (999px in Phoenix) and its arbitrary `[border-radius:min(…,12px)]` override both survived and the pill won. Fixed: `cn` now uses `extendTailwindMerge` with those radius/shadow tokens, and Textarea uses `rounded-in` (11px Phoenix · 8px soft · 3px sharp). Tests: cn token merging, Textarea radius. Any other component that overrides radius/shadow via className now merges correctly too. The gallery shows a Textarea, so the F20 gallery baselines may need refreshing (intended change).
+
 ### 2026-11-30 · owner feedback: rail badge (Claude)
 
 In rail mode the Inbox badge sat at -right-1/-top-1, outside the 40px link, so the nav scroll area clipped it and showed a horizontal scrollbar. Now it is a smaller badge (16px, 9px text, ring in the chrome colour) at right-0.5/top-0.5 inside the link, and the nav list has overflow-x-hidden. F01 checks the badge stays inside the rail with no sideways scroll.

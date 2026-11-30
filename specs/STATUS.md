@@ -113,7 +113,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 157 passing (ui 69, shared 5, mock 35, desktop 48) + 20 repo guardrail checks (`scripts/*.test.mjs`), green in CI |
+| Unit (Vitest) | 159 passing (ui 71, shared 5, mock 35, desktop 48) + 20 repo guardrail checks (`scripts/*.test.mjs`), green in CI |
 | E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C04 | Owner review: textarea had pill corners. Root cause: `cn`/tailwind-merge did not know the named radius/shadow tokens, so radius overrides lost. Fixed in `packages/ui` (extendTailwindMerge + Textarea `rounded-in`), tests added. 159 unit + 20 guardrails pass locally. Gallery baselines may need a refresh. Still 🔁 | CI; refresh baselines if they differ; owner re-check |
 | 2026-11-30 | C04 | Collapse toggle green in CI (49 E2E + 3 visual). Owner review: Inbox badge clipped in rail mode (and a stray horizontal scrollbar). Badge now sits inside the icon; nav never scrolls sideways; F01 guards it. Still 🔁 | Owner: re-check, approve, merge |
 | 2026-11-30 | C04 | Owner review: asked for a sidebar collapse option. Added a top-bar toggle + Ctrl/⌘+B, remembered across restarts (editor pages still start collapsed; the toggle expands them for that visit). Unit + E2E tests added; 157 unit + 20 guardrails pass locally. Still 🔁 | Owner: re-check, approve, merge |
 | 2026-11-30 | C04 | Owner OK'd the push. First CI run failed: axe on the shell (switcher accessible name ≠ visible text, `aria-haspopup` on a span around the bell, status-bar green text contrast) and unknown paths rendered Not found outside the shell. Fixed all four (+ catch-all `routes/_app/$.tsx`, unit test). Second run green: 48 E2E + 3 visual ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)). C04 🔁 | Owner: try the shell, approve, merge |

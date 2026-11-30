@@ -10,7 +10,7 @@ import { Chip, FilterChip, PermissionChip, STATUS_META, StatusChip, type TaskSta
 import { CommandPalette } from './command-palette';
 import { EmptyState } from './empty-state';
 import { Kbd, Progress, Skeleton, Stepper } from './feedback';
-import { Combobox, Field, Input } from './input';
+import { Combobox, Field, Input, Textarea } from './input';
 import { KpiCard } from './kpi-card';
 import {
   Dialog,
@@ -463,5 +463,14 @@ describe('DropdownMenu & Popover', () => {
     expect(await screen.findByText('Nothing new')).toBeTruthy();
     await user.keyboard('{Escape}');
     expect(screen.queryByText('Nothing new')).toBeNull();
+  });
+});
+
+describe('Textarea', () => {
+  it('uses the inner radius, never pill corners', () => {
+    render(<Textarea aria-label="Prompt" />);
+    const el = screen.getByRole('textbox', { name: 'Prompt' });
+    expect(el.classList.contains('rounded-in')).toBe(true);
+    expect(el.classList.contains('rounded-ctl')).toBe(false);
   });
 });

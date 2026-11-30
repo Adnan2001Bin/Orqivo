@@ -19,7 +19,8 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
       data-slot="textarea"
       className={cn(
         field,
-        'min-h-20 resize-y px-3 py-2 [border-radius:min(var(--orq-r-ctl),12px)]',
+        // multi-line fields never take pill corners: the inner radius (11px Phoenix · 8px soft · 3px sharp)
+        'min-h-20 resize-y rounded-in px-3 py-2',
         className,
       )}
       {...props}
