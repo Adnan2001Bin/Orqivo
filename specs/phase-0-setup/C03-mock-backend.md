@@ -37,20 +37,43 @@ Frontend-first only pays off if the UI never talks to mocks directly. It talks t
 - React hooks in the desktop renderer
 
 ## Progress
-- [ ] Types + zod schemas
-- [ ] OrqivoClient interface
-- [ ] Seed data from wireframes
-- [ ] MockClient with persistence + reset
-- [ ] Scenario engine + virtual clock
-- [ ] Scenarios S1–S7
-- [ ] Dev panel
-- [ ] React provider + hooks
-- [ ] Contract + scenario tests
+- [x] Types + zod schemas
+- [x] OrqivoClient interface
+- [x] Seed data from wireframes
+- [x] MockClient with persistence + reset
+- [x] Scenario engine + virtual clock
+- [x] Scenarios S1–S7
+- [x] Dev panel
+- [x] React provider + hooks
+- [x] Contract + scenario tests
 
 ## Done when
-- [ ] Every mock response validates against its zod schema (contract test over all queries).
-- [ ] Scenario unit tests on the virtual clock for S1, S3, S5 (approve and deny branches for S1).
-- [ ] Dev panel runs S1 end to end on a test page; Reset restores seed data.
+- [x] Every mock response validates against its zod schema (contract test over all queries).
+- [x] Scenario unit tests on the virtual clock for S1, S3, S5 (approve and deny branches for S1).
+- [x] Dev panel runs S1 end to end on a test page; Reset restores seed data.
 
 ## Handoff notes
-_None yet. Each session adds a dated entry here: what changed, decisions made, gotchas, exact next step._
+### 2026-11-30 · session 1 (branch `c03-mock-backend`, CI green: run 46404745898)
+
+**What landed**
+- `packages/shared`: zod schemas for every entity (`schemas/common|work|automation|knowledge|system.ts`), normalized `TaskEvent` union (spec list + `message.user`, `question.answer`, `status`), `OrqivoClient` interface (`client.ts`), `ClientEvent` (`task.event` | `changed{entity}`), `QUERY_SCHEMAS` + `COMMAND_INPUT_SCHEMAS` (for the contract test now, the IPC bridge in C16), `can(feature)` + `PLANS` (`entitlements.ts`; safety features always allowed).
+- `packages/mock`: `seed.ts` (6 agents, 5 workspaces, T-132…T-142, approvals A-1…A-4, rule R-1, 11 integrations, 14 templates, 8 memories, Blog post pipeline + PR review workflows, 30 days of history matching the Monitoring wireframe), `clock.ts` (VirtualClock: manual `advanceBy` for tests, real-time 1×/5× in the app), `rng.ts`, `engine.ts` (generator scenarios that yield only wait / ask / approval), `backend.ts` (state, events, approvals with timeouts, rules, audit, notifications, session queue, cancel), `scenarios.ts` (S1–S7, generic task flow, seeded-approval follow-up, injected events, workflow runner = S5), `client.ts` (`MockClient` + `MockControls`).
+- Desktop: `src/renderer/src/client/` (`ClientProvider`, `useClient`, `useEventStream`, `useMockControls`, query hooks per resource, mutation hooks with optimistic updates for approvals, cancel, Stop all, delete agent/memory, settings, notifications), `dev/DevPanel.tsx` (Ctrl+Shift+D, lazy-loaded behind `import.meta.env.DEV`, verified absent from the production bundle), `/dev/mock` playground, URL hooks `?scenario=s1&speed=instant&seed=1&reset=1` (dev server only).
+- Tests: shared 5, mock 35 (contract over every query, before and after all scenarios; S1 approve/deny/always-allow/timeout/cancel/determinism; S3 + retry after granting folder access; S5 approve/deny/cancel; S2, S4, S6, S7; Stop all; session queue; persistence/reload/reset; dev controls; instant speed), desktop +4 (hooks live updates + optimistic rollback; dev panel runs S1 end to end on `/dev/mock`, Reset restores the seed). E2E: F00 smoke gained a URL-hook test (S3 on `/dev/mock`).
+
+**Decisions**
+- Scenarios are generators on a virtual clock: deterministic, cancel = `gen.return()`. “Instant” = scenario waits take 0 time (clock stays 1×); schedules and approval timeouts still need real time or “Skip ahead” in the dev panel.
+- Commands run synchronously, then resolve after simulated latency (60–180 ms; 0 in tests). Responses are deep copies.
+- Retry replays the task's scenario (S3 re-checks Downloads access; seeded T-138 maps to S3); everything else uses the generic flow (Assisted agents ask before writing, read-only never writes, autonomous writes and logs).
+- A reload can't resume a running scenario: those tasks are marked cancelled “Interrupted…”.
+- Settings store only a masked API-key hint; Claude credentials are never modelled (non-negotiable).
+- Stop all also pauses scheduled workflows when the setting is on (default on).
+
+**Gotchas**
+- `packages/mock` needs the DOM lib (it runs in the renderer).
+- The dev panel is lazy: tests must `await import('./DevPanel')` before pressing Ctrl+Shift+D.
+- Optimistic rollbacks restore snapshots newest-first (overlapping patches).
+- ThemeProvider still persists to localStorage; C04 can back it with `settings.theme` via the client.
+
+**Next step**
+Owner: optionally try `pnpm dev` → http://localhost:5173/dev/mock, Ctrl+Shift+D → run S1. Then merge `c03-mock-backend` and start C04 (app shell).

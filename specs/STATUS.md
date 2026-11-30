@@ -4,14 +4,14 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-11-30 by Claude (C02 session)_
+_Last updated: 2026-11-30 by Claude (C03 session)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 0 · Setup |
-| In progress | **C03** Mock backend, client contract & scenario engine, on branch `c03-mock-backend` |
+| In progress | **C03** 🔁 ready for owner review: mock backend on `c03-mock-backend`, CI green. Try `/dev/mock` + dev panel, then merge |
 | Next | **C04** App shell (needs C02 ✅ + C03) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
@@ -31,7 +31,7 @@ Lock decisions, scaffold the monorepo, build the design system and the mock back
 | C00 | [Lock decisions & export DECISIONS.md](phase-0-setup/C00-lock-decisions.md) | ✅ Done | — | — | 2026-11-29 | 35/39 confirmed, all as recommended; Frontend stack confirmed (TanStack Router). Open questions carried over (non-blocking) |
 | C01 | [Monorepo scaffold (frontend-first) + test tooling + CI](phase-0-setup/C01-monorepo-scaffold.md) | ✅ Done | C00 | F00 | 2026-11-30 | CI green; owner confirmed `pnpm dev:electron`. Merged into `main` |
 | C02 | [Design system & theme engine (`packages/ui`)](phase-0-setup/C02-design-system.md) | ✅ Done | C01 | F02 F20 | 2026-11-30 | CI green; owner approved (incl. `#696762`). Merged into `main` |
-| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 🟨 In progress | C01 | unit | 2026-11-30 | Started on `c03-mock-backend` |
+| C03 | [Mock backend, client contract & scenario engine](phase-0-setup/C03-mock-backend.md) | 🔁 Needs owner review | C01 | unit | 2026-11-30 | All Done-when items met, CI green. Owner: try `/dev/mock` (Ctrl+Shift+D), merge |
 
 ## Phase 1 · Frontend prototype (mock data)
 
@@ -39,7 +39,7 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
-| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | ⬜ Todo | C02, C03 | F01 F02 F03 | — |  |
+| C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | 👉 Next | C02, C03 | F01 F02 F03 | — |  |
 | C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | ⬜ Todo | C04 | F04 | — |  |
 | C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ⬜ Todo | C04 | F05 F06 | — |  |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ⬜ Todo | C04 | F07 | — |  |
@@ -113,11 +113,11 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 73 passing (ui 65, shared 1, mock 1, desktop 6) + 20 repo guardrail checks (`scripts/*.test.mjs`) |
+| Unit (Vitest) | 116 passing (ui 66, shared 5, mock 35, desktop 10) + 20 repo guardrail checks (`scripts/*.test.mjs`) |
 | E2E flows (Playwright) | F00 ✅; F02 and F20 C02 parts passing in CI (9 E2E tests on the branch). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 placeholder (light + dark) and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
-| CI | GitHub Actions green on `c02-design-system` ([run 46296497173](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46296497173)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
+| CI | GitHub Actions green on `c03-mock-backend` ([run 46404745898](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46404745898)). E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C03 | Built the mock backend on `c03-mock-backend`: shared zod schemas + `OrqivoClient`, `MockClient` (seed from wireframes, latency, localStorage, reset), virtual clock + generator scenarios S1–S7, React hooks with live events + optimistic updates, dev panel (Ctrl+Shift+D, dev builds only), `/dev/mock` playground, URL scenario hooks. 116 unit tests; CI green incl. new mock smoke E2E. C03 🔁 | Owner: try `/dev/mock`, merge. Then C04 |
 | 2026-11-30 | C02 | Owner approved and asked to merge (not to start C03 yet). C02 ✅; `c02-design-system` fast-forward merged into `main` and pushed. | C03 when the owner says |
 | 2026-11-30 | C02 | Owner asked for a Playwriter pass on `/dev/ui` (their Brave, no fresh browser): 38/38 theme + component checks pass, no console errors. Fixed: token table now exact in Brave (no canvas), Segmented hugs its options; gallery baselines refreshed in CI. Still 🔁 | Owner: confirm `#696762`, merge. Then C03 |
 | 2026-11-30 | C02 | Built the design system on `c02-design-system`: tokens (Phoenix + Classic, `light-dark`), theme engine + panel, local fonts, Tailwind 4 preset, the full component list, chart kit with rule checks, `/dev/ui` gallery. 65 ui tests; F02 E2E + axe (3 themes) and 3 gallery baselines pass in CI. Fixed in-session: axe `aria-valid-attr-value` on ViewTabs, theme-panel overflow. Changed Phoenix light muted text `#6a6863 → #696762` (was 4.498:1, fails AA; docs updated too); added `*-ink` text tokens. recharts pinned 3.11.2 (pnpm release-age policy). C02 🔁 | Owner: review `/dev/ui`, confirm the color change, merge. Then C03 |
