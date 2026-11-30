@@ -32,12 +32,12 @@ Shows the core loop: give a task → watch it → step in when asked.
 - Tasks page + detail drawer
 
 ## Progress
-- [ ] Composer → createTask
-- [ ] Tiles + KPIs + tables
-- [ ] Live activity from events
-- [ ] Tasks grouped list + filters
-- [ ] Task detail drawer + retry
-- [ ] Tests
+- [x] Composer → createTask
+- [x] Tiles + KPIs + tables
+- [x] Live activity from events
+- [x] Tasks grouped list + filters
+- [x] Task detail drawer + retry
+- [x] Tests (unit + RTL pass locally; E2E F05/F06 written, run in CI only)
 
 ## Done when
 - [ ] **F05** (Home part): creating a task from Home opens its session and events start streaming.
@@ -45,4 +45,13 @@ Shows the core loop: give a task → watch it → step in when asked.
 - [ ] Live feed updates while S2 runs.
 
 ## Handoff notes
-_None yet. Each session adds a dated entry here: what changed, decisions made, gotchas, exact next step._
+
+**2026-11-30 (session 1, branch `c06-home-tasks`, not pushed)**
+- **Home** (`routes/_app/index.tsx` + `home/HomeSections.tsx`): title stays “Home” (shell tests and F00/F01/F03 rely on it); the greeting and live status line go in the header status (“Good evening · 1 agent running · 4 need you · Monday 30 Nov”). Composer: prompt + Agent/Workspace selects (first agent preselected; sidebar workspace scope wins), Enter runs, Shift+Enter new line → `createTask` → `/tasks/$taskId`. Quick tiles: New task (dialog), New agent, New workflow (→ `/workflows` until C12 adds “new”), Install a team (→ Marketplace). KPI cards link to `/tasks?status=<group>`. Active agents = active *tasks* (running → waiting → queued) with Stop / Open. Needs you = pending approvals (→ `/inbox/$id`) + `needs_input` tasks (→ session). Live activity = last 8 audit entries + live `task.event`s (live rows carry `data-live`).
+- **Tasks** (`routes/_app/tasks.index.tsx`): groups Running / Needs you / Queued / Failed / Done / Cancelled (empty groups hidden; Cancelled added because the mock has that status). Filters live in the URL (`status`, `agent`, `trigger`, `q`); workspace uses the sidebar scope. Export CSV = filtered list (formula-injection safe). `?task=T-138` opens the drawer.
+- **Drawer** (`tasks/TaskDetail.tsx`): timeline from events, Why it failed + fixes (policy denial → “Grant write access to <folder>”, found from the blocked tool call’s path; “Edit <agent>”), artifacts (files, commands, report), footer Retry / Cancel / Open session / Export report. Retry switches the drawer to the new run. The Sheet is modal, so the page behind is aria-hidden (tests query the dialog).
+- **Session stub** (`tasks.$taskId.tsx`): header + a plain live “Session events” log so F05 works end to end. **C08 replaces it.** F01 and App tests now look for the h1 “T-142” instead of “Session”.
+- Pure logic in `tasks/task-logic.ts` (unit tested); `StatusRing`, `PriorityBars`, `TaskStatusChip`, `useNow` in `tasks/parts.tsx` (C08/C09 can reuse).
+- Gotcha: a full-app RTL test once timed out under turbo’s parallel load; `home-tasks.test.tsx` sets `asyncUtilTimeout: 3000`. Could not reproduce after that.
+- Not done: no Playwriter/visual pass in the owner’s Brave yet; F05/F06 E2E not run (CI only).
+- **Next step:** owner OKs the push → CI (F05, F06, F01 with the new Session h1, axe on Home/Tasks) → fix anything red → owner tries Home + Tasks → 🔁 → merge.

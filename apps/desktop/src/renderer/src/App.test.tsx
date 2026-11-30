@@ -81,7 +81,7 @@ describe('App shell', () => {
 
   it('collapses the sidebar to an icon rail on the Session page', async () => {
     setup('/tasks/T-142');
-    await pageTitle('Session');
+    await pageTitle(/T-142/);
     expect(screen.getByRole('navigation', { name: 'Main' }).getAttribute('data-rail')).toBe('true');
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(crumbs).getByRole('link', { name: 'Tasks' })).toBeTruthy();
@@ -110,7 +110,7 @@ describe('App shell', () => {
   it('on the Session page the toggle expands the rail for that visit', async () => {
     const user = userEvent.setup();
     setup('/tasks/T-142');
-    await pageTitle('Session');
+    await pageTitle(/T-142/);
     const nav = () => screen.getByRole('navigation', { name: 'Main' });
     expect(nav().getAttribute('data-rail')).toBe('true');
     await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));

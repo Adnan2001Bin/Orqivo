@@ -1,6 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
+import type { TaskEvent } from '@orqivo/shared';
+import { Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@orqivo/ui';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { MessagesSquare } from 'lucide-react';
-import { PagePlaceholder } from '@/shell/states';
+import { useTask, useTaskEvents } from '@/client';
+import { isActive } from '@/shell/live-counts';
+import { TaskStatusChip } from '@/tasks/parts';
 
 export const Route = createFileRoute('/_app/tasks/$taskId')({
   staticData: {
@@ -10,15 +14,87 @@ export const Route = createFileRoute('/_app/tasks/$taskId')({
   component: SessionPage,
 });
 
+/** One readable line per event (the structured chat view replaces this in C08). */
+function line(e: TaskEvent): string | null {
+  switch (e.type) {
+    case 'message.user':
+      return `You: ${e.text}`;
+    case 'message.delta':
+      return e.text;
+    case 'tool.use':
+      return `▸ ${e.tool} · ${e.summary}`;
+    case 'tool.result':
+      return `  ${e.ok ? '✓' : '✗'} ${e.summary}`;
+    case 'file.changed':
+      return `± ${e.path} (+${e.additions} −${e.deletions})`;
+    case 'permission.request':
+      return '⏸ Waiting for your approval (Inbox)';
+    case 'question':
+      return `? ${e.text}`;
+    case 'question.answer':
+      return `You answered: ${e.answer}`;
+    case 'result':
+      return '✓ Report ready';
+    case 'error':
+      return `✗ ${e.message}`;
+    case 'status':
+      return `· ${e.status.replace('_', ' ')}`;
+    default:
+      return null;
+  }
+}
+
+/** Session stub until C08: header + a live event log, so Home → session works end to end. */
 function SessionPage() {
   const { taskId } = Route.useParams();
+  const task = useTask(taskId);
+  const events = useTaskEvents(taskId);
+  const t = task.data;
+
+  if (task.isError)
+    return (
+      <EmptyState
+        icon={<MessagesSquare aria-hidden />}
+        title={`No task ${taskId}`}
+        description="It may have been removed, or the link is wrong."
+        actions={<Link to="/tasks">All tasks</Link>}
+      />
+    );
+
   return (
-    <PagePlaceholder
-      icon={<MessagesSquare aria-hidden />}
-      title="Session"
-      status={taskId}
-      chunk="C08"
-      description="The live agent session: stream, tools, approvals and changed files."
-    />
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        icon={<MessagesSquare aria-hidden />}
+        title={t ? `${t.id} · ${t.title}` : taskId}
+        live={!!t && isActive(t)}
+        status={t?.step ?? (t ? 'Session' : 'Loading…')}
+        actions={t ? <TaskStatusChip status={t.status} /> : null}
+      />
+      <Card>
+        <CardHeader
+          as="h2"
+          title="Session log"
+          actions={<span className="text-xs text-ink-2">Full session view arrives in C08</span>}
+        />
+        {events.isPending ? (
+          <Skeleton className="h-24" />
+        ) : (
+          <ol
+            aria-label="Session events"
+            aria-live="polite"
+            className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto font-mono text-[12.5px]"
+          >
+            {(events.data ?? []).map((e) => {
+              const text = line(e);
+              return text ? (
+                <li key={e.seq} data-type={e.type} className="whitespace-pre-wrap break-words">
+                  {text}
+                </li>
+              ) : null;
+            })}
+          </ol>
+        )}
+      </Card>
+    </div>
   );
 }
