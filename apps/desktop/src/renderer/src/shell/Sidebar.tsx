@@ -155,7 +155,12 @@ export function Sidebar({ rail, onSearch }: { rail: boolean; onSearch: () => voi
       <WorkspaceSwitcher rail={rail} />
       {rail ? (
         <div className="flex flex-col items-center gap-1 py-1">
-          <IconButton label="New task" variant="primary" icon={<Plus />} onClick={openNewTask} />
+          <IconButton
+            label="New task"
+            variant="primary"
+            icon={<Plus />}
+            onClick={() => openNewTask()}
+          />
           <IconButton
             label="Search (Ctrl K)"
             variant="ghost"
@@ -165,7 +170,7 @@ export function Sidebar({ rail, onSearch }: { rail: boolean; onSearch: () => voi
         </div>
       ) : (
         <div className="flex gap-1.5 py-1">
-          <Button variant="primary" className="flex-1" onClick={openNewTask}>
+          <Button variant="primary" className="flex-1" onClick={() => openNewTask()}>
             <Plus aria-hidden /> New task
           </Button>
           <IconButton label="Search (Ctrl K)" icon={<Search />} onClick={onSearch} />

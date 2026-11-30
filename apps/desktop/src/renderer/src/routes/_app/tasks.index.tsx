@@ -117,7 +117,7 @@ function TasksPage() {
               <Download aria-hidden />
               Export CSV
             </Button>
-            <Button variant="primary" onClick={openNewTask}>
+            <Button variant="primary" onClick={() => openNewTask()}>
               <Plus aria-hidden />
               New task
             </Button>
@@ -211,7 +211,7 @@ function TasksPage() {
               : 'Give an agent something to do. Every run lands here with its full history.'
           }
           actions={
-            <Button variant="primary" onClick={openNewTask}>
+            <Button variant="primary" onClick={() => openNewTask()}>
               <Plus aria-hidden />
               New task
             </Button>

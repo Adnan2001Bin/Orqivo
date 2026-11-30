@@ -11,7 +11,7 @@ const ROUTES: ReadonlyArray<[string, string, 'shell' | 'rail' | 'bare']> = [
   ['/', 'Home', 'shell'],
   ['/agents', 'Agents', 'shell'],
   ['/agents/new', 'New agent', 'shell'],
-  ['/agents/dev-assistant', 'Edit agent', 'shell'],
+  ['/agents/dev-assistant', 'Dev Assistant', 'shell'],
   ['/tasks', 'Tasks', 'shell'],
   ['/tasks/T-142', 'T-142', 'rail'],
   ['/workspaces', 'Workspaces', 'shell'],

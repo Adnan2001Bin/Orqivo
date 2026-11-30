@@ -1,7 +1,10 @@
 // MockClient: OrqivoClient backed by the in-memory mock backend, with simulated latency and
 // localStorage persistence. MockControls is the dev-only side door (scenarios, speed, plan…).
 import {
+  AgentTestInput,
+  DEFAULT_ASK_BEFORE,
   InstallTemplateInput,
+  isProtectedPath,
   MemoryInput,
   TERMINAL_TASK_STATUSES,
   type Agent,
@@ -46,6 +49,7 @@ import {
   type ScenarioInfo,
 } from './scenarios';
 import { browserStorage, type StorageLike } from './storage';
+import { testRun } from './test-run';
 
 export type Speed = '1x' | '5x' | 'instant';
 
@@ -85,6 +89,7 @@ export class MockClient implements OrqivoClient {
   readonly controls: MockControls;
   private readonly latency: [number, number];
   private currentSpeed: Speed;
+  private testSeq = 0;
 
   constructor(opts: MockClientOptions = {}) {
     const seed = opts.seed ?? 1;
@@ -429,10 +434,37 @@ export class MockClient implements OrqivoClient {
     });
   }
 
+  testAgent(input: AgentTestInput): Promise<{ testId: string }> {
+    return this.respond(() => {
+      const b = this.backend;
+      const parsed = AgentTestInput.safeParse(input);
+      if (!parsed.success)
+        throw new MockError(
+          'invalid',
+          parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+        );
+      const ws = b.workspace(parsed.data.workspaceId);
+      const testId = `test-${++this.testSeq}`;
+      // start after the response, so the panel subscribes to this id before events arrive
+      globalThis.setTimeout(() => b.engine.start(testRun(b, testId, parsed.data, ws)), 0);
+      return { testId };
+    });
+  }
+
   setFolderAccess(workspaceId: string, path: string, access: FolderAccess) {
     return this.respond(() => {
       const b = this.backend;
       const ws = b.workspace(workspaceId);
+      if (access !== 'none' && isProtectedPath(path, this.db.settings.security.protectedPaths)) {
+        b.addAudit({
+          agentId: null,
+          taskId: null,
+          action: `Folder access: ${ws.name}/${path} → ${access} (protected path)`,
+          decision: 'denied',
+          by: 'policy',
+        });
+        throw new MockError('forbidden', `${path} is a protected path and can't be granted`);
+      }
       const f = ws.folders.find((x) => x.path === path);
       if (f) f.access = access;
       else ws.folders.push({ path, access });
@@ -512,6 +544,8 @@ export class MockClient implements OrqivoClient {
           allowCommands: a.allowCommands,
           tags: a.tags,
           templateId: tpl.id,
+          askBefore: { ...DEFAULT_ASK_BEFORE },
+          memoryScopes: ['global', 'workspace', 'agent'],
         }),
       );
       const workflows = agents.length

@@ -1,19 +1,19 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { Bot } from 'lucide-react';
-import { PagePlaceholder } from '@/shell/states';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { AgentBuilder, parseTab, type BuilderTab } from '@/agents/AgentBuilder';
 
 export const Route = createFileRoute('/_app/agents/new')({
   staticData: { crumbs: [{ label: 'Agents', to: '/agents' }, { label: 'New agent' }] },
-  component: NewagentPage,
+  validateSearch: (s: Record<string, unknown>): { tab?: BuilderTab } => ({ tab: parseTab(s.tab) }),
+  component: NewAgentPage,
 });
 
-function NewagentPage() {
+function NewAgentPage() {
+  const { tab = 'profile' } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
   return (
-    <PagePlaceholder
-      icon={<Bot aria-hidden />}
-      title="New agent"
-      chunk="C07"
-      description="The agent builder: role, workspace, tools and permission level."
+    <AgentBuilder
+      tab={tab}
+      onTabChange={(t) => void navigate({ search: { tab: t }, replace: true })}
     />
   );
 }

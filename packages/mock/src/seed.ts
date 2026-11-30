@@ -18,6 +18,7 @@ import type {
   WorkflowRun,
   Workspace,
 } from '@orqivo/shared';
+import { DEFAULT_ASK_BEFORE } from '@orqivo/shared';
 import { DB_VERSION, type DayStats, type MockDb } from './db';
 import { createRng } from './rng';
 
@@ -155,12 +156,16 @@ export function seedDb(now: number, seed = 1): MockDb {
 
   /* ---------- agents ---------- */
   const agent = (
-    a: Omit<Agent, 'status' | 'createdAt' | 'updatedAt' | 'templateId'> & {
-      templateId?: string | null;
-    },
+    a: Omit<
+      Agent,
+      'status' | 'createdAt' | 'updatedAt' | 'templateId' | 'askBefore' | 'memoryScopes'
+    > &
+      Partial<Pick<Agent, 'templateId' | 'askBefore' | 'memoryScopes'>>,
   ): Agent => ({
     status: 'idle',
     templateId: null,
+    askBefore: { ...DEFAULT_ASK_BEFORE },
+    memoryScopes: ['global', 'workspace', 'agent'],
     createdAt: at(40 * DAY),
     updatedAt: at(2 * DAY),
     ...a,
@@ -222,6 +227,7 @@ export function seedDb(now: number, seed = 1): MockDb {
       allowCommands: [],
       tags: ['Web', 'Reports'],
       templateId: 'research-desk',
+      memoryScopes: ['global', 'agent'],
       activity: 'Last run yesterday',
       stats: { runs: 156, successRate: 0.98, approvals: 2, avgDurationMs: 245_000 },
     }),
@@ -250,6 +256,7 @@ export function seedDb(now: number, seed = 1): MockDb {
       allowCommands: ['ls'],
       tags: ['Files'],
       templateId: 'file-organizer-team',
+      askBefore: { delete: true, commands: false, external: true, outsideWrites: true },
       activity: 'Permission denied: ~/Downloads',
       stats: { runs: 45, successRate: 0.88, approvals: 5, avgDurationMs: 48_000 },
     }),

@@ -185,7 +185,7 @@ export function QuickTiles() {
         icon={<Sparkles aria-hidden />}
         title="New task"
         hint="Ask any agent"
-        onClick={openNewTask}
+        onClick={() => openNewTask()}
       />
       <Tile
         icon={<Bot aria-hidden />}

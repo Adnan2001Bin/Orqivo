@@ -32,7 +32,7 @@ export function CommandMenu({
       label: 'New task',
       icon: <Plus aria-hidden />,
       keywords: ['create', 'start', 'run agent'],
-      onSelect: openNewTask,
+      onSelect: () => openNewTask(),
     },
     {
       id: 'stop-all',

@@ -19,7 +19,8 @@ import type {
   Workspace,
 } from '@orqivo/shared';
 
-export const DB_VERSION = 1;
+/** Bump when the stored shape changes: older saved data is replaced by a fresh seed. */
+export const DB_VERSION = 2;
 
 export interface DayStats {
   /** YYYY-MM-DD */

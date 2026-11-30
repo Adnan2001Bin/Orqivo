@@ -3,6 +3,8 @@
 import {
   Agent,
   Approval,
+  DEFAULT_ASK_BEFORE,
+  TaskEvent,
   Memory,
   QUERY_SCHEMAS,
   Settings,
@@ -13,7 +15,7 @@ import {
 } from '@orqivo/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { MIN, makeClient } from './helpers';
+import { MIN, flush, makeClient } from './helpers';
 
 type QueryName = keyof typeof QUERY_SCHEMAS;
 
@@ -150,6 +152,8 @@ describe('contract: MockClient ↔ @orqivo/shared schemas', () => {
       allowCommands: [],
       tags: [],
       templateId: null,
+      askBefore: DEFAULT_ASK_BEFORE,
+      memoryScopes: ['global'],
     });
     expect(Agent.safeParse(agent).success).toBe(true);
     expect(agent.id).toBe('release-notes-writer');
@@ -215,5 +219,68 @@ describe('contract: MockClient ↔ @orqivo/shared schemas', () => {
     await expect(client.decideApproval('A-2', { decision: 'deny' })).rejects.toThrow(
       /already approved/,
     );
+  });
+});
+
+describe('agents (C07)', () => {
+  const draft = {
+    name: 'Docs Helper',
+    role: 'Explains code',
+    instructions: 'Answer briefly. Cite file paths.',
+    permissionLevel: 'assisted' as const,
+    integrationIds: ['filesystem'],
+    workspaceIds: ['ecommerce'],
+    allowCommands: [],
+    tags: [],
+    templateId: null,
+    askBefore: DEFAULT_ASK_BEFORE,
+    memoryScopes: ['global' as const],
+  };
+
+  it('protected paths can never be granted', async () => {
+    const { client } = makeClient();
+    await expect(client.setFolderAccess('ecommerce', '.env', 'read')).rejects.toThrow(/protected/);
+    await expect(client.setFolderAccess('ecommerce', 'config/.env.local', 'write')).rejects.toThrow(
+      /protected/,
+    );
+    // “None” is always allowed, and normal folders still work
+    await expect(client.setFolderAccess('ecommerce', '.env', 'none')).resolves.toBeTruthy();
+    const ws = await client.setFolderAccess('ecommerce', 'docs', 'write');
+    expect(ws.folders.find((f) => f.path === 'docs')?.access).toBe('write');
+    const audit = await client.listAuditLog();
+    expect(audit.some((a) => a.decision === 'denied' && /protected/.test(a.action))).toBe(true);
+  });
+
+  it('a test run streams valid events, blocks changes and creates no task', async () => {
+    const { client, clock } = makeClient();
+    const events: TaskEvent[] = [];
+    client.subscribe((e) => {
+      if (e.type === 'task.event') events.push(e.event);
+    });
+    const tasksBefore = (await client.listTasks()).length;
+    const { testId } = await client.testAgent({
+      agent: draft,
+      workspaceId: 'ecommerce',
+      prompt: 'Fix the checkout total',
+    });
+    await flush();
+    clock.advanceBy(MIN);
+    const mine = events.filter((e) => e.taskId === testId);
+    expect(mine.every((e) => TaskEvent.safeParse(e).success)).toBe(true);
+    expect(mine.map((e) => e.seq)).toEqual(mine.map((_, i) => i + 1));
+    expect(mine.at(-1)).toMatchObject({ type: 'status', status: 'completed' });
+    const blocked = mine.find((e) => e.type === 'tool.result' && !e.ok);
+    expect(blocked).toMatchObject({ summary: expect.stringMatching(/read-only/) });
+    expect((await client.listTasks()).length).toBe(tasksBefore);
+    expect(
+      (await client.listApprovals({ status: 'pending' })).every((a) => a.taskId !== testId),
+    ).toBe(true);
+  });
+
+  it('a test run rejects an empty prompt', async () => {
+    const { client } = makeClient();
+    await expect(
+      client.testAgent({ agent: draft, workspaceId: 'ecommerce', prompt: '' }),
+    ).rejects.toThrow(/prompt/);
   });
 });

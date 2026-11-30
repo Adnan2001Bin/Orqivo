@@ -10,4 +10,5 @@ export * from './schemas/automation';
 export * from './schemas/knowledge';
 export * from './schemas/system';
 export * from './entitlements';
+export * from './policy';
 export * from './client';

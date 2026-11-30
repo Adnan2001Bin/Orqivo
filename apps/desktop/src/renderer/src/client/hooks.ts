@@ -3,6 +3,7 @@
 // back on error; the client's `changed` events then bring the real data.
 import type {
   AgentInput,
+  AgentTestInput,
   Approval,
   ApprovalDecision,
   ApprovalStatus,
@@ -281,6 +282,12 @@ export const useRevertChanges = () => {
 export const useSaveAgent = () => {
   const c = useClient();
   return useMutation({ mutationFn: (input: AgentInput) => c.saveAgent(input) });
+};
+
+/** Sandbox try-out from the builder: resolves with the test id its events stream under. */
+export const useTestAgent = () => {
+  const c = useClient();
+  return useMutation({ mutationFn: (input: AgentTestInput) => c.testAgent(input) });
 };
 
 export const useDeleteAgent = () => {

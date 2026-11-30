@@ -22,6 +22,7 @@ import {
 import {
   Agent,
   AgentInput,
+  AgentTestInput,
   Approval,
   ApprovalDecision,
   ApprovalStatus,
@@ -107,6 +108,12 @@ export interface OrqivoClient {
   revertChanges(taskId: string, path?: string): Promise<Task>;
   saveAgent(input: AgentInput): Promise<Agent>;
   deleteAgent(id: string): Promise<void>;
+  /**
+   * Try an agent in a read-only sandbox (builder test panel). Nothing is saved and no task is
+   * created: the run streams as `task.event`s whose taskId is the returned `testId`; edits,
+   * commands and external sends are always blocked.
+   */
+  testAgent(input: AgentTestInput): Promise<{ testId: string }>;
   setFolderAccess(workspaceId: string, path: string, access: FolderAccess): Promise<Workspace>;
   saveMemory(input: MemoryInput): Promise<Memory>;
   deleteMemory(id: string): Promise<void>;
@@ -154,6 +161,7 @@ export const COMMAND_INPUT_SCHEMAS = {
   createTask: CreateTaskInput,
   decideApproval: ApprovalDecision,
   saveAgent: AgentInput,
+  testAgent: AgentTestInput,
   saveMemory: MemoryInput,
   installTemplate: InstallTemplateInput,
   saveWorkflow: WorkflowInput,

@@ -4,31 +4,45 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { useAgents, useCreateTask, useWorkspaces } from '@/client';
 import { useWorkspaceScope } from './workspace-scope';
 
-const Ctx = createContext<{ openNewTask: () => void } | null>(null);
+export interface NewTaskPreset {
+  agentId?: string;
+  workspaceId?: string;
+}
+
+const Ctx = createContext<{ openNewTask: (preset?: NewTaskPreset) => void } | null>(null);
 
 /** “New task” from the sidebar, the palette or Ctrl+N: agent + workspace + prompt → session. */
 export function NewTaskProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const openNewTask = useCallback(() => setOpen(true), []);
+  const [preset, setPreset] = useState<NewTaskPreset>({});
+  const openNewTask = useCallback((p?: NewTaskPreset) => {
+    setPreset(p ?? {});
+    setOpen(true);
+  }, []);
   const value = useMemo(() => ({ openNewTask }), [openNewTask]);
   return (
     <Ctx.Provider value={value}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        {open ? <NewTaskForm onDone={() => setOpen(false)} /> : null}
+        {open ? <NewTaskForm preset={preset} onDone={() => setOpen(false)} /> : null}
       </Dialog>
     </Ctx.Provider>
   );
 }
 
-function NewTaskForm({ onDone }: { onDone: () => void }) {
+function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => void }) {
   const agents = useAgents();
   const workspaces = useWorkspaces();
   const { workspaceId: scoped } = useWorkspaceScope();
   const create = useCreateTask();
   const navigate = useNavigate();
-  const [agentId, setAgentId] = useState('');
-  const [workspaceId, setWorkspaceId] = useState(scoped ?? '');
+  const [agentId, setAgentId] = useState(preset.agentId ?? '');
+  const [workspaceId, setWorkspaceId] = useState(
+    preset.workspaceId ??
+      (preset.agentId
+        ? (agents.data?.find((a) => a.id === preset.agentId)?.workspaceIds[0] ?? scoped ?? '')
+        : (scoped ?? '')),
+  );
   const [prompt, setPrompt] = useState('');
 
   const agent = agents.data?.find((a) => a.id === agentId);

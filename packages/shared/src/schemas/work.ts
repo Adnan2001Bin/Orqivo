@@ -11,6 +11,7 @@ import {
   Timestamp,
   Usage,
 } from './common';
+import { MemoryScope } from './knowledge';
 
 /* ---------- Workspaces ---------- */
 
@@ -41,6 +42,30 @@ export type Workspace = z.infer<typeof Workspace>;
 export const AgentStatus = z.enum(['running', 'needs_approval', 'idle', 'queued', 'failed']);
 export type AgentStatus = z.infer<typeof AgentStatus>;
 
+/**
+ * “Always ask before” switches (Permissions tab). They only add approvals on top of the level:
+ * Read-only denies these actions anyway, and protected paths / blocked commands are denied for
+ * every level (docs/ARCHITECTURE.html §7).
+ */
+export const AskBefore = z.object({
+  delete: z.boolean(),
+  /** Terminal commands that are not on the allowlist. */
+  commands: z.boolean(),
+  /** Email, Slack, web forms: anything that leaves the computer. */
+  external: z.boolean(),
+  /** Writing outside the folders the workspace grants. */
+  outsideWrites: z.boolean(),
+});
+export type AskBefore = z.infer<typeof AskBefore>;
+
+/** Safe defaults: ask before everything risky. */
+export const DEFAULT_ASK_BEFORE: AskBefore = {
+  delete: true,
+  commands: true,
+  external: true,
+  outsideWrites: true,
+};
+
 export const AgentInput = z.object({
   /** Omit to create a new agent. */
   id: Id.optional(),
@@ -55,6 +80,9 @@ export const AgentInput = z.object({
   allowCommands: z.array(z.string()),
   tags: z.array(z.string()),
   templateId: Id.nullable(),
+  askBefore: AskBefore,
+  /** Memory layers the agent may read (its own agent memory is always included). */
+  memoryScopes: z.array(MemoryScope),
 });
 export type AgentInput = z.infer<typeof AgentInput>;
 
@@ -73,6 +101,14 @@ export const Agent = AgentInput.extend({
   updatedAt: Timestamp,
 });
 export type Agent = z.infer<typeof Agent>;
+
+/** A sandboxed, read-only try-out from the builder’s test panel (works on unsaved changes). */
+export const AgentTestInput = z.object({
+  agent: AgentInput,
+  workspaceId: Id,
+  prompt: z.string().min(1),
+});
+export type AgentTestInput = z.infer<typeof AgentTestInput>;
 
 /* ---------- Tasks ---------- */
 

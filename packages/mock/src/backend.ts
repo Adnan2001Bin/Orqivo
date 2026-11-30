@@ -34,7 +34,7 @@ import type { StorageLike } from './storage';
 
 export class MockError extends Error {
   constructor(
-    readonly code: 'not_found' | 'invalid' | 'conflict',
+    readonly code: 'not_found' | 'invalid' | 'conflict' | 'forbidden',
     message: string,
   ) {
     super(message);
