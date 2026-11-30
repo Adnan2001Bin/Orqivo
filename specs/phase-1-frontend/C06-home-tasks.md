@@ -40,9 +40,9 @@ Shows the core loop: give a task → watch it → step in when asked.
 - [x] Tests (unit + RTL pass locally; E2E F05/F06 written, run in CI only)
 
 ## Done when
-- [ ] **F05** (Home part): creating a task from Home opens its session and events start streaming.
-- [ ] **F06**: failed task (S3) → detail → Retry → Running.
-- [ ] Live feed updates while S2 runs.
+- [x] **F05** (Home part): creating a task from Home opens its session and events start streaming.
+- [x] **F06**: failed task (S3) → detail → Retry → Running.
+- [x] Live feed updates while S2 runs.
 
 ## Handoff notes
 
@@ -55,4 +55,5 @@ Shows the core loop: give a task → watch it → step in when asked.
 - **Flake found and fixed (CI run 46428817631):** the F05 RTL test read the session h1 as soon as “T-143” appeared. The header shows the id before the task loads, so it sometimes got only “T-143”. The test now waits for the full title. The app was fine.
 - **Brave check (Playwriter, 2026-11-30):** Home, composer → T-143 session streaming at 1×, Tasks list, T-138 drawer → Grant write access → Retry → T-144 Running → Completed (2 files + report): all work, no console errors, light + dark look right. Fixed from it: the session stub printed every streamed chunk on its own line (now merged). Noted, not fixed: the success toast sits over the drawer’s footer buttons for a few seconds (shell Toaster position; revisit in C14 polish). The owner’s localStorage was backed up and restored.
 - Not done: F05/F06 E2E not run (CI only).
-- **Next step:** owner OKs the push → CI (F05, F06, F01 with the new Session h1, axe on Home/Tasks) → fix anything red → owner tries Home + Tasks → 🔁 → merge.
+- **CI:** 3 runs. (1) RTL flake identified and fixed. (2) axe: the KPI link aria-labels didn't contain their visible text; F06 spec targeted the dialog by a label Radix overrides. Both fixed. (3) green, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262).
+- **Next step:** owner tries Home + Tasks, approves → fast-forward merge `c06-home-tasks` into `main` → C06 ✅.
