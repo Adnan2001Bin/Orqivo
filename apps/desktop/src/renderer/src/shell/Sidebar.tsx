@@ -141,6 +141,7 @@ export function Sidebar({ rail, onSearch }: { rail: boolean; onSearch: () => voi
   const { openNewTask } = useNewTask();
   return (
     <nav
+      id="app-sidebar"
       aria-label="Main"
       data-rail={rail || undefined}
       className={cn(

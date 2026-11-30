@@ -5,6 +5,7 @@ import { inboxCount, summarize } from './live-counts';
 import { timeAgo } from './NotificationCenter';
 import { resolveCrumbs } from './route-meta';
 import { runtimeLabel } from './RuntimePill';
+import { railState } from './sidebar-state';
 import { planStopAll } from './stop-all';
 
 const task = (id: string, status: Task['status'], extra: Partial<Task> = {}): Task => ({
@@ -134,6 +135,10 @@ describe('shortcuts', () => {
     expect(key({ key: '.', code: 'Period', metaKey: true, shiftKey: true })).toBe('stop-all');
     expect(key({ key: '.', code: 'Period', ctrlKey: true })).toBeNull();
   });
+  it('Ctrl/⌘ B toggles the sidebar', () => {
+    expect(key({ key: 'b', ctrlKey: true })).toBe('toggle-sidebar');
+    expect(key({ key: 'B', metaKey: true })).toBe('toggle-sidebar');
+  });
   it('Ctrl+N starts a new task; Alt combos are ignored', () => {
     expect(key({ key: 'n', ctrlKey: true })).toBe('new-task');
     expect(key({ key: 'k', ctrlKey: true, altKey: true })).toBeNull();
@@ -187,5 +192,15 @@ describe('helpers', () => {
       ),
     ).toEqual([{ label: 'Tasks', to: '/tasks' }, { label: 'T-1' }]);
     expect(resolveCrumbs(undefined, {})).toEqual([]);
+  });
+});
+
+describe('sidebar collapse', () => {
+  it('normal pages follow the saved choice; editor pages are the rail unless expanded there', () => {
+    expect(railState(false, false, false)).toBe(false);
+    expect(railState(false, true, false)).toBe(true);
+    expect(railState(true, false, false)).toBe(true);
+    expect(railState(true, false, true)).toBe(false);
+    expect(railState(true, true, true)).toBe(false);
   });
 });

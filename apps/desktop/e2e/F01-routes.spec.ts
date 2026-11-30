@@ -95,6 +95,28 @@ test.describe('F01 routes', () => {
     expect(errors).toEqual([]);
   });
 
+  test('sidebar collapse: toggle → rail, remembered after reload, Ctrl+B expands', async ({
+    page,
+  }) => {
+    await page.goto('/' + Q);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav).not.toHaveAttribute('data-rail', 'true');
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(nav).toHaveAttribute('data-rail', 'true');
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    // icons keep working while collapsed
+    await nav.getByRole('link', { name: 'Agents' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Agents' })).toBeVisible();
+
+    await page.reload();
+    await expect(nav).toHaveAttribute('data-rail', 'true');
+    await page.keyboard.press('Control+b');
+    await expect(nav).not.toHaveAttribute('data-rail', 'true');
+  });
+
   test('unknown paths show Not found inside the shell', async ({ page }) => {
     await page.goto('/no-such-page' + Q);
     await expect(page.getByText('Page not found')).toBeVisible();

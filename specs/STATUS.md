@@ -113,7 +113,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 153 passing (ui 69, shared 5, mock 35, desktop 44) + 20 repo guardrail checks (`scripts/*.test.mjs`), green in CI |
+| Unit (Vitest) | 157 passing (ui 69, shared 5, mock 35, desktop 48) + 20 repo guardrail checks (`scripts/*.test.mjs`), green in CI |
 | E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-11-30 | C04 | Owner review: asked for a sidebar collapse option. Added a top-bar toggle + Ctrl/⌘+B, remembered across restarts (editor pages still start collapsed; the toggle expands them for that visit). Unit + E2E tests added; 157 unit + 20 guardrails pass locally. Still 🔁 | Owner: re-check, approve, merge |
 | 2026-11-30 | C04 | Owner OK'd the push. First CI run failed: axe on the shell (switcher accessible name ≠ visible text, `aria-haspopup` on a span around the bell, status-bar green text contrast) and unknown paths rendered Not found outside the shell. Fixed all four (+ catch-all `routes/_app/$.tsx`, unit test). Second run green: 48 E2E + 3 visual ([run 46420379220](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46420379220)). C04 🔁 | Owner: try the shell, approve, merge |
 | 2026-11-30 | C04 | Built the app shell on `c04-app-shell`: shell layout route + all page routes (placeholders), sidebar (switcher, New task, groups, live Inbox badge, plan card, rail on Session/Workflow editor), top bar (back/forward, breadcrumb, runtime pill, Stop all + confirm, notification centre, profile menu), status bar, Ctrl K palette, Ctrl+Shift+. Stop all, settings frame + Appearance (theme now also saved via OrqivoClient), error/not-found/skeleton states; ui gained Skeleton, Popover, DropdownMenu. Extras: minimal New task dialog, Ctrl+N. 153 unit tests + 20 guardrails pass locally; lint/format/typecheck/build clean. E2E F01/F03/F02-Appearance written, not run (CI only, not pushed). F00 + one guardrail updated for the new layout. C04 🟨 | Owner: OK to push → CI → review |
 | 2026-11-30 | C03 | Owner approved and asked to merge. C03 ✅; `c03-mock-backend` fast-forward merged into `main` and pushed. Phase 0 complete. | C04 when the owner says |

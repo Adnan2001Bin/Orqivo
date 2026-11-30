@@ -88,6 +88,36 @@ describe('App shell', () => {
     expect(within(crumbs).getByText('T-142').getAttribute('aria-current')).toBe('page');
   });
 
+  it('the sidebar toggle collapses to the rail, is remembered, and Ctrl+B expands it', async () => {
+    const user = userEvent.setup();
+    const first = setup('/');
+    await pageTitle('Home');
+    const nav = () => screen.getByRole('navigation', { name: 'Main' });
+    expect(nav().getAttribute('data-rail')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(nav().getAttribute('data-rail')).toBe('true');
+    expect(localStorage.getItem('orqivo.sidebarCollapsed')).toBe('1');
+    first.unmount();
+
+    setup('/agents');
+    await pageTitle('Agents');
+    expect(nav().getAttribute('data-rail')).toBe('true');
+    fireEvent.keyDown(window, { key: 'b', code: 'KeyB', ctrlKey: true });
+    await waitFor(() => expect(nav().getAttribute('data-rail')).toBeNull());
+    expect(localStorage.getItem('orqivo.sidebarCollapsed')).toBe('0');
+  });
+
+  it('on the Session page the toggle expands the rail for that visit', async () => {
+    const user = userEvent.setup();
+    setup('/tasks/T-142');
+    await pageTitle('Session');
+    const nav = () => screen.getByRole('navigation', { name: 'Main' });
+    expect(nav().getAttribute('data-rail')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(nav().getAttribute('data-rail')).toBeNull();
+    expect(localStorage.getItem('orqivo.sidebarCollapsed')).toBeNull();
+  });
+
   it('shows Not found for unknown paths', async () => {
     setup('/nope');
     expect(await screen.findByText('Page not found', {}, { timeout: 3000 })).toBeTruthy();

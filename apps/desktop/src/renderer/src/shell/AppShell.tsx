@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react';
 import { CommandMenu } from './CommandMenu';
 import { NewTaskProvider, useNewTask } from './new-task';
 import { Sidebar } from './Sidebar';
+import { useSidebarCollapse } from './sidebar-state';
 import { StatusBar } from './StatusBar';
 import { StopAllProvider, useStopAllAction } from './stop-all';
 import { TopBar } from './TopBar';
 
-export type ShellShortcut = 'palette' | 'stop-all' | 'new-task' | null;
+export type ShellShortcut = 'palette' | 'stop-all' | 'new-task' | 'toggle-sidebar' | null;
 
-/** Global shortcuts: Ctrl/⌘ K palette, Ctrl/⌘ Shift . Stop all, Ctrl/⌘ N new task. */
+/** Global shortcuts: Ctrl/⌘ K palette, Ctrl/⌘ Shift . Stop all, Ctrl/⌘ N new task, Ctrl/⌘ B sidebar. */
 export function shortcutFor(
   e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>,
 ): ShellShortcut {
@@ -19,12 +20,15 @@ export function shortcutFor(
   if (e.shiftKey && (e.code === 'Period' || e.key === '.' || e.key === '>')) return 'stop-all';
   if (!e.shiftKey && e.key.toLowerCase() === 'k') return 'palette';
   if (!e.shiftKey && e.key.toLowerCase() === 'n') return 'new-task';
+  if (!e.shiftKey && e.key.toLowerCase() === 'b') return 'toggle-sidebar';
   return null;
 }
 
 function ShellFrame() {
   const matches = useMatches();
-  const rail = matches.some((m) => m.staticData.collapseNav);
+  const { rail, toggle: toggleSidebar } = useSidebarCollapse(
+    matches.some((m) => m.staticData.collapseNav),
+  );
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { requestStopAll } = useStopAllAction();
   const { openNewTask } = useNewTask();
@@ -36,17 +40,18 @@ function ShellFrame() {
       e.preventDefault();
       if (action === 'palette') setPaletteOpen((o) => !o);
       else if (action === 'stop-all') requestStopAll();
+      else if (action === 'toggle-sidebar') toggleSidebar();
       else openNewTask();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [requestStopAll, openNewTask]);
+  }, [requestStopAll, openNewTask, toggleSidebar]);
 
   return (
     <div className="flex h-screen min-h-0 bg-bg text-ink">
       <Sidebar rail={rail} onSearch={() => setPaletteOpen(true)} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar sidebarCollapsed={rail} onToggleSidebar={toggleSidebar} />
         <main id="main" className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1400px] p-6">
             <Outlet />

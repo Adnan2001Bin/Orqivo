@@ -18,6 +18,8 @@ import {
   CircleStop,
   CreditCard,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   User,
 } from 'lucide-react';
 import { Fragment } from 'react';
@@ -86,12 +88,39 @@ function ProfileMenu() {
   );
 }
 
-export function TopBar() {
+export function TopBar({
+  sidebarCollapsed,
+  onToggleSidebar,
+}: {
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
+}) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const { requestStopAll } = useStopAllAction();
   return (
     <header className="flex h-12 flex-none items-center gap-2 border-b border-line bg-chrome px-3">
+      <Tooltip
+        content={
+          <span className="inline-flex items-center gap-1">
+            {sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} · <Kbd>Ctrl</Kbd>
+            <Kbd>B</Kbd>
+          </span>
+        }
+        side="bottom"
+      >
+        <IconButton
+          aria-expanded={!sidebarCollapsed}
+          aria-controls="app-sidebar"
+          label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={undefined}
+          variant="ghost"
+          size="sm"
+          icon={sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          onClick={onToggleSidebar}
+        />
+      </Tooltip>
+      <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />
       <IconButton
         label="Back"
         variant="ghost"
