@@ -43,8 +43,8 @@ Human-in-the-loop only works if requests are easy to find and quick to answer.
 - [x] Tests
 
 ## Done when
-- [ ] **F11**: approving in the Inbox resumes the waiting session; Always allow creates a rule.
-- [ ] **F12**: an unanswered approval auto-denies after the timeout (virtual clock).
+- [x] **F11**: approving in the Inbox resumes the waiting session; Always allow creates a rule.
+- [x] **F12**: an unanswered approval auto-denies after the timeout (virtual clock).
 
 ## Handoff notes
 - 2026-12-01 (session 1, branch `c09-inbox-approvals`, not pushed):
@@ -56,3 +56,4 @@ Human-in-the-loop only works if requests are easy to find and quick to answer.
   - **Playwriter pass (owner's Brave, existing dev server):** keyboard approve, S1 question answered from the Inbox, its approval arrives live with 3 diff tabs, approve → Open session → report, injected approval on Home toasts; no console errors; localStorage backed up and restored exactly; tab closed. The owner's saved theme is light, so dark mode was checked only via the E2E axe test.
   - **Not here (by plan):** the rules list in Settings › Security (C13); sound for notifications (mock).
   - **Next step:** owner OK to push → CI runs F01/F11/F12 → fix → owner review → ✅.
+- 2026-12-01 (session 1, CI): owner said push. Run 1 failed: (a) after a decision the Inbox auto-advanced even when the user had already clicked another item (real bug; now it only advances from the decided item), (b) axe color-contrast on green “+” diff lines in light mode (DiffView lines are now ink text on the tint; also fixes the session), (c) F12 pressed Ctrl+Shift+D before the lazy dev panel loaded (test retries until it opens). Run 2 green but F11 flaked: D focused the note one tick late, so the first typed key was lost (real bug; the note now autofocuses as it opens). Run 3 green ([run 46644434195](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46644434195): 67 E2E + 3 visual); its only retry was the existing C06 F06 drawer axe check (contrast on a button, probably measured mid-animation), noted for C14. **Next step:** owner tries the Inbox, answers the R-key question, approves → merge.
