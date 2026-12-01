@@ -1,7 +1,16 @@
 import { DEFAULT_SETTINGS, seedDb } from '@orqivo/mock';
 import type { Settings } from '@orqivo/shared';
 import { describe, expect, it } from 'vitest';
-import { GOALS, initialLevels, isEmail, maxStep, raisedAgents, teamFor } from './onboarding-logic';
+import {
+  GOALS,
+  initialLevels,
+  isEmail,
+  matchesSuggestions,
+  maxStep,
+  raisedAgents,
+  suggestedLevels,
+  teamFor,
+} from './onboarding-logic';
 
 const templates = seedDb(Date.parse('2026-11-30T10:00:00.000Z')).templates;
 
@@ -35,6 +44,21 @@ describe('onboarding logic', () => {
     expect(Object.values(levels)).toEqual(['read_only', 'read_only', 'read_only', 'read_only']);
     expect(raisedAgents(team, levels, 'read_only')).toEqual([]);
     expect(raisedAgents(team, { ...levels, tester: 'assisted' }, 'read_only')).toEqual(['Tester']);
+  });
+
+  it('template suggestions: only on request, and detectable', () => {
+    const team = teamFor(templates, 'development')!;
+    const start = initialLevels(team, 'read_only');
+    expect(matchesSuggestions(team, start)).toBe(false);
+    const suggested = suggestedLevels(team);
+    expect(suggested).toEqual({
+      dev: 'assisted',
+      reviewer: 'read_only',
+      tester: 'assisted',
+      docs: 'read_only',
+    });
+    expect(matchesSuggestions(team, suggested)).toBe(true);
+    expect(raisedAgents(team, suggested, 'read_only')).toEqual(['Dev Assistant', 'Tester']);
   });
 
   it('isEmail', () => {

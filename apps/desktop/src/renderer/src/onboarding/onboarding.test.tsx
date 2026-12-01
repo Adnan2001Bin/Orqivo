@@ -2,7 +2,7 @@
 // C05: template-first onboarding on a fresh install (through the whole app) + first-run empty
 // states. The connection rules (API key, never Claude.ai credentials) are checked on every step.
 import { MockClient, VirtualClock, memoryStorage } from '@orqivo/mock';
-import { act, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
@@ -29,6 +29,17 @@ function setup(path: string, opts: { onboarded?: boolean } = {}) {
     />,
   );
   return { client, clock };
+}
+
+/** Unmount and render the app again on the same client (e.g. at a deeper URL). */
+function cleanupAndRender(client: MockClient, path: string) {
+  cleanup();
+  render(
+    <App
+      initialPath={path}
+      appClient={{ client, controls: client.controls, startScenario: null }}
+    />,
+  );
 }
 
 const pageTitle = (name: string | RegExp) =>
@@ -174,7 +185,7 @@ describe('onboarding', () => {
       await user.click(install);
 
       // lands in the session of the first task
-      await pageTitle('T-1');
+      await pageTitle(/^T-1 · /);
       const installed = await client.listAgents();
       expect(installed.map((a) => a.permissionLevel)).toEqual([
         'read_only',
@@ -188,6 +199,53 @@ describe('onboarding', () => {
       const task = await client.getTask('T-1');
       expect(task.agentId).toBe('dev-assistant');
       expect(task.workspaceId).toBe('furniture-shop');
+    },
+  );
+
+  it(
+    '“Use template suggestions” raises the suggested agents in one click, and can be undone',
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const user = userEvent.setup();
+      const { client } = setup('/onboarding');
+      const s = client.backend.db.settings;
+      s.account.email = 'new@example.com';
+      s.connection.apiKeyHint = 'sk-ant-•••• abcd';
+      // re-enter at step 4 with the goal picked
+      await pageTitle(/./);
+      cleanupAndRender(client, '/onboarding?step=4&goal=development');
+      await pageTitle('Choose a folder and review permissions');
+      const review = screen.getByRole('region', { name: 'Review permissions' });
+      const level = (name: string) =>
+        within(review).getByRole('combobox', { name: `Permission for ${name}` }).textContent;
+
+      await user.click(within(review).getByRole('button', { name: 'Use template suggestions' }));
+      expect(level('Dev Assistant')).toContain('Assisted');
+      expect(level('Tester')).toContain('Assisted');
+      expect(level('Code Reviewer')).toContain('Read-only');
+      expect(within(review).getByRole('status').textContent).toMatch(
+        /You raised: Dev Assistant, Tester/,
+      );
+      // undo
+      await user.click(within(review).getByRole('button', { name: 'Back to Read-only' }));
+      expect(level('Dev Assistant')).toContain('Read-only');
+      // apply again and install: the chosen levels are what gets installed
+      await user.click(within(review).getByRole('button', { name: 'Use template suggestions' }));
+      await user.click(await screen.findByRole('button', { name: 'furniture-shop' }));
+      await user.click(screen.getByRole('button', { name: 'Use this folder' }));
+      await screen.findByRole('list', { name: 'Folder access in furniture-shop' });
+      const install = screen.getByRole('button', { name: 'Install team & start' });
+      await waitFor(() => expect(install.hasAttribute('disabled')).toBe(false));
+      await user.click(install);
+      await pageTitle(/^T-1 · /);
+      expect((await client.listAgents()).map((a) => [a.name, a.permissionLevel])).toEqual([
+        ['Dev Assistant', 'assisted'],
+        ['Code Reviewer', 'read_only'],
+        ['Tester', 'assisted'],
+        ['Docs Writer', 'read_only'],
+      ]);
     },
   );
 

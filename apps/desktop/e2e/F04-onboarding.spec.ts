@@ -72,6 +72,17 @@ test.describe('F04 onboarding', () => {
       await expect(page.getByRole('combobox', { name: `Permission for ${name}` })).toHaveText(
         /Read-only/,
       );
+    // one click applies the template's suggestions; it's still the user's choice and undoable
+    const review = page.getByRole('region', { name: 'Review permissions' });
+    await review.getByRole('button', { name: 'Use template suggestions' }).click();
+    await expect(page.getByRole('combobox', { name: 'Permission for Dev Assistant' })).toHaveText(
+      /Assisted/,
+    );
+    await expect(review.getByRole('status')).toContainText('You raised: Dev Assistant, Tester');
+    await review.getByRole('button', { name: 'Back to Read-only' }).click();
+    await expect(page.getByRole('combobox', { name: 'Permission for Dev Assistant' })).toHaveText(
+      /Read-only/,
+    );
     await page.getByRole('button', { name: 'furniture-shop' }).click();
     await page.getByRole('button', { name: 'Use this folder' }).click();
     const access = page.getByRole('list', { name: 'Folder access in furniture-shop' });

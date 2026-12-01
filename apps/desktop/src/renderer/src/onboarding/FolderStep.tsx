@@ -26,7 +26,15 @@ import {
 import { AccessTree } from '@/agents/AccessTree';
 import { FolderPicker, PickedFolder } from './FolderPicker';
 import { StepLayout } from './OnboardingPage';
-import { GOALS, initialLevels, raisedAgents, teamFor, type GoalId } from './onboarding-logic';
+import {
+  GOALS,
+  initialLevels,
+  matchesSuggestions,
+  raisedAgents,
+  suggestedLevels,
+  teamFor,
+  type GoalId,
+} from './onboarding-logic';
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -90,6 +98,8 @@ function FolderStepFor({
 
   const lead = team.manifest.agents[0]!;
   const raised = raisedAgents(team, levels, defaultLevel);
+  // Only offer the shortcut when the template suggests something other than the default.
+  const suggestionsDiffer = team.manifest.agents.some((a) => a.permissionLevel !== defaultLevel);
   const chosen = workspaceId && ws.data ? ws.data : null;
 
   const addFolder = () => {
@@ -180,6 +190,19 @@ function FolderStepFor({
               </li>
             ))}
           </ul>
+          {suggestionsDiffer ? (
+            <div className="flex flex-wrap gap-2">
+              {matchesSuggestions(team, levels) ? (
+                <Button size="sm" onClick={() => setLevels(initialLevels(team, defaultLevel))}>
+                  Back to {PERMISSION_META[defaultLevel].label}
+                </Button>
+              ) : (
+                <Button size="sm" onClick={() => setLevels(suggestedLevels(team))}>
+                  Use template suggestions
+                </Button>
+              )}
+            </div>
+          ) : null}
           {raised.length ? (
             <p className="text-xs text-warn-ink" role="status">
               You raised: {raised.join(', ')}. Edits, commands and anything leaving your computer

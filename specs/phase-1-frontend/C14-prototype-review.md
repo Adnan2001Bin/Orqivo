@@ -40,6 +40,7 @@ The point of the frontend-first plan is understanding and feedback before backen
 ## Progress
 - [ ] Consistency audit + fixes
 - [ ] States everywhere
+- [ ] Onboarding first task runs a workspace-agnostic S1 variant (question → approval → file change) on the folder the user picked (owner, 2026-12-01; C05 uses the generic run)
 - [ ] Feature tour
 - [ ] a11y pass
 - [ ] Visual baselines

@@ -63,3 +63,8 @@ Onboarding is where the Claude-connection rules become visible: API key by defau
   - **Empty states**: Agents (Browse templates + New agent), Tasks (Ask an agent; the New task dialog points to templates when there are no agents), Workspaces (Add folder dialog with the same picker; the rest of that page is still C10's placeholder).
   - **Not done**: no Playwriter pass in the owner's Brave yet; F04 not run (CI only).
   - **Next step**: owner OKs the push → CI (F04; F01 `/onboarding` now expects h1 “What should your agents help with?”) → owner tries `/?fresh=1` (or dev panel › First run) → approve → merge.
+- 2026-12-01 (Claude, owner decisions):
+  - **Read-only on install: confirmed by the owner.** Added **Use template suggestions** to the review step: one click raises the agents whose template suggests more (Full-Stack: Dev Assistant and Tester → Assisted). It changes only the selects, so the review shows the result (“You raised: …”) before anything is installed; **Back to Read-only** undoes it. It only appears when a template suggests something above the default. Logic: `suggestedLevels`, `matchesSuggestions`. Covered by RTL (apply → undo → apply → install installs those levels) and F04.
+  - **Generic first run: OK for C05 (owner).** The S1-style first task moved to C14 as a Progress item: a workspace-agnostic S1 variant (question → approval → file change) on the folder the user picked.
+  - Test fix: the session h1 is “T-1 · <title>”; the tests matched “T-1” exactly and only passed when they caught the heading before the title loaded (same race as C06). They now match `/^T-1 · /`.
+  - **Next step**: CI on `c05-onboarding` (pushed with the owner's OK) → owner tries `/?fresh=1` → approve → merge.

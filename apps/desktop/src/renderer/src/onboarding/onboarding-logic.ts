@@ -86,6 +86,16 @@ export function initialLevels(
   return Object.fromEntries(team.manifest.agents.map((a) => [a.key, defaultLevel]));
 }
 
+/** The template's suggested level for every agent (applied only when the user clicks for it). */
+export function suggestedLevels(team: Template): Record<string, PermissionLevel> {
+  return Object.fromEntries(team.manifest.agents.map((a) => [a.key, a.permissionLevel]));
+}
+
+/** True when every agent is at the template's suggestion. */
+export function matchesSuggestions(team: Template, levels: Record<string, PermissionLevel>) {
+  return team.manifest.agents.every((a) => levels[a.key] === a.permissionLevel);
+}
+
 /** Levels above the default that the user chose: listed before install. */
 export function raisedAgents(
   team: Template,
