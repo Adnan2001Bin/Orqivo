@@ -98,9 +98,16 @@ export function InboxPage({ itemId, filter }: { itemId: string | null; filter: I
     workspaceName: (id: string | null) => (id ? (wsById.get(id) ?? id) : null),
   };
 
+  // `all` is the default: keep it out of the URL
+  const filterSearch = filter === 'all' ? {} : { filter };
   const go = (id: string | null, replace = false) => {
     if (id)
-      void navigate({ to: '/inbox/$itemId', params: { itemId: id }, search: { filter }, replace });
+      void navigate({
+        to: '/inbox/$itemId',
+        params: { itemId: id },
+        search: filterSearch,
+        replace,
+      });
   };
   const setFilter = (f: InboxFilter) =>
     void navigate({ to: '/inbox', search: f === 'all' ? {} : { filter: f } });
@@ -203,7 +210,7 @@ export function InboxPage({ itemId, filter }: { itemId: string | null; filter: I
                     <Link
                       to="/inbox/$itemId"
                       params={{ itemId: i.id }}
-                      search={{ filter }}
+                      search={filterSearch}
                       aria-current={current ? 'page' : undefined}
                       className={cn(
                         'flex flex-col gap-1.5 rounded-in border bg-surface px-3 py-2.5 outline-none hover:border-ink-2/50 focus-visible:ring-2 focus-visible:ring-accent',
