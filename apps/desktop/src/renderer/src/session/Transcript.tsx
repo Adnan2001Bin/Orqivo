@@ -147,14 +147,14 @@ function ToolCall({ item }: { item: Extract<TranscriptItem, { kind: 'tool' }> })
         {state === 'running' ? (
           <Loader2 className="size-3.5 animate-spin text-ink-2" aria-label="running" />
         ) : state === 'ok' ? (
-          <span className="flex items-center gap-1 text-ok-ink">
+          <span className="flex items-center gap-1 text-ink">
             {item.result!.summary}
-            <Check className="size-3.5" aria-hidden />
+            <Check className="size-3.5 text-ok-ink" aria-hidden />
           </span>
         ) : (
-          <span className="flex items-center gap-1 text-bad-ink">
+          <span className="flex items-center gap-1 text-ink">
             {item.result!.summary}
-            <X className="size-3.5" aria-hidden />
+            <X className="size-3.5 text-bad-ink" aria-label="failed" />
           </span>
         )}
       </summary>
@@ -227,7 +227,12 @@ function QuestionCard({
             ))}
           </div>
           {other === null ? (
-            <Button variant="ghost" size="sm" className="self-start" onClick={() => setOther('')}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="self-start"
+              onClick={() => setOther('')}
+            >
               Something else…
             </Button>
           ) : (
