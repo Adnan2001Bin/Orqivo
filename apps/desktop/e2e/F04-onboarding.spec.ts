@@ -123,11 +123,15 @@ test.describe('F04 onboarding', () => {
     await page.goto('/tasks');
     await expect(page.getByRole('button', { name: 'Ask an agent' })).toBeVisible();
     await page.goto('/workspaces');
+    await expect(page.getByText('No workspaces yet')).toBeVisible();
+    // axe on the empty state and the open dialog, before any toast: a toast that is animating in
+    // (or stacked behind another) is mid-opacity, which axe reports as low contrast.
+    expect(await seriousViolations(page)).toEqual([]);
     await page.getByRole('button', { name: 'Add folder' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add folder' });
     await dialog.getByRole('button', { name: 'blog', exact: true }).click();
+    expect(await seriousViolations(page)).toEqual([]);
     await dialog.getByRole('button', { name: 'Add folder' }).click();
     await expect(page.getByText('blog added')).toBeVisible();
-    expect(await seriousViolations(page)).toEqual([]);
   });
 });
