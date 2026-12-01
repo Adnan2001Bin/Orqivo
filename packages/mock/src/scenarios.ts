@@ -60,6 +60,8 @@ export const S1_PROMPT =
 /* ---------------- building blocks ---------------- */
 
 function* stream(b: Backend, taskId: string, text: string): Gen {
+  // a new message right after another one starts a new paragraph (they'd run together otherwise)
+  if (b.db.events[taskId]?.at(-1)?.type === 'message.delta') text = `\n\n${text}`;
   const words = text.split(/(\s+)/);
   for (let i = 0; i < words.length; i += 6) {
     b.event(taskId, { type: 'message.delta', text: words.slice(i, i + 6).join('') });
@@ -88,6 +90,32 @@ function begin(b: Backend, t: Task, step: string): void {
   b.setStatus(t.id, 'running');
   b.setStep(t.id, step);
 }
+
+/** Move a scripted plan to step `n` (1-based): earlier items done, step n in progress. */
+function step(b: Backend, taskId: string, plan: readonly string[], n: number, label: string): void {
+  b.setStep(taskId, `${label} · ${n}/${plan.length}`);
+  b.event(taskId, {
+    type: 'plan',
+    items: plan.map((text, i) => ({
+      text,
+      status: i + 1 < n ? 'done' : i + 1 === n ? 'in_progress' : 'pending',
+    })),
+  });
+}
+
+function planDone(b: Backend, taskId: string, plan: readonly string[]): void {
+  b.event(taskId, { type: 'plan', items: plan.map((text) => ({ text, status: 'done' })) });
+}
+
+const S1_PLAN = [
+  'Map the project structure',
+  'Read the checkout flow',
+  'Ask what to focus on',
+  'Unify the price calculation',
+  'Apply the changes',
+  'Run the tests',
+  'Write the report',
+] as const;
 
 function usage(b: Backend, taskId: string, input: number): void {
   const output = Math.round(input * 0.07);
@@ -162,6 +190,7 @@ export function startS1(b: Backend): Task {
 
 function* s1(b: Backend, t: Task): ScenarioGen {
   begin(b, t, 'Reading the project · 1/7');
+  step(b, t.id, S1_PLAN, 1, 'Reading the project');
   yield* stream(b, t.id, 'I’ll start by mapping the project structure and the checkout flow.');
   yield* tool(
     b,
@@ -187,7 +216,7 @@ function* s1(b: Backend, t: Task): ScenarioGen {
       output: '"next": "15.0.3", "express": "4.21.1", "mongodb": "6.10.0"',
     },
   );
-  b.setStep(t.id, 'Reading checkout · 2/7');
+  step(b, t.id, S1_PLAN, 2, 'Reading checkout');
   yield* tool(
     b,
     t.id,
@@ -209,7 +238,7 @@ function* s1(b: Backend, t: Task): ScenarioGen {
     },
   );
   usage(b, t.id, 52_000);
-  b.setStep(t.id, 'Question · 3/7');
+  step(b, t.id, S1_PLAN, 3, 'Question');
   const q = b.ask(t.id, 'Should I focus on the checkout flow first, or review the whole store?', [
     'Checkout first',
     'Whole store',
@@ -222,7 +251,7 @@ function* s1(b: Backend, t: Task): ScenarioGen {
     t.id,
     `Got it: ${answer.toLowerCase()}. Checkout recalculates totals in three places with different rounding, so I’d like to move that into one tested helper.`,
   );
-  b.setStep(t.id, 'Editing Checkout.tsx · 4/7');
+  step(b, t.id, S1_PLAN, 4, 'Editing Checkout.tsx');
   const a = b.requestApproval({
     taskId: t.id,
     workspaceId: t.workspaceId,
@@ -238,7 +267,7 @@ function* s1(b: Backend, t: Task): ScenarioGen {
   const d = yield* awaitDecision(a.id);
   b.setStatus(t.id, 'running');
   if (approved(d)) {
-    b.setStep(t.id, 'Applying changes · 5/7');
+    step(b, t.id, S1_PLAN, 5, 'Applying changes');
     for (const f of S1_FILES) {
       b.event(t.id, {
         type: 'file.changed',
@@ -246,10 +275,11 @@ function* s1(b: Backend, t: Task): ScenarioGen {
         change: f.change,
         additions: f.additions,
         deletions: f.deletions,
+        diff: f.diff,
       });
       yield* wait(400);
     }
-    b.setStep(t.id, 'Running tests · 6/7');
+    step(b, t.id, S1_PLAN, 6, 'Running tests');
     b.addAudit({
       agentId: t.agentId,
       taskId: t.id,
@@ -283,10 +313,11 @@ function* s1(b: Backend, t: Task): ScenarioGen {
       `Understood, I won’t change any files.${note} I’ll include the fix as a suggested patch in the report instead.`,
     );
   }
-  b.setStep(t.id, 'Writing the report · 7/7');
+  step(b, t.id, S1_PLAN, 7, 'Writing the report');
   yield* stream(b, t.id, 'Here is the report with the five improvements, most important first.');
   usage(b, t.id, 38_000);
   b.suggestMemory(t.id, 'Backend uses Node.js + Express + MongoDB; frontend uses Redux Toolkit.');
+  planDone(b, t.id, S1_PLAN);
   finish(
     b,
     t.id,

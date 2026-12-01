@@ -74,10 +74,10 @@ describe('Home', () => {
 
     // the header shows the id first and the title once the task has loaded
     await pageTitle(/T-143 · Summarize the checkout flow/i);
-    const log = await screen.findByRole('list', { name: 'Session events' });
-    await waitFor(() => expect(log.textContent).toMatch(/You: Summarize the checkout flow/));
+    const log = await screen.findByRole('list', { name: 'Conversation' });
+    await waitFor(() => expect(log.textContent).toMatch(/Summarize the checkout flow/));
     await advance(15_000);
-    await waitFor(() => expect(log.textContent).toMatch(/▸ Glob/));
+    await waitFor(() => expect(log.textContent).toMatch(/Glob/));
   });
 
   it('Shift+Enter adds a line instead of running', async () => {

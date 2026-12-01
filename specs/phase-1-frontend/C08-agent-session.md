@@ -34,21 +34,27 @@ This is the product’s heart; it must feel trustworthy and alive.
 - Session route + components (stream, question, approval, composer, changes panel)
 
 ## Progress
-- [ ] Three-pane layout + rich session list
-- [ ] Event stream renderer (messages, plan, tools)
-- [ ] Question card
-- [ ] Approval card + diff
-- [ ] Composer
-- [ ] Changes panel + revert
-- [ ] Chat / Terminal / Split
-- [ ] Cancel / retry / parallel
-- [ ] Tests
+- [x] Three-pane layout + rich session list
+- [x] Event stream renderer (messages, plan, tools)
+- [x] Question card
+- [x] Approval card + diff
+- [x] Composer
+- [x] Changes panel + revert
+- [x] Chat / Terminal / Split
+- [x] Cancel / retry / parallel
+- [x] Tests (unit + component pass locally; F08/F09/F10 E2E written, wait for CI)
 
 ## Done when
-- [ ] **F08**: S1 asks a question → picking option 1 continues the run.
-- [ ] **F09**: approval → Approve → file appears in Changes → Revert removes it.
-- [ ] **F10**: Deny with note → agent adapts; Stop → Cancelled; Retry → new run.
-- [ ] Two sessions run in parallel; switching keeps both streams intact.
+- [ ] **F08**: S1 asks a question → picking option 1 continues the run. *(component test passes; Playwright in CI pending)*
+- [ ] **F09**: approval → Approve → file appears in Changes → Revert removes it. *(component test passes; CI pending)*
+- [ ] **F10**: Deny with note → agent adapts; Stop → Cancelled; Retry → new run. *(component tests pass; CI pending)*
+- [x] Two sessions run in parallel; switching keeps both streams intact. *(component test)*
 
 ## Handoff notes
-_None yet. Each session adds a dated entry here: what changed, decisions made, gotchas, exact next step._
+- 2026-12-01 (session 1, branch `c08-agent-session`, not pushed):
+  - **Built:** `/tasks/$taskId` is now the full session, laid out full-bleed (new route option `fullBleed`) with the sidebar on the rail. Three panes: rich session list (In progress / Needs you / Done today, search, status line, task + approval/question chips); conversation (header with status, Chat / Terminal / Split in `?view=`, Stop or Retry; plan bar; structured chat: user bubbles, merged agent text, expandable tool calls with input/output, question card with “Recommended” first + “Something else…”, inline approval card with policy reason, risk, diffs, Approve / Deny with note / Always allow, the report rendered as Markdown; usage line labelled as an estimate); changes panel (branch + checkpoint chips, mock PR card, changed files with diffs, per-file Revert, Revert all with confirm, mock Commit). Composer: follow-up suggestions, `/command · @file · $skill` hint, permission mode select (preview toast), mic (toast), Send / Enter.
+  - **Contract (`packages/shared`):** new `plan` task event (whole checklist each time; maps to Claude Code's TodoWrite in C19) and optional `diff` on `file.changed`. Mock S1 publishes a 7-step plan and diffs; consecutive streamed messages now start a new paragraph.
+  - **Fixed along the way:** `?scenario=` started twice in dev (StrictMode double effect) → ref guard in `App.tsx`. Shared `Markdown` moved to `shell/Markdown.tsx` (+ bold, numbered lists).
+  - **Gotchas:** the stream stays pinned to the bottom via a ResizeObserver (approval cards load after their event); only real user scrolling unpins it (wheel/touch/scroll keys/scrollbar), since Playwright and focus scroll by code. “Done today” uses the real clock, so in RTL tests (virtual clock on 30 Nov) finished sessions drop out of the list. Cards re-mount when they change group, so tests must re-query.
+  - **Playwriter pass (owner's Brave):** S1 question → approve → 3 files → revert one, deny-with-note path, retry, Split view, no console errors; localStorage backed up and restored exactly; tabs closed.
+  - **Next step:** owner OK to push → CI runs F05/F08/F09/F10 → fix → owner review → ✅. Ideas for C14: breadcrumb shows only the id; Stop for a run at instant speed isn't reachable (fine).

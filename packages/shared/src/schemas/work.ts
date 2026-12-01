@@ -214,6 +214,19 @@ export const TaskEvent = z.discriminatedUnion('type', [
     change: FileChangeKind,
     additions: z.number().int().nonnegative(),
     deletions: z.number().int().nonnegative(),
+    /** Unified diff of this change, when the runtime has one. */
+    diff: z.string().optional(),
+  }),
+  /**
+   * The agent's plan / checklist (Claude Code's TodoWrite). Each event replaces the whole list;
+   * the latest one is the current plan.
+   */
+  z.object({
+    ...base,
+    type: z.literal('plan'),
+    items: z.array(
+      z.object({ text: z.string(), status: z.enum(['pending', 'in_progress', 'done']) }),
+    ),
   }),
   z.object({ ...base, type: z.literal('usage'), usage: Usage }),
   z.object({ ...base, type: z.literal('result'), summary: z.string() }),

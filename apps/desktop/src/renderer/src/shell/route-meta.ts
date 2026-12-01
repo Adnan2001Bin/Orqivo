@@ -13,6 +13,8 @@ export interface ShellMeta {
   crumbs?: Crumb[] | ((params: Record<string, string>) => Crumb[]);
   /** Collapse the sidebar to the icon rail on this page. */
   collapseNav?: boolean;
+  /** Fill the whole content area (no padding, no page scroll): the page lays out its own panes. */
+  fullBleed?: boolean;
 }
 
 declare module '@tanstack/react-router' {

@@ -1,7 +1,7 @@
 import { ThemeProvider, Toaster, TooltipProvider, useTheme } from '@orqivo/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ClientProvider, createAppClient, type AppClient } from './client';
 import { createAppRouter } from './router';
 import { AppErrorBoundary } from './shell/states';
@@ -21,9 +21,13 @@ export function App({ appClient, initialPath }: { appClient?: AppClient; initial
   const [themeStore] = useState(() => createClientThemeStore(client));
   const [hadLocalTheme] = useState(() => themeStore.load() !== null);
 
-  // `?scenario=s1` (dev/E2E): start it once the app is on screen.
+  // `?scenario=s1` (dev/E2E): start it once the app is on screen. The ref keeps StrictMode's
+  // double effect run (dev) from starting the scenario twice.
+  const started = useRef(false);
   useEffect(() => {
-    if (startScenario && controls) controls.runScenario(startScenario);
+    if (!startScenario || !controls || started.current) return;
+    started.current = true;
+    controls.runScenario(startScenario);
   }, [startScenario, controls]);
 
   return (

@@ -74,7 +74,9 @@ function toLines(events: TaskEvent[]) {
                         ? 'Result ready'
                         : e.type === 'error'
                           ? `Error: ${e.message}`
-                          : `Status: ${e.status}`;
+                          : e.type === 'plan'
+                            ? `Plan: ${e.items.filter((i) => i.status === 'done').length}/${e.items.length} done`
+                            : `Status: ${e.status}`;
     lines.push({ key: `e${e.seq}`, kind: e.type, text });
   }
   return lines;

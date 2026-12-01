@@ -363,12 +363,18 @@ export class Backend {
           existing.additions += ev.additions;
           existing.deletions += ev.deletions;
           existing.change = ev.change;
+          if (ev.diff)
+            existing.diff = existing.diff
+              ? `${existing.diff}
+${ev.diff}`
+              : ev.diff;
         } else {
           t.changedFiles.push({
             path: ev.path,
             change: ev.change,
             additions: ev.additions,
             deletions: ev.deletions,
+            ...(ev.diff ? { diff: ev.diff } : {}),
           });
         }
         break;

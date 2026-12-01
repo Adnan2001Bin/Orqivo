@@ -41,7 +41,15 @@ describe('S1 · analyze furniture project', () => {
     expect(t.result).toMatch(/Five most important improvements/);
     expect(t.usage?.inputTokens).toBe(90_000);
 
-    const seq = compact(types(await client.listTaskEvents(taskId!)));
+    const s1Events = await client.listTaskEvents(taskId!);
+    // the plan moves through its 7 steps and ends with every item done
+    const plans = s1Events.filter((e) => e.type === 'plan');
+    expect(plans.length).toBeGreaterThanOrEqual(7);
+    const last = plans.at(-1)!;
+    expect(last.type === 'plan' && last.items.every((i) => i.status === 'done')).toBe(true);
+    expect(t.changedFiles[0]?.diff).toMatch(/sumLineItems/);
+
+    const seq = compact(types(s1Events).filter((x) => x !== 'plan'));
     expect(seq).toEqual([
       'message.user',
       'status:running',

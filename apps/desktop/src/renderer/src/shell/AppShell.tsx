@@ -29,6 +29,7 @@ function ShellFrame() {
   const { rail, toggle: toggleSidebar } = useSidebarCollapse(
     matches.some((m) => m.staticData.collapseNav),
   );
+  const fullBleed = matches.at(-1)?.staticData.fullBleed ?? false;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { requestStopAll } = useStopAllAction();
   const { openNewTask } = useNewTask();
@@ -52,11 +53,17 @@ function ShellFrame() {
       <Sidebar rail={rail} onSearch={() => setPaletteOpen(true)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar sidebarCollapsed={rail} onToggleSidebar={toggleSidebar} />
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1400px] p-6">
+        {fullBleed ? (
+          <main id="main" className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <Outlet />
-          </div>
-        </main>
+          </main>
+        ) : (
+          <main id="main" className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-[1400px] p-6">
+              <Outlet />
+            </div>
+          </main>
+        )}
         <StatusBar />
       </div>
       <CommandMenu open={paletteOpen} onOpenChange={setPaletteOpen} />

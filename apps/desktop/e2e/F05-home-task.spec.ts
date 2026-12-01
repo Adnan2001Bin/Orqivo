@@ -18,10 +18,16 @@ test.describe('F05 home → session', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Summarize the checkout flow',
     );
-    const log = page.getByRole('list', { name: 'Session events' });
-    await expect(log).toContainText('You: Summarize the checkout flow');
+    // C08: the full session (conversation, plan, changes) streams the run
+    const log = page.getByRole('list', { name: 'Conversation' });
+    await expect(log.locator('[data-kind=user]').first()).toContainText(
+      'Summarize the checkout flow',
+    );
     // events keep arriving at 1× speed: tool calls follow the first message
-    await expect(log).toContainText('▸ Glob', { timeout: 15_000 });
+    await expect(log.locator('[data-kind=tool]').first()).toContainText('Glob', {
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('complementary', { name: 'Changes' })).toBeVisible();
   });
 
   test('Home control center: KPI links filter Tasks; live feed shows S2', async ({ page }) => {
