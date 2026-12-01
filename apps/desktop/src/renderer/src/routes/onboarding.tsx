@@ -1,28 +1,20 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { Button, EmptyState } from '@orqivo/ui';
-import { Sparkles } from 'lucide-react';
+import { createFileRoute } from '@tanstack/react-router';
+import { isGoal, type StepId } from '@/onboarding/onboarding-logic';
+import { OnboardingPage, type OnboardingSearch } from '@/onboarding/OnboardingPage';
 
-// First-run flow, full screen without the shell. Built in C05.
+// First-run flow, full screen without the shell (wf-onboarding · Template-first).
 export const Route = createFileRoute('/onboarding')({
-  component: OnboardingPage,
+  validateSearch: (s: Record<string, unknown>): OnboardingSearch => {
+    const step = Number(s.step);
+    return {
+      step: step >= 1 && step <= 4 ? (step as StepId) : undefined,
+      goal: isGoal(s.goal) ? s.goal : undefined,
+      ws: typeof s.ws === 'string' && s.ws ? s.ws : undefined,
+    };
+  },
+  component: OnboardingRoute,
 });
 
-function OnboardingPage() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-bg p-6 text-ink">
-      <div className="flex w-full max-w-lg flex-col gap-4">
-        <h1 className="text-center font-display text-xl caps">Welcome to Orqivo</h1>
-        <EmptyState
-          icon={<Sparkles aria-hidden />}
-          title="Onboarding is coming"
-          description="Template-first setup: connect your Claude, pick a workspace and a starter team. This page is built in chunk C05."
-          actions={
-            <Button asChild variant="primary">
-              <Link to="/">Go to Home</Link>
-            </Button>
-          }
-        />
-      </div>
-    </main>
-  );
+function OnboardingRoute() {
+  return <OnboardingPage search={Route.useSearch()} />;
 }

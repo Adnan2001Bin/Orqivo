@@ -44,6 +44,7 @@ const ARGS: Record<QueryName, unknown[]> = {
   getMetrics: ['7d'],
   listAuditLog: [],
   listNotifications: [],
+  browseFolders: [],
 };
 
 async function validateAll(client: OrqivoClient): Promise<string[]> {

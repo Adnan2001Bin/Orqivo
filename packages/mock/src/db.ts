@@ -20,7 +20,7 @@ import type {
 } from '@orqivo/shared';
 
 /** Bump when the stored shape changes: older saved data is replaced by a fresh seed. */
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export interface DayStats {
   /** YYYY-MM-DD */
@@ -66,6 +66,8 @@ export interface MockDb {
     | 'question',
     number
   >;
+  /** Highest seeded task number: metrics add live tasks above it on top of `history`. */
+  seedTaskMax: number;
   /** Tasks / workflow runs driven by a running scenario (not resumable after a reload). */
   liveTaskIds: string[];
   liveRunIds: string[];

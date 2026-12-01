@@ -66,6 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: { desktop: true, sound: false },
   // Telemetry is opt-in (owner decision).
   privacy: { usageStats: false, crashReports: true },
+  account: { email: null },
+  onboarding: { completedAt: null },
 };
 
 export function seedDb(now: number, seed = 1): MockDb {
@@ -1384,7 +1386,12 @@ export function seedDb(now: number, seed = 1): MockDb {
     memories,
     integrations,
     templates,
-    settings: structuredClone(DEFAULT_SETTINGS),
+    // the demo data is an account that finished onboarding a month ago
+    settings: {
+      ...structuredClone(DEFAULT_SETTINGS),
+      account: { email: 'you@example.com' },
+      onboarding: { completedAt: at(30 * DAY) },
+    },
     entitlements: { plan: 'free_beta', cohort: 'founding' },
     runtime: {
       state: 'healthy',
@@ -1423,9 +1430,67 @@ export function seedDb(now: number, seed = 1): MockDb {
       tool: 3,
       question: 0,
     },
+    seedTaskMax: 142,
     liveTaskIds: [],
     liveRunIds: [],
     // seeded tasks that Retry should replay as a scenario
     taskScenario: { 'T-138': 's3' },
+  };
+}
+
+/**
+ * A brand-new install: no account, no key, no agents, workspaces or tasks. Templates, built-in
+ * integrations and default settings are there, as they would be on a real first run.
+ */
+export function seedFirstRun(now: number, seed = 1): MockDb {
+  const full = seedDb(now, seed);
+  const day = (i: number) => new Date(now - (29 - i) * DAY).toISOString().slice(0, 10);
+  const zero = { inputTokens: 0, outputTokens: 0, costUsdEstimate: 0 };
+  return {
+    ...full,
+    workspaces: [],
+    agents: [],
+    tasks: [],
+    events: {},
+    approvals: [],
+    rules: [],
+    workflows: [],
+    workflowRuns: [],
+    memories: [],
+    integrations: full.integrations.map((i) =>
+      i.status === 'builtin' ? i : { ...i, status: 'needs_setup' as const },
+    ),
+    templates: full.templates,
+    settings: {
+      ...structuredClone(DEFAULT_SETTINGS),
+      connection: { mode: 'api_key', apiKeyHint: null, provider: null },
+    },
+    runtime: { ...full.runtime, lastTestMs: null, checkedAt: new Date(now).toISOString() },
+    audit: [],
+    notifications: [],
+    history: Array.from({ length: 30 }, (_, i) => ({
+      day: day(i),
+      completed: 0,
+      failed: 0,
+      usage: { ...zero },
+    })),
+    agentHistory: {},
+    scheduledByAgent: [],
+    heatmap: Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0)),
+    counters: {
+      task: 0,
+      approval: 0,
+      rule: 0,
+      memory: 0,
+      audit: 0,
+      notification: 0,
+      run: 0,
+      tool: 0,
+      question: 0,
+    },
+    seedTaskMax: 0,
+    liveTaskIds: [],
+    liveRunIds: [],
+    taskScenario: {},
   };
 }

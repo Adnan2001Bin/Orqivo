@@ -291,12 +291,29 @@ function AgentsPage() {
                 : 'Create one from scratch, or install a ready-made team.'
             }
             actions={
-              <Button variant="primary" asChild>
-                <Link to="/agents/new">
-                  <Plus aria-hidden />
-                  New agent
-                </Link>
-              </Button>
+              filtering || workspaceId ? (
+                <Button variant="primary" asChild>
+                  <Link to="/agents/new">
+                    <Plus aria-hidden />
+                    New agent
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button variant="primary" asChild>
+                    <Link to="/marketplace">
+                      <Store aria-hidden />
+                      Browse templates
+                    </Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to="/agents/new">
+                      <Plus aria-hidden />
+                      New agent
+                    </Link>
+                  </Button>
+                </>
+              )
             }
           />
         ) : (

@@ -39,19 +39,27 @@ Onboarding is where the Claude-connection rules become visible: API key by defau
 - Empty states
 
 ## Progress
-- [ ] Step routing + progress indicator (“Step 3 of 4”)
-- [ ] Account step (mock)
-- [ ] Connect Claude step + inline system check (rules respected)
-- [ ] Goal cards + team preview panel
-- [ ] Folder picker mock + permissions review
-- [ ] Install team & start → first task → session
-- [ ] First-run empty states
-- [ ] Tests
+- [x] Step routing + progress indicator (“Step 3 of 4”)
+- [x] Account step (mock)
+- [x] Connect Claude step + inline system check (rules respected)
+- [x] Goal cards + team preview panel
+- [x] Folder picker mock + permissions review
+- [x] Install team & start → first task → session
+- [x] First-run empty states
+- [x] Tests (unit + RTL pass locally; F04 E2E written, runs in CI only, not pushed yet)
 
 ## Done when
-- [ ] **F04**: E2E picks “Build software”, installs the Full-Stack Dev Team into a folder and lands in a running session.
-- [ ] An invalid key shows an inline error; the team preview changes with the chosen goal; permissions default to Read-only.
-- [ ] No screen asks for a Claude.ai email or password.
+- [ ] **F04**: E2E picks “Build software”, installs the Full-Stack Dev Team into a folder and lands in a running session. (Written; waits for CI.)
+- [x] An invalid key shows an inline error; the team preview changes with the chosen goal; permissions default to Read-only. (RTL)
+- [x] No screen asks for a Claude.ai email or password. (RTL checks every step; F04 too)
 
 ## Handoff notes
 - 2026-11-29 (planning): rewritten for the confirmed Template-first onboarding (was a 7-step wizard).
+- 2026-12-01 (Claude): built on `c05-onboarding`.
+  - **Contract** (`packages/shared`): Settings gain `account.email` and `onboarding.completedAt`. New client calls: `connectApiKey` (only a masked hint is stored), `runSystemCheck` (runtime, connection, 1-turn test, git; each with a fix text), `browseFolders`, `addWorkspace` (folders start at Read, protected paths at None, same root = same workspace; C10 reuses it). `installTemplate` takes `permissionLevels` per agent key. `connection.ts` has `apiKeyProblem` / `maskApiKey`: a format check, and Claude subscription tokens (`sk-ant-sid…`, `sk-ant-oat…`, `sk-ant-ort…`) are refused with a plain message.
+  - **Mock**: DB v3. `controls.firstRun()`, `?fresh=1` and dev panel **First run** give a brand-new install (no account, key, agents, workspaces or tasks; templates and built-ins present). The demo seed counts as onboarded, so existing tests and E2E are unaffected. A key containing “revoked” is refused (simulated verify). Dev panel runtime state `error` / `not_found` shows the fix-it states.
+  - **UI**: `/onboarding?step=&goal=&ws=`. A URL can't skip ahead, and the step is pinned in the URL on arrival, so verifying a key doesn't jump ahead by itself (a real bug the RTL test found). `_app` redirects to onboarding until `completedAt` is set. Step 2: API key card (password field, Verify, Console link) and a disabled Claude Code sign-in card (“Optional · after legal OK”; `VITE_ORQIVO_MODE_C=1` in dev only enables a toast). Step 3: six goal cards (radio inputs) and the team preview (agents at the default level, workflows, tools, permissions summary). Step 4: lazy folder tree → workspace → `AccessTree` (its `level` prop is now optional) + per-agent level selects (Read-only by default, “Template suggests …” shown) + an editable first task → install → first task (generic run) → `/tasks/T-1`. “Skip, I’ll set up myself” from step 3 on.
+  - **To confirm with the owner**: the template suggests Assisted for Dev Assistant and Tester, but onboarding installs everyone Read-only unless the user raises them (`default_perm` = Read-only, “nothing is granted silently”). The first task uses the generic run, not S1 (S1 is tied to the seeded workspace).
+  - **Empty states**: Agents (Browse templates + New agent), Tasks (Ask an agent; the New task dialog points to templates when there are no agents), Workspaces (Add folder dialog with the same picker; the rest of that page is still C10's placeholder).
+  - **Not done**: no Playwriter pass in the owner's Brave yet; F04 not run (CI only).
+  - **Next step**: owner OKs the push → CI (F04; F01 `/onboarding` now expects h1 “What should your agents help with?”) → owner tries `/?fresh=1` (or dev panel › First run) → approve → merge.

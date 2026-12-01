@@ -18,8 +18,10 @@ import {
   RuntimeStatus,
   Settings,
   SettingsPatch,
+  SystemCheck,
 } from './schemas/system';
 import {
+  AddWorkspaceInput,
   Agent,
   AgentInput,
   AgentTestInput,
@@ -33,6 +35,7 @@ import {
   Task,
   TaskEvent,
   TaskFilter,
+  FolderListing,
   Workspace,
 } from './schemas/work';
 
@@ -93,6 +96,8 @@ export interface OrqivoClient {
   getMetrics(range: MetricsRange): Promise<Metrics>;
   listAuditLog(): Promise<AuditEntry[]>;
   listNotifications(): Promise<Notification[]>;
+  /** One level of the user's folders (onboarding / Add folder picker); home when omitted. */
+  browseFolders(path?: string): Promise<FolderListing>;
 
   /* ---------- commands ---------- */
   createTask(input: CreateTaskInput): Promise<Task>;
@@ -124,6 +129,15 @@ export interface OrqivoClient {
   runWorkflow(id: string): Promise<WorkflowRun>;
   saveSettings(patch: SettingsPatch): Promise<Settings>;
   markNotificationsRead(ids: string[]): Promise<void>;
+  /** Add a local folder as a workspace (same root twice returns the existing one). */
+  addWorkspace(input: AddWorkspaceInput): Promise<Workspace>;
+  /**
+   * Verify the user's Anthropic API key and keep it in the OS keychain. Only a masked hint is
+   * stored in settings; the key never leaves this computer except to Anthropic.
+   */
+  connectApiKey(apiKey: string): Promise<Settings['connection']>;
+  /** Check that agents can run (runtime, connection, a 1-turn test, git for checkpoints). */
+  runSystemCheck(): Promise<SystemCheck>;
 
   /* ---------- live events ---------- */
   subscribe(listener: (event: ClientEvent) => void): Unsubscribe;
@@ -154,6 +168,7 @@ export const QUERY_SCHEMAS = {
   getMetrics: Metrics,
   listAuditLog: z.array(AuditEntry),
   listNotifications: z.array(Notification),
+  browseFolders: FolderListing,
 } satisfies Partial<Record<keyof OrqivoClient, z.ZodType>>;
 
 /** Input schemas of the commands (the IPC bridge validates these in C16). */
@@ -166,4 +181,5 @@ export const COMMAND_INPUT_SCHEMAS = {
   installTemplate: InstallTemplateInput,
   saveWorkflow: WorkflowInput,
   saveSettings: SettingsPatch,
+  addWorkspace: AddWorkspaceInput,
 } satisfies Partial<Record<keyof OrqivoClient, z.ZodType>>;

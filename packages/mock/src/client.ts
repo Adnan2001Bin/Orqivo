@@ -1,10 +1,13 @@
 // MockClient: OrqivoClient backed by the in-memory mock backend, with simulated latency and
 // localStorage persistence. MockControls is the dev-only side door (scenarios, speed, plan…).
 import {
+  AddWorkspaceInput,
   AgentTestInput,
+  apiKeyProblem,
   DEFAULT_ASK_BEFORE,
   InstallTemplateInput,
   isProtectedPath,
+  maskApiKey,
   MemoryInput,
   TERMINAL_TASK_STATUSES,
   type Agent,
@@ -22,16 +25,21 @@ import {
   type OrqivoClient,
   type PlanId,
   type RuntimeStatus,
+  type Settings,
   type SettingsPatch,
+  type SystemCheck,
+  type SystemCheckItem,
   type Task,
   type TaskFilter,
   type Workflow,
   type WorkflowInput,
   type WorkflowRun,
+  type Workspace,
 } from '@orqivo/shared';
 import { Backend, MockError, slug } from './backend';
 import { VirtualClock } from './clock';
 import { nextId } from './db';
+import { folderName, listFolder, scanFolder } from './folders';
 import { createRng } from './rng';
 import {
   SCENARIOS,
@@ -77,6 +85,8 @@ export interface MockControls {
   skipAhead(): boolean;
   /** Restore the seed data. */
   reset(): void;
+  /** Start over as a brand-new install (no account, key, agents, workspaces or tasks). */
+  firstRun(): void;
   readonly clock: VirtualClock;
 }
 
@@ -190,6 +200,7 @@ export class MockClient implements OrqivoClient {
       },
       skipAhead: () => b.clock.skipToNext(),
       reset: () => b.reset(),
+      firstRun: () => b.reset(true),
     };
   }
 
@@ -295,6 +306,13 @@ export class MockClient implements OrqivoClient {
   }
   listNotifications() {
     return this.respond(() => this.db.notifications);
+  }
+  browseFolders(path?: string) {
+    return this.respond(() => {
+      const listing = listFolder(path);
+      if (!listing) throw new MockError('not_found', `Folder ${path} not found`);
+      return listing;
+    });
   }
 
   /* ---------------- commands ---------------- */
@@ -538,7 +556,7 @@ export class MockClient implements OrqivoClient {
           name: a.name,
           role: a.role,
           instructions: a.instructions,
-          permissionLevel: a.permissionLevel,
+          permissionLevel: v.permissionLevels?.[a.key] ?? a.permissionLevel,
           integrationIds: a.integrationIds,
           workspaceIds: [v.workspaceId],
           allowCommands: a.allowCommands,
@@ -634,6 +652,153 @@ export class MockClient implements OrqivoClient {
     return this.respond(() => {
       for (const n of this.db.notifications) if (ids.includes(n.id)) n.read = true;
       this.backend.changed('notifications');
+    });
+  }
+
+  addWorkspace(input: AddWorkspaceInput): Promise<Workspace> {
+    return this.respond(() => {
+      const b = this.backend;
+      const parsed = AddWorkspaceInput.safeParse(input);
+      if (!parsed.success)
+        throw new MockError('invalid', parsed.error.issues.map((i) => i.message).join('; '));
+      const rootPath = parsed.data.rootPath.replace(/[\\/]+$/, '');
+      const same = this.db.workspaces.find(
+        (w) => w.rootPath.toLowerCase() === rootPath.toLowerCase(),
+      );
+      if (same) return same;
+      const scan = scanFolder(rootPath);
+      const protectedPaths = this.db.settings.security.protectedPaths;
+      const name = parsed.data.name?.trim() || folderName(rootPath);
+      const ws: Workspace = {
+        id: b.uniqueId(
+          slug(name) || 'workspace',
+          this.db.workspaces.map((w) => w.id),
+        ),
+        name,
+        rootPath,
+        instructions: '',
+        // Read-only to start (nothing is granted silently); protected paths stay at None
+        folders: scan.folders.map((path) => ({
+          path,
+          access: isProtectedPath(path, protectedPaths) ? ('none' as const) : ('read' as const),
+        })),
+        agentIds: [],
+        fileCount: scan.fileCount,
+        git: scan.git ? { branch: 'main', uncommitted: 0 } : null,
+        updatedAt: b.now(),
+      };
+      this.db.workspaces.push(ws);
+      b.addAudit({
+        agentId: null,
+        taskId: null,
+        action: `Added workspace “${name}” (${rootPath}), folders read-only`,
+        decision: 'allowed',
+        by: 'user',
+      });
+      b.changed('workspaces');
+      return ws;
+    });
+  }
+
+  connectApiKey(apiKey: string): Promise<Settings['connection']> {
+    return this.respond(() => {
+      const b = this.backend;
+      const problem = apiKeyProblem(apiKey);
+      if (problem) throw new MockError('invalid', problem);
+      // Simulated verify: a key containing “revoked” is refused by “Anthropic”.
+      if (/revoked/i.test(apiKey))
+        throw new MockError(
+          'forbidden',
+          'Anthropic refused this key (revoked or another account). Create a new key in the Console.',
+        );
+      // The key itself goes to the OS keychain (C18); the mock keeps only the masked hint.
+      this.db.settings.connection = {
+        mode: 'api_key',
+        apiKeyHint: maskApiKey(apiKey),
+        provider: null,
+      };
+      this.db.runtime = {
+        ...this.db.runtime,
+        ...(this.db.runtime.state === 'not_signed_in' ? { state: 'healthy', message: null } : {}),
+        checkedAt: b.now(),
+      };
+      b.addAudit({
+        agentId: null,
+        taskId: null,
+        action: `Claude API key connected (${this.db.settings.connection.apiKeyHint})`,
+        decision: 'allowed',
+        by: 'user',
+      });
+      b.changed('settings');
+      b.changed('runtime');
+      return this.db.settings.connection;
+    });
+  }
+
+  runSystemCheck(): Promise<SystemCheck> {
+    return this.respond(() => {
+      const b = this.backend;
+      const rt = this.db.runtime;
+      const conn = this.db.settings.connection;
+      const found = rt.state !== 'not_found';
+      const keyOk = !!conn.apiKeyHint && rt.state !== 'not_signed_in';
+      const canTest = found && keyOk;
+      const testOk = canTest && rt.state !== 'error';
+      const ms = 1400 + b.rng.int(0, 1200);
+      const ok = (id: string, label: string, detail: string): SystemCheckItem => ({
+        id,
+        label,
+        state: 'ok',
+        detail,
+        fix: null,
+      });
+      const items: SystemCheckItem[] = [
+        found
+          ? ok('runtime', 'Agent runtime', `Claude Agent SDK ${rt.version ?? ''} · bundled`.trim())
+          : {
+              id: 'runtime',
+              label: 'Agent runtime',
+              state: 'fail',
+              detail: 'The agent runtime is missing or damaged.',
+              fix: 'Reinstall Orqivo, then re-run the check.',
+            },
+        keyOk
+          ? ok('connection', 'Claude connection', `API key ${conn.apiKeyHint} · verified`)
+          : {
+              id: 'connection',
+              label: 'Claude connection',
+              state: 'fail',
+              detail: conn.apiKeyHint
+                ? 'Anthropic no longer accepts this key.'
+                : 'No API key connected yet.',
+              fix: conn.apiKeyHint
+                ? 'Create a new key in the Anthropic Console and paste it above.'
+                : 'Paste your API key above and click Verify.',
+            },
+        testOk
+          ? ok(
+              'test',
+              'Test prompt',
+              `1-turn test in a temporary folder · replied in ${(ms / 1000).toFixed(1)} s`,
+            )
+          : {
+              id: 'test',
+              label: 'Test prompt',
+              state: 'fail',
+              detail: canTest
+                ? 'The 1-turn test prompt got no reply.'
+                : 'Skipped until the checks above pass.',
+              fix: canTest
+                ? 'Check your internet connection and your Anthropic Console credit, then re-run.'
+                : null,
+            },
+        ok('git', 'Git', 'Git 2.47 found · checkpoint before every write, one-click revert'),
+      ];
+      if (testOk) {
+        this.db.runtime = { ...rt, lastTestMs: ms, checkedAt: b.now() };
+        b.changed('runtime');
+      }
+      return { items, ready: items.every((i) => i.state !== 'fail'), checkedAt: b.now() };
     });
   }
 

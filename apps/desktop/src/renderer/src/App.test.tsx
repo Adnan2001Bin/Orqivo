@@ -73,7 +73,7 @@ describe('App shell', () => {
     ['/marketplace', 'Marketplace'],
     ['/monitoring', 'Monitoring'],
     ['/settings/appearance', 'Settings'],
-    ['/onboarding', 'Welcome to Orqivo'],
+    ['/onboarding', 'What should your agents help with?'],
   ])('route %s renders its page', async (path, title) => {
     setup(path);
     await pageTitle(title);

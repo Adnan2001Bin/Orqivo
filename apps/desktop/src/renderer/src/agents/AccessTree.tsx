@@ -20,7 +20,8 @@ export function AccessTree({
   level,
 }: {
   workspaceId: string;
-  level: PermissionLevel;
+  /** The agent being edited; omit outside the builder (onboarding, workspaces). */
+  level?: PermissionLevel;
 }) {
   const ws = useWorkspace(workspaceId);
   const settings = useSettings();

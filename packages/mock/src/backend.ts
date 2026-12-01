@@ -30,7 +30,7 @@ import type { VirtualClock } from './clock';
 import { DB_VERSION, nextId, type MockDb } from './db';
 import { ScenarioEngine, type DecisionResult, type ScenarioGen } from './engine';
 import type { Rng } from './rng';
-import { seedDb } from './seed';
+import { seedDb, seedFirstRun } from './seed';
 import type { StorageLike } from './storage';
 
 export class MockError extends Error {
@@ -114,12 +114,13 @@ export class Backend {
     });
   }
 
-  reset(): void {
+  /** Restore the demo seed, or a brand-new install with `firstRun`. */
+  reset(firstRun = false): void {
     this.engine.cancelAll();
     for (const id of this.expiryTimers.values()) this.clock.clearTimer(id);
     this.expiryTimers.clear();
     this.queue.length = 0;
-    this.db = seedDb(this.clock.now(), this.opts.seed);
+    this.db = (firstRun ? seedFirstRun : seedDb)(this.clock.now(), this.opts.seed);
     this.scheduleExpiries();
     this.save();
     for (const e of ENTITY_KINDS) this.emit({ type: 'changed', entity: e });
@@ -261,7 +262,11 @@ export class Backend {
     const seededAt = this.db.history.at(-1)?.day ?? '';
     // live tasks finished after the seed are added to their day
     for (const t of this.db.tasks) {
-      if (!t.endedAt || t.createdAt.slice(0, 10) < seededAt || Number(t.id.slice(2)) <= 142)
+      if (
+        !t.endedAt ||
+        t.createdAt.slice(0, 10) < seededAt ||
+        Number(t.id.slice(2)) <= this.db.seedTaskMax
+      )
         continue;
       const day = perDay.find((d) => d.day === t.endedAt!.slice(0, 10)) ?? perDay.at(-1);
       if (!day) continue;
@@ -284,7 +289,7 @@ export class Backend {
     const byAgent = this.db.agents.map((a) => {
       const h = this.db.agentHistory[a.id];
       const live = this.db.tasks.filter(
-        (t) => t.agentId === a.id && Number(t.id.slice(2)) > 142 && t.endedAt,
+        (t) => t.agentId === a.id && Number(t.id.slice(2)) > this.db.seedTaskMax && t.endedAt,
       ).length;
       return {
         agentId: a.id,

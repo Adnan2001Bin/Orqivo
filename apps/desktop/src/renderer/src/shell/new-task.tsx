@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogContent, Field, Select, Textarea, toast } from '@orqivo/ui';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useAgents, useCreateTask, useWorkspaces } from '@/client';
 import { useWorkspaceScope } from './workspace-scope';
@@ -71,6 +71,19 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
       className="w-[min(560px,calc(100vw-32px))]"
     >
       <form id="new-task" onSubmit={submit} className="flex flex-col gap-3">
+        {agents.data?.length === 0 ? (
+          <p role="status" className="rounded-in border border-line bg-surface-2 p-2.5 text-xs">
+            You have no agents yet.{' '}
+            <Link to="/marketplace" onClick={onDone} className="font-semibold underline">
+              Browse templates
+            </Link>{' '}
+            to install a ready-made team, or{' '}
+            <Link to="/agents/new" onClick={onDone} className="font-semibold underline">
+              create an agent
+            </Link>
+            .
+          </p>
+        ) : null}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Agent">
             {(ids) => (

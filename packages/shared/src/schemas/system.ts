@@ -45,6 +45,10 @@ export const Settings = z.object({
   }),
   notifications: z.object({ desktop: z.boolean(), sound: z.boolean() }),
   privacy: z.object({ usageStats: z.boolean(), crashReports: z.boolean() }),
+  /** Orqivo account (mock sign-in in Phase 1, Supabase in C24). Never a Claude.ai account. */
+  account: z.object({ email: z.email().nullable() }),
+  /** First-run setup; the app sends the user to /onboarding until it's completed. */
+  onboarding: z.object({ completedAt: Timestamp.nullable() }),
 });
 export type Settings = z.infer<typeof Settings>;
 
@@ -56,8 +60,30 @@ export const SettingsPatch = z.object({
   security: Settings.shape.security.partial().optional(),
   notifications: Settings.shape.notifications.partial().optional(),
   privacy: Settings.shape.privacy.partial().optional(),
+  account: Settings.shape.account.partial().optional(),
+  onboarding: Settings.shape.onboarding.partial().optional(),
 });
 export type SettingsPatch = z.infer<typeof SettingsPatch>;
+
+/* ---------- System check (onboarding, Settings › Claude) ---------- */
+
+export const SystemCheckItem = z.object({
+  id: z.string(),
+  label: z.string(),
+  state: z.enum(['ok', 'warn', 'fail']),
+  detail: z.string(),
+  /** What the user can do about a warn/fail, in plain words. */
+  fix: z.string().nullable(),
+});
+export type SystemCheckItem = z.infer<typeof SystemCheckItem>;
+
+export const SystemCheck = z.object({
+  items: z.array(SystemCheckItem),
+  /** True when nothing failed (warnings are fine). */
+  ready: z.boolean(),
+  checkedAt: Timestamp,
+});
+export type SystemCheck = z.infer<typeof SystemCheck>;
 
 /* ---------- Claude runtime (title-bar pill) ---------- */
 

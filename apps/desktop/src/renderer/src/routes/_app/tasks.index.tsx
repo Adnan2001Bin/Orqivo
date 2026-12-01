@@ -213,7 +213,7 @@ function TasksPage() {
           actions={
             <Button variant="primary" onClick={() => openNewTask()}>
               <Plus aria-hidden />
-              New task
+              {filtering || workspaceId ? 'New task' : 'Ask an agent'}
             </Button>
           }
         />

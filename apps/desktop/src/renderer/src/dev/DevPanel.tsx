@@ -171,14 +171,21 @@ export default function DevPanel() {
           </label>
         </section>
 
-        <Button
-          variant="danger"
-          size="sm"
-          className="self-start"
-          onClick={() => setConfirmReset(true)}
-        >
-          <RotateCcw aria-hidden /> Reset data
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="danger" size="sm" onClick={() => setConfirmReset(true)}>
+            <RotateCcw aria-hidden /> Reset data
+          </Button>
+          <Button
+            size="sm"
+            title="Start over as a brand-new install: no account, key, agents, workspaces or tasks"
+            onClick={() => {
+              controls.firstRun();
+              toast.success('First run: onboarding starts');
+            }}
+          >
+            First run
+          </Button>
+        </div>
         <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
           <DialogContent
             title="Reset mock data?"

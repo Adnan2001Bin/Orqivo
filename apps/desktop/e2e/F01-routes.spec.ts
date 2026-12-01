@@ -32,7 +32,7 @@ const ROUTES: ReadonlyArray<[string, string, 'shell' | 'rail' | 'bare']> = [
   ['/settings/data', 'Settings', 'shell'],
   ['/settings/plan', 'Settings', 'shell'],
   ['/settings/advanced', 'Settings', 'shell'],
-  ['/onboarding', 'Welcome to Orqivo', 'bare'],
+  ['/onboarding', 'What should your agents help with?', 'bare'],
   ['/dev/ui', 'UI gallery', 'bare'],
   ['/dev/mock', 'Mock playground', 'bare'],
 ];

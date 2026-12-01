@@ -49,7 +49,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F01 | Every route renders without console errors | C04 | ✅ in CI (27 routes in the right frame, nav, back, not found in the shell, runtime pill, Ctrl K, axe on the shell dark/light) | `apps/desktop/e2e/F01-routes.spec.ts` |
 | F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part ✅ in CI (gallery: live restyle, persist, reset, axe × 3 themes); C04 part ✅ in CI (Settings › Appearance persists across reload + axe) | `apps/desktop/e2e/F02-theme.spec.ts` |
 | F03 | Stop all (confirm) cancels running tasks | C04, C08 | 🟨 C04 shell part ✅ in CI (button, Ctrl+Shift+., palette, Keep running); C08 adds the Session page | `apps/desktop/e2e/F03-stop-all.spec.ts` |
-| F04 | Onboarding end to end → running first session | C05 | ⬜ | |
+| F04 | Onboarding end to end → running first session | C05 | 🟨 written, not run yet (CI only): fresh install → key (invalid → error) → Build software → Full-Stack Dev Team in furniture-shop → session T-1; Read-only agents; no Claude.ai credential fields; empty states; axe per step | `apps/desktop/e2e/F04-onboarding.spec.ts` |
 | F05 | Create a task from Home → session opens and streams | C06, C08 | ✅ in CI (C06 Home part + C08 full session: conversation streams, Changes panel shows) | `apps/desktop/e2e/F05-home-task.spec.ts` |
 | F06 | Failed task → detail → retry | C06 | ✅ in CI (S3 → Why it failed → grant write → Retry → Running → Completed; axe on Tasks + drawer; CSV export) | `apps/desktop/e2e/F06-task-retry.spec.ts` |
 | F07 | Create / edit / delete an agent | C07 | ✅ in CI (create/edit/delete, protected paths locked, sandbox test panel, axe on table + builder tabs) | `apps/desktop/e2e/F07-agents.spec.ts` |

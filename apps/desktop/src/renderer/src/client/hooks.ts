@@ -2,6 +2,7 @@
 // command. Mutations that users expect to feel instant update the cache optimistically and roll
 // back on error; the client's `changed` events then bring the real data.
 import type {
+  AddWorkspaceInput,
   AgentInput,
   AgentTestInput,
   Approval,
@@ -342,6 +343,32 @@ export const useDeleteMemory = () => {
       ]),
     onError: (_e, _v, rollback) => rollback?.(),
   });
+};
+
+/** One level of the folder picker. Not cached as an entity: folders don't emit `changed`. */
+export const useFolderListing = (path: string | null, enabled = true) => {
+  const c = useClient();
+  return useQuery({
+    queryKey: ['folders', path ?? '~'] as const,
+    queryFn: () => c.browseFolders(path ?? undefined),
+    enabled,
+    staleTime: 60_000,
+  });
+};
+
+export const useAddWorkspace = () => {
+  const c = useClient();
+  return useMutation({ mutationFn: (input: AddWorkspaceInput) => c.addWorkspace(input) });
+};
+
+export const useConnectApiKey = () => {
+  const c = useClient();
+  return useMutation({ mutationFn: (apiKey: string) => c.connectApiKey(apiKey) });
+};
+
+export const useRunSystemCheck = () => {
+  const c = useClient();
+  return useMutation({ mutationFn: () => c.runSystemCheck() });
 };
 
 export const useInstallTemplate = () => {

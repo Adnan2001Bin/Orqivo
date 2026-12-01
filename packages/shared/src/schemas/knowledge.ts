@@ -112,5 +112,10 @@ export const InstallTemplateInput = z.object({
   workspaceId: Id,
   /** Agent keys to install; all when omitted. */
   agentKeys: z.array(z.string()).optional(),
+  /**
+   * Level per agent key, as the user confirmed it before install. Agents not listed get the
+   * template's suggestion (the marketplace shows it); onboarding sends every key, Read-only first.
+   */
+  permissionLevels: z.record(z.string(), PermissionLevel).optional(),
 });
 export type InstallTemplateInput = z.infer<typeof InstallTemplateInput>;

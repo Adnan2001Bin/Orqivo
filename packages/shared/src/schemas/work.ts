@@ -36,6 +36,23 @@ export const Workspace = z.object({
 });
 export type Workspace = z.infer<typeof Workspace>;
 
+/** Add a local folder as a workspace. Folders start at Read (nothing is granted silently). */
+export const AddWorkspaceInput = z.object({
+  rootPath: z.string().min(1),
+  /** Defaults to the folder name. */
+  name: z.string().min(1).max(60).optional(),
+});
+export type AddWorkspaceInput = z.infer<typeof AddWorkspaceInput>;
+
+/** One level of the folder picker (the native dialog does this in the real app). */
+export const FolderListing = z.object({
+  path: z.string(),
+  /** Null at the top (the user's home). */
+  parent: z.string().nullable(),
+  entries: z.array(z.object({ name: z.string(), path: z.string(), hasChildren: z.boolean() })),
+});
+export type FolderListing = z.infer<typeof FolderListing>;
+
 /* ---------- Agents ---------- */
 
 /** What an agent is doing right now (derived from its latest task). */

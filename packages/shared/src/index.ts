@@ -11,4 +11,5 @@ export * from './schemas/knowledge';
 export * from './schemas/system';
 export * from './entitlements';
 export * from './policy';
+export * from './connection';
 export * from './client';
