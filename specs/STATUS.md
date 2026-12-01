@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-12-01 by Claude (C09 CI green, waiting for owner review)_
+_Last updated: 2026-12-01 by Claude (C09 done)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C09** 🔁 CI green on `c09-inbox-approvals`; waiting for owner review → merge |
-| Next | C05, C10, C11, C13 (all unblocked); C12 after C09 |
+| In progress | Nothing. C09 ✅ (owner approved, CI green, merged into `main`) |
+| Next | C05, C10, C11, C12, C13 are all unblocked (C12 needed C08 + C09) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `main` has C00–C04 + C06–C08. C09 on `c09-inbox-approvals` (pushed, CI green). |
+| Branch / repo | `main` has C00–C04 + C06–C09 (fast-forward from `c09-inbox-approvals`). |
 
 ## Done before tracking started
 
@@ -44,10 +44,10 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 | C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ✅ Done | C04 | F05 F06 | 2026-11-30 | Owner approved; merged into `main`. Session page is a stub until C08 |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ✅ Done | C04 | F07 | 2026-12-01 | Playwriter pass in Brave + CI green; owner OK'd merge. Merged into `main` |
 | C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ✅ Done | C06, C07 | F08 F09 F10 F05 | 2026-12-01 | Owner approved; CI green; merged into `main` |
-| C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | 🔁 Needs owner review | C08 | F11 F12 | 2026-12-01 | CI green ([run 46644434195](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46644434195)). Owner: try the Inbox, confirm R = open session, approve → merge |
+| C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | ✅ Done | C08 | F11 F12 | 2026-12-01 | Owner approved (R = open session); CI green ([run 46645802991](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46645802991)); merged into `main` |
 | C10 | [Workspaces & memory](phase-1-frontend/C10-workspaces-memory.md) | ⬜ Todo | C04 | F13 F14 | — |  |
 | C11 | [Integrations & marketplace](phase-1-frontend/C11-integrations-marketplace.md) | ⬜ Todo | C07 | F15 F16 | — |  |
-| C12 | [Workflows (builder + runs on the mock engine)](phase-1-frontend/C12-workflows-ui.md) | ⬜ Todo | C08, C09 | F17 | — |  |
+| C12 | [Workflows (builder + runs on the mock engine)](phase-1-frontend/C12-workflows-ui.md) | 👉 Next | C08, C09 | F17 | — |  |
 | C13 | [Monitoring dashboard & settings pages](phase-1-frontend/C13-monitoring-settings.md) | ⬜ Todo | C04 | F18 F19 | — |  |
 | C14 | [Prototype polish, feature tour & owner review (M1)](phase-1-frontend/C14-prototype-review.md) | ⬜ Todo | C05, C06, C07, C08, C09, C10, C11, C12, C13 | F20 F21 | — |  |
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-12-01 | C09 | Owner approved (accepts R = open session). CI green ([run 46645802991](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46645802991)). C09 ✅; `c09-inbox-approvals` fast-forward merged into `main` and pushed. | C05 / C10 / C11 / C12 / C13 when the owner says |
 | 2026-12-01 | C09 | Second Playwriter pass (owner asked) on the current branch: D note focus, auto-advance guard, S → rule, R → session, dark mode, expiry via Skip ahead all OK; no app console errors; storage restored. Fixed `?filter=all` in Inbox URLs. Still 🔁 | Owner: try the Inbox, answer R-key question, approve → merge |
 | 2026-12-01 | C09 | Owner said push. Run 1: auto-advance race (real bug, fixed), diff “+” line contrast in light mode (fixed for the Inbox and the session), F12 dev-panel timing (test). Run 2: lost first key after D (real bug: note now autofocuses). Run 3 green ([run 46644434195](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46644434195): 67 E2E + 3 visual); one retry in the existing F06 drawer axe check, noted for C14. C09 🔁 | Owner: try the Inbox, answer R-key question, approve → merge |
 | 2026-12-01 | C09 | Built the unified Inbox (`/inbox`, `/inbox/$itemId`): list (needs-you first, filters with counts) + detail (why, policy chips, diff tabs / command / message preview, risk), Approve / Deny with note / Always allow → rule, keys A/D/S/R + J/K, auto-deny countdown on the mock clock, questions answered in place, failures with Retry, reports. Toast + OS notification when an agent starts waiting. Shared `rulePatternFor`/`ruleLabel`, `useBackendNow`. 265 unit + 20 guardrails pass; lint/format/typecheck/build clean. F11/F12 E2E written (CI only, not pushed); F01 `/inbox/A-1` expects h1 “Inbox”. Playwriter pass in Brave OK, storage restored. C09 🟨 | Owner: OK to push → CI → review |
