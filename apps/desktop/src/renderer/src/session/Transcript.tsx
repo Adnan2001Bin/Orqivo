@@ -29,8 +29,9 @@ export function DiffView({ diff, label }: { diff: string; label: string }) {
           key={i}
           className={cn(
             'whitespace-pre px-3',
-            l.startsWith('+') && 'bg-ok/10 text-ok-ink',
-            l.startsWith('-') && 'bg-bad/10 text-bad-ink',
+            // text stays ink (AA on the tint); the +/− prefix and tint carry the meaning
+            l.startsWith('+') && 'bg-ok/12 text-ink',
+            l.startsWith('-') && 'bg-bad/12 text-ink',
           )}
         >
           {l || ' '}

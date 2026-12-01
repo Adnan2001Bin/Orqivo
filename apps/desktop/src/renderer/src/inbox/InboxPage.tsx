@@ -270,6 +270,8 @@ export function InboxPage({ itemId, filter }: { itemId: string | null; filter: I
                 names={names}
                 actionsRef={actionsRef}
                 onDecided={() => {
+                  // only move on if the user is still looking at the item they decided
+                  if (state.current.selected?.id !== selected.id) return;
                   const next = nextItemId(items, selected.id);
                   if (next && all.find((x) => x.id === next)?.open) go(next, true);
                 }}

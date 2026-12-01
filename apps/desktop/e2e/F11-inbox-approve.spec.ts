@@ -21,6 +21,8 @@ test('F11 approve in the Inbox → the session resumes and finishes', async ({ p
   await approval.click();
   await expect(details.getByLabel('Diff of src/checkout/Checkout.tsx')).toBeVisible();
   await details.getByRole('button', { name: /^Approve/ }).click();
+  // the Inbox moves on to the next open item; wait for that before going back
+  await expect(details.getByRole('heading', { level: 2 })).not.toContainText('add a test');
 
   // the session resumed and finished with its report (navigate in-app: a reload ends live runs)
   await approval.click();
@@ -49,6 +51,7 @@ test('F11 Always allow creates a rule; keyboard triage works', async ({ page }) 
   await page.keyboard.press('d');
   await page.keyboard.type('Not this week');
   await details.getByRole('button', { name: 'Deny with note' }).click();
+  await expect(details.getByRole('heading', { level: 2, name: /Delete 14 files/ })).toBeVisible();
   await page
     .getByRole('navigation', { name: 'Inbox items' })
     .getByRole('link', { name: /Post message/ })

@@ -7,8 +7,12 @@ test('F12 approval timeout auto-denies', async ({ page }) => {
   const details = page.getByRole('region', { name: 'Details' });
   await expect(details.getByTestId('countdown')).toHaveText(/^2[23]h \d+m$/);
 
-  await page.keyboard.press('Control+Shift+D');
   const panel = page.getByRole('complementary', { name: 'Dev panel' });
+  // the panel is lazy-loaded: press again until its shortcut listener is there
+  await expect(async () => {
+    if (!(await panel.isVisible())) await page.keyboard.press('Control+Shift+D');
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
   const skip = panel.getByRole('button', { name: 'Skip ahead' });
   // each click jumps to the next timer; A-4 (23h) expires before the other seeded approvals (24h)
   for (let i = 0; i < 10; i++) {
