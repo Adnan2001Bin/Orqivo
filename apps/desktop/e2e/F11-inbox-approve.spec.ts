@@ -49,6 +49,7 @@ test('F11 Always allow creates a rule; keyboard triage works', async ({ page }) 
   await page.goto(`/inbox/A-3${Q.replace('&reset=1', '')}`);
   await expect(details.getByRole('heading', { level: 2, name: /Post message/ })).toBeVisible();
   await page.keyboard.press('d');
+  await expect(details.getByLabel('Tell the agent why (optional)')).toBeFocused();
   await page.keyboard.type('Not this week');
   await details.getByRole('button', { name: 'Deny with note' }).click();
   await expect(details.getByRole('heading', { level: 2, name: /Delete 14 files/ })).toBeVisible();

@@ -16,7 +16,7 @@ import {
 } from '@orqivo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Check, ExternalLink, RotateCcw, ShieldCheck, Timer, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import {
   useBackendNow,
   useDecideApproval,
@@ -119,7 +119,6 @@ export function ApprovalDetail({
   const now = useBackendNow(1000);
   const [denying, setDenying] = useState(false);
   const [note, setNote] = useState('');
-  const noteRef = useRef<HTMLTextAreaElement>(null);
   const pending = a.status === 'pending';
   const pattern = rulePatternFor(a);
   const rule = rules.data?.find((r) => r.sourceApprovalId === a.id);
@@ -157,10 +156,7 @@ export function ApprovalDetail({
     actionsRef.current = pending
       ? {
           approve: () => send('approve'),
-          deny: () => {
-            setDenying(true);
-            setTimeout(() => noteRef.current?.focus(), 0);
-          },
+          deny: () => setDenying(true),
           always: () => send('always_allow'),
         }
       : null;
@@ -208,8 +204,9 @@ export function ApprovalDetail({
             <label className="flex flex-col gap-1 text-xs font-semibold">
               Tell the agent why (optional)
               <Textarea
-                ref={noteRef}
                 rows={2}
+                // focused as it opens, so keys typed right after D land in the note
+                autoFocus
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 onKeyDown={(e) => {
