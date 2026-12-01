@@ -60,7 +60,7 @@ test.describe('F04 onboarding', () => {
     await expect(preview.getByRole('heading', { level: 2 })).toHaveText('Research Desk');
     await page.getByText('Build software').click();
     await expect(preview.getByRole('heading', { level: 2 })).toHaveText('Full-Stack Dev Team');
-    await expect(preview.getByText('Read-only')).toHaveCount(4);
+    await expect(preview.getByText('Read-only', { exact: true })).toHaveCount(4);
     expect(await seriousViolations(page)).toEqual([]);
     await page.getByRole('button', { name: 'Continue' }).click();
 
@@ -83,7 +83,7 @@ test.describe('F04 onboarding', () => {
     await expect(page.getByRole('combobox', { name: 'Permission for Dev Assistant' })).toHaveText(
       /Read-only/,
     );
-    await page.getByRole('button', { name: 'furniture-shop' }).click();
+    await page.getByRole('button', { name: 'furniture-shop', exact: true }).click();
     await page.getByRole('button', { name: 'Use this folder' }).click();
     const access = page.getByRole('list', { name: 'Folder access in furniture-shop' });
     await expect(access.getByText('None · protected')).toBeVisible();
@@ -100,7 +100,7 @@ test.describe('F04 onboarding', () => {
     await page.goto('/agents');
     const table = page.getByRole('table', { name: 'Agents' });
     await expect(table.getByRole('row')).toHaveCount(5);
-    await expect(table.getByText('Read-only')).toHaveCount(4);
+    await expect(table.getByText('Read-only', { exact: true })).toHaveCount(4);
     expect(errors).toEqual([]);
   });
 
@@ -125,7 +125,7 @@ test.describe('F04 onboarding', () => {
     await page.goto('/workspaces');
     await page.getByRole('button', { name: 'Add folder' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add folder' });
-    await dialog.getByRole('button', { name: 'blog' }).click();
+    await dialog.getByRole('button', { name: 'blog', exact: true }).click();
     await dialog.getByRole('button', { name: 'Add folder' }).click();
     await expect(page.getByText('blog added')).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
