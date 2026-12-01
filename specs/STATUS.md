@@ -4,15 +4,15 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-12-01 by Claude (C05 in progress)_
+_Last updated: 2026-12-01 by Claude (C05 needs owner review)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C05** Onboarding on `c05-onboarding`: built, unit + RTL green locally, pushed for CI (F04) |
-| Next | C05: CI green → owner tries `/?fresh=1` → approve → merge. Then C10, C11, C12, C13 (all unblocked) |
+| In progress | **C05** Onboarding 🔁 on `c05-onboarding`: CI green ([run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307)), waiting for owner review |
+| Next | Owner tries `/?fresh=1` → approve C05 → merge. Then C10, C11, C12, C13 (all unblocked) |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
 | Branch / repo | `main` has C00–C04 + C06–C09. C05 is on `c05-onboarding` (pushed). |
@@ -40,7 +40,7 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 | ID | Chunk | Status | Depends | Tests | Updated | Next action / notes |
 |---|---|---|---|---|---|---|
 | C04 | [App shell, navigation, command palette & settings frame](phase-1-frontend/C04-app-shell.md) | ✅ Done | C02, C03 | F01 F02 F03 | 2026-11-30 | CI green; owner approved. Merged into `main` |
-| C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | 🟨 In progress | C04 | F04 | 2026-12-01 | Built; 290 unit + 20 guardrails pass locally. F04 written (CI only). Owner confirmed Read-only on install (+ “Use template suggestions” button added) and the generic first run (S1 variant moved to C14). Pushed; CI → owner review |
+| C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | 🔁 Needs owner review | C04 | F04 | 2026-12-01 | CI green ([run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307): 70 E2E + 3 visual). Read-only on install + “Use template suggestions” (owner). Owner: try `/?fresh=1`, approve → merge |
 | C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ✅ Done | C04 | F05 F06 | 2026-11-30 | Owner approved; merged into `main`. Session page is a stub until C08 |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ✅ Done | C04 | F07 | 2026-12-01 | Playwriter pass in Brave + CI green; owner OK'd merge. Merged into `main` |
 | C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ✅ Done | C06, C07 | F08 F09 F10 F05 | 2026-12-01 | Owner approved; CI green; merged into `main` |
@@ -113,8 +113,8 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 292 passing locally on `c05-onboarding` (ui 71, shared 27, mock 46, desktop 148) + 20 repo guardrail checks. Last CI-green run: 265 on `c09-inbox-approvals` |
-| E2E flows (Playwright) | F04 written on `c05-onboarding`, not run yet (CI only); the F01 `/onboarding` row now expects h1 “What should your agents help with?”. F11 ✅, F12 ✅ in CI on `c09-inbox-approvals` (67 E2E + 3 visual, [run 46644434195](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46644434195)). F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). F05 Home part ✅ + F06 ✅ in CI on `c06-home-tasks` (56 E2E + 3 visual, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)). F05 ✅, F08 ✅, F09 ✅, F10 ✅ in CI on `c08-agent-session` (64 E2E + 3 visual, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626)). F07 ✅ in CI on `c07-agents-builder` (59 E2E + 3 visual, [run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418)). F01 rows now expect h1 “T-142” (session) and “Dev Assistant” (edit agent). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Unit (Vitest) | 292 passing (ui 71, shared 27, mock 46, desktop 148) + 20 repo guardrail checks, green in CI on `c05-onboarding` |
+| E2E flows (Playwright) | F04 ✅ in CI on `c05-onboarding` (70 E2E + 3 visual, [run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307)); the F01 `/onboarding` row now expects h1 “What should your agents help with?”. F11 ✅, F12 ✅ in CI on `c09-inbox-approvals` (67 E2E + 3 visual, [run 46644434195](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46644434195)). F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). F05 Home part ✅ + F06 ✅ in CI on `c06-home-tasks` (56 E2E + 3 visual, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)). F05 ✅, F08 ✅, F09 ✅, F10 ✅ in CI on `c08-agent-session` (64 E2E + 3 visual, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626)). F07 ✅ in CI on `c07-agents-builder` (59 E2E + 3 visual, [run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418)). F01 rows now expect h1 “T-142” (session) and “Dev Assistant” (edit agent). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
 | CI | GitHub Actions green on `c08-agent-session` ([run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626): 64 E2E + 3 visual), now on `main`. E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-12-01 | C05 | CI: run 1 F04 locators too loose (fixed, exact); run 2 axe caught a toast mid-animation (F04 now checks the empty state + dialog before any toast; tokens pass AA in unit tests); run 3 green ([run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307): 70 E2E + 3 visual). F06 drawer axe flaked once (known, C14). C05 🔁 | Owner: try `/?fresh=1`, approve → merge |
 | 2026-12-01 | C05 | Owner decisions: keep Read-only on install, and add **Use template suggestions** to the review step (raises the suggested agents in one click, shown in the review, Back to Read-only undoes it); generic first run OK, with the S1-variant first task added to C14 Progress. Fixed a racy session-title match in the RTL tests. 292 unit + 20 guardrails pass locally; lint/format/typecheck/build clean. Pushed `c05-onboarding` for CI (F04). C05 🟨 | CI → owner tries `/?fresh=1` → approve → merge |
 | 2026-12-01 | C05 | Built template-first onboarding on `c05-onboarding`: 4 steps (mock account; Connect Claude with API key verify, subscription tokens refused, Claude Code card disabled, system check with fix-it states; six goals + team preview; folder tree → workspace, folder access, per-agent levels Read-only by default, first task) → session `T-1`. App pages redirect to onboarding until it's done; `?fresh=1` / dev panel First run. Contract: `connectApiKey`, `runSystemCheck`, `browseFolders`, `addWorkspace`, `installTemplate.permissionLevels`, settings `account` + `onboarding`; mock DB v3. Empty states on Agents, Tasks, Workspaces (Add folder). The RTL test found a real bug (verifying the key jumped to step 3); fixed by pinning the step in the URL. 290 unit + 20 guardrails; lint/format/typecheck/build clean. F04 E2E written (CI only). No Playwriter pass yet. C05 🟨 | Owner: OK to push → CI → try `/?fresh=1` → review |
 | 2026-12-01 | C09 | Owner approved (accepts R = open session). CI green ([run 46645802991](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46645802991)). C09 ✅; `c09-inbox-approvals` fast-forward merged into `main` and pushed. | C05 / C10 / C11 / C12 / C13 when the owner says |
