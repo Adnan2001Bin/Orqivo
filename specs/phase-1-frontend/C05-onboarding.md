@@ -46,10 +46,10 @@ Onboarding is where the Claude-connection rules become visible: API key by defau
 - [x] Folder picker mock + permissions review
 - [x] Install team & start → first task → session
 - [x] First-run empty states
-- [x] Tests (unit + RTL pass locally; F04 E2E written, runs in CI only, not pushed yet)
+- [x] Tests (unit + RTL; F04 E2E green in CI)
 
 ## Done when
-- [ ] **F04**: E2E picks “Build software”, installs the Full-Stack Dev Team into a folder and lands in a running session. (Written; waits for CI.)
+- [x] **F04**: E2E picks “Build software”, installs the Full-Stack Dev Team into a folder and lands in a running session. (Green in CI, [run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307).)
 - [x] An invalid key shows an inline error; the team preview changes with the chosen goal; permissions default to Read-only. (RTL)
 - [x] No screen asks for a Claude.ai email or password. (RTL checks every step; F04 too)
 
@@ -68,3 +68,5 @@ Onboarding is where the Claude-connection rules become visible: API key by defau
   - **Generic first run: OK for C05 (owner).** The S1-style first task moved to C14 as a Progress item: a workspace-agnostic S1 variant (question → approval → file change) on the folder the user picked.
   - Test fix: the session h1 is “T-1 · <title>”; the tests matched “T-1” exactly and only passed when they caught the heading before the title loaded (same race as C06). They now match `/^T-1 · /`.
   - **Next step**: CI on `c05-onboarding` (pushed with the owner's OK) → owner tries `/?fresh=1` → approve → merge.
+- 2026-12-01 (Claude, CI): pushed `c05-onboarding`. Run 1: F04 locators too loose (“Read-only” also matched the preview sentence; “blog” / “furniture-shop” also matched the “Show folders in …” toggles); made exact. Run 2: main F04 flow green; the empty-states test's axe check ran while a toast was animating in over a stacked one (mid-opacity → color-contrast on the toast description). The same token pair passes AA in the ui unit tests, so F04 now runs axe on the Workspaces empty state and the open Add folder dialog, before any toast. Run 3 green ([run 46654567307](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46654567307): 70 E2E + 3 visual). The known flaky F06 drawer axe check passed on retry in run 1 (already noted for C14). C05 🔁.
+  - **Next step**: owner tries `/?fresh=1` (or dev panel › First run) → approve → fast-forward merge into `main`.
