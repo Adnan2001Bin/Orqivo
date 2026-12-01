@@ -42,12 +42,12 @@ This is the product’s heart; it must feel trustworthy and alive.
 - [x] Changes panel + revert
 - [x] Chat / Terminal / Split
 - [x] Cancel / retry / parallel
-- [x] Tests (unit + component pass locally; F08/F09/F10 E2E written, wait for CI)
+- [x] Tests (unit + component + F05/F08/F09/F10 E2E, green in CI)
 
 ## Done when
-- [ ] **F08**: S1 asks a question → picking option 1 continues the run. *(component test passes; Playwright in CI pending)*
-- [ ] **F09**: approval → Approve → file appears in Changes → Revert removes it. *(component test passes; CI pending)*
-- [ ] **F10**: Deny with note → agent adapts; Stop → Cancelled; Retry → new run. *(component tests pass; CI pending)*
+- [x] **F08**: S1 asks a question → picking option 1 continues the run. *(green in CI, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626))*
+- [x] **F09**: approval → Approve → file appears in Changes → Revert removes it. *(green in CI, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626))*
+- [x] **F10**: Deny with note → agent adapts; Stop → Cancelled; Retry → new run. *(green in CI, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626))*
 - [x] Two sessions run in parallel; switching keeps both streams intact. *(component test)*
 
 ## Handoff notes
@@ -58,3 +58,4 @@ This is the product’s heart; it must feel trustworthy and alive.
   - **Gotchas:** the stream stays pinned to the bottom via a ResizeObserver (approval cards load after their event); only real user scrolling unpins it (wheel/touch/scroll keys/scrollbar), since Playwright and focus scroll by code. “Done today” uses the real clock, so in RTL tests (virtual clock on 30 Nov) finished sessions drop out of the list. Cards re-mount when they change group, so tests must re-query.
   - **Playwriter pass (owner's Brave):** S1 question → approve → 3 files → revert one, deny-with-note path, retry, Split view, no console errors; localStorage backed up and restored exactly; tabs closed.
   - **Next step:** owner OK to push → CI runs F05/F08/F09/F10 → fix → owner review → ✅. Ideas for C14: breadcrumb shows only the id; Stop for a run at instant speed isn't reachable (fine).
+- 2026-12-01 (session 1, end): owner approved. First CI run failed only axe `color-contrast` in the session (green/red result text on the grey tool chips; ghost “Something else…” on the tinted question card): result text is now `text-ink` with colored icons, the button is secondary. CI green ([run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626): 64 E2E + 3 visual). C08 ✅, merged into `main`.

@@ -50,12 +50,12 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F02 | Theme: style / mode / accent / overrides change and persist | C02, C04 | 🟨 C02 part ✅ in CI (gallery: live restyle, persist, reset, axe × 3 themes); C04 part ✅ in CI (Settings › Appearance persists across reload + axe) | `apps/desktop/e2e/F02-theme.spec.ts` |
 | F03 | Stop all (confirm) cancels running tasks | C04, C08 | 🟨 C04 shell part ✅ in CI (button, Ctrl+Shift+., palette, Keep running); C08 adds the Session page | `apps/desktop/e2e/F03-stop-all.spec.ts` |
 | F04 | Onboarding end to end → running first session | C05 | ⬜ | |
-| F05 | Create a task from Home → session opens and streams | C06, C08 | 🟨 C06 Home part ✅ in CI (composer Enter → session log streams; KPI link filters Tasks; live feed during S2; axe on Home dark/light). C08 adds the full session | `apps/desktop/e2e/F05-home-task.spec.ts` |
+| F05 | Create a task from Home → session opens and streams | C06, C08 | ✅ in CI (C06 Home part + C08 full session: conversation streams, Changes panel shows) | `apps/desktop/e2e/F05-home-task.spec.ts` |
 | F06 | Failed task → detail → retry | C06 | ✅ in CI (S3 → Why it failed → grant write → Retry → Running → Completed; axe on Tasks + drawer; CSV export) | `apps/desktop/e2e/F06-task-retry.spec.ts` |
 | F07 | Create / edit / delete an agent | C07 | ✅ in CI (create/edit/delete, protected paths locked, sandbox test panel, axe on table + builder tabs) | `apps/desktop/e2e/F07-agents.spec.ts` |
-| F08 | Session: answer an agent question | C08 | 🟨 written; component test passes, CI pending | `apps/desktop/e2e/F08-question.spec.ts` |
-| F09 | Session: approve an edit → change listed → revert | C08 | 🟨 written; component test passes, CI pending | `apps/desktop/e2e/F09-approve-and-revert.spec.ts` |
-| F10 | Session: deny with note; cancel; retry | C08 | 🟨 written; component tests pass, CI pending | `apps/desktop/e2e/F10-deny-cancel-retry.spec.ts` |
+| F08 | Session: answer an agent question | C08 | ✅ in CI | `apps/desktop/e2e/F08-question.spec.ts` |
+| F09 | Session: approve an edit → change listed → revert | C08 | ✅ in CI | `apps/desktop/e2e/F09-approve-and-revert.spec.ts` |
+| F10 | Session: deny with note; cancel; retry | C08 | ✅ in CI | `apps/desktop/e2e/F10-deny-cancel-retry.spec.ts` |
 | F11 | Inbox: approve resumes the session; always-allow creates a rule | C09 | ⬜ | |
 | F12 | Approval timeout auto-denies | C09 | ⬜ | |
 | F13 | Workspace folder access edit is reflected in the builder | C10 | ⬜ | |

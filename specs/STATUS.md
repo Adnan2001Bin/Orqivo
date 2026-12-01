@@ -4,18 +4,18 @@
 >
 > Legend: ⬜ Todo · 👉 Next · 🟨 In progress · 🔁 Needs owner review · ✅ Done · ⛔ Blocked
 
-_Last updated: 2026-12-01 by Claude (C08 in progress)_
+_Last updated: 2026-12-01 by Claude (C08 done)_
 
 ## Snapshot
 
 | | |
 |---|---|
 | Current phase | Phase 1 · Frontend prototype |
-| In progress | **C08** Agent session 🟨 on `c08-agent-session`: all Progress items built, 240 unit + 20 guardrails pass, Playwriter pass done; not pushed (F08–F10 E2E wait for CI) |
-| Next | **C08** Agent session (deps C06 ✅ C07 ✅). C05, C10, C11, C13 are also unblocked |
+| In progress | Nothing. C08 ✅ (owner approved, CI green, merged into `main`) |
+| Next | **C09** Inbox, approvals & notifications (deps C08 ✅). C05, C10, C11, C13 are also unblocked |
 | Next milestone | **M1** Clickable prototype on mock data (end of Phase 1, chunk C14) |
 | Blocked | C32 (mode C) waits on O1 |
-| Branch / repo | `main` has C00–C04 + C06 + C07 (fast-forward from `c07-agents-builder`). |
+| Branch / repo | `main` has C00–C04 + C06–C08 (fast-forward from `c08-agent-session`). |
 
 ## Done before tracking started
 
@@ -43,8 +43,8 @@ The real desktop UI, clickable end to end, on mock data with simulated behaviour
 | C05 | [Onboarding (template-first) & first-run empty states](phase-1-frontend/C05-onboarding.md) | 👉 Next | C04 | F04 | — |  |
 | C06 | [Home (control center) & Tasks](phase-1-frontend/C06-home-tasks.md) | ✅ Done | C04 | F05 F06 | 2026-11-30 | Owner approved; merged into `main`. Session page is a stub until C08 |
 | C07 | [Agents (dense table) & agent builder](phase-1-frontend/C07-agents-builder.md) | ✅ Done | C04 | F07 | 2026-12-01 | Playwriter pass in Brave + CI green; owner OK'd merge. Merged into `main` |
-| C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | 🟨 In progress | C06, C07 | F08 F09 F10 F05 | 2026-12-01 | Built + Playwriter pass; next: push (owner OK) → CI → review |
-| C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | ⬜ Todo | C08 | F11 F12 | — |  |
+| C08 | [Agent session (the core experience)](phase-1-frontend/C08-agent-session.md) | ✅ Done | C06, C07 | F08 F09 F10 F05 | 2026-12-01 | Owner approved; CI green; merged into `main` |
+| C09 | [Inbox, approvals & notifications](phase-1-frontend/C09-inbox-approvals.md) | 👉 Next | C08 | F11 F12 | — |  |
 | C10 | [Workspaces & memory](phase-1-frontend/C10-workspaces-memory.md) | ⬜ Todo | C04 | F13 F14 | — |  |
 | C11 | [Integrations & marketplace](phase-1-frontend/C11-integrations-marketplace.md) | ⬜ Todo | C07 | F15 F16 | — |  |
 | C12 | [Workflows (builder + runs on the mock engine)](phase-1-frontend/C12-workflows-ui.md) | ⬜ Todo | C08, C09 | F17 | — |  |
@@ -113,11 +113,11 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Layer | Status |
 |---|---|
-| Unit (Vitest) | 240 passing locally on `c08-agent-session` (ui 71, shared 19, mock 38, desktop 112) + 20 repo guardrail checks. CI last green on `c07-agents-builder` (222) |
-| E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). F05 Home part ✅ + F06 ✅ in CI on `c06-home-tasks` (56 E2E + 3 visual, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)). F07 ✅ in CI on `c07-agents-builder` (59 E2E + 3 visual, [run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418)). F01 rows now expect h1 “T-142” (session) and “Dev Assistant” (edit agent). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
+| Unit (Vitest) | 240 passing (ui 71, shared 19, mock 38, desktop 112) + 20 repo guardrail checks, green in CI on `c08-agent-session` |
+| E2E flows (Playwright) | F00 ✅, F01 ✅, F02 ✅ (C02 + C04 parts), F03 shell part ✅: 48 E2E tests pass in CI on `c04-app-shell`; F20 C02 part ✅ (3 visual). F05 Home part ✅ + F06 ✅ in CI on `c06-home-tasks` (56 E2E + 3 visual, [run 46429977262](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46429977262)). F05 ✅, F08 ✅, F09 ✅, F10 ✅ in CI on `c08-agent-session` (64 E2E + 3 visual, [run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626)). F07 ✅ in CI on `c07-agents-builder` (59 E2E + 3 visual, [run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418)). F01 rows now expect h1 “T-142” (session) and “Dev Assistant” (edit agent). The list is in [TESTING.md](TESTING.md#e2e-flow-tracker) |
 | Visual baselines | 3: `/dev/ui` gallery × Phoenix dark, Phoenix light, Classic dark (made in CI, reviewed, committed) |
 | Accessibility (axe) | No serious/critical violations: F00 Home in the shell (light + dark), F01 shell (dark + light), Settings › Appearance and the `/dev/ui` gallery (Phoenix dark, Phoenix light, Classic dark). Unit tests check palette text contrast ≥ 4.5 |
-| CI | GitHub Actions green on `c07-agents-builder` ([run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418): 59 E2E + 3 visual), now on `main`. E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
+| CI | GitHub Actions green on `c08-agent-session` ([run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626): 64 E2E + 3 visual), now on `main`. E2E + visual run in CI only (owner's choice, Windows account-lockout risk) |
 
 ## Blockers & waiting on owner
 
@@ -129,6 +129,7 @@ Billing and the paid feature set, switched on through can(feature).
 
 | Date | Chunk | What happened | Next |
 |---|---|---|---|
+| 2026-12-01 | C08 | Owner approved and OK'd the push. First CI run: 63/64, axe color-contrast in the session (tool-chip result text, “Something else…” button); fixed. CI green ([run 46639372626](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46639372626): 64 E2E + 3 visual). C08 ✅; `c08-agent-session` fast-forward merged into `main` and pushed. | C09 |
 | 2026-12-01 | C08 | Built the full agent session: 3 panes (rich session list, conversation, changes), plan bar, tool calls, question card, inline approval with diffs + deny note + always allow, report, Chat/Terminal/Split, Stop/Retry, composer (suggestions, mode select, mic mock), changes panel (diffs, per-file revert, revert all, mock commit/PR). Contract: `plan` event, `diff` on `file.changed`. Fixed `?scenario=` double start in dev. 240 unit + 20 guardrails pass; F05 updated, F08/F09/F10 E2E written (CI only, not pushed). Playwriter pass in Brave: S1 answer → approve → revert, deny path, retry, split; no console errors; storage restored. C08 🟨 | Owner: OK to push → CI → review |
 | 2026-12-01 | C07 | Playwriter pass in the owner's Brave: table, create/edit/reload, access tree, sandbox test, delete, light + dark, no console errors (storage restored). Polished header/team wrapping, test-panel blocked row, tab bar. CI green ([run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418): 59 E2E + 3 visual). Owner OK'd: C07 ✅, `c07-agents-builder` fast-forward merged into `main` and pushed. | C08 |
 | 2026-11-30 | C07 | Built the Agents page (dense table: sort, filters, teams panel, row menu with Delete confirm) and the builder (7 tabs, folder access tree with locked protected paths, permission levels with §7 rules, always-ask switches locked by level, command allowlist that refuses blocked commands, memory scopes, triggers, read-only sandbox test panel). Contract: `askBefore`, `memoryScopes`, `testAgent`, `isProtectedPath`; mock DB v2; protected paths can't be granted. 222 unit + 20 guardrails pass; lint/format/typecheck/build clean. F07 E2E written (CI only, not pushed); F01 edit-agent row now expects h1 “Dev Assistant”. No Playwriter pass yet. C07 🟨 | Owner: OK to push → CI → review |
