@@ -189,7 +189,7 @@ function BuilderForm({
           onValueChange={(v) => onTabChange(v as BuilderTab)}
           className="flex min-w-0 flex-col gap-3"
         >
-          <TabsList aria-label="Agent settings" className="overflow-x-auto">
+          <TabsList aria-label="Agent settings" className="flex-wrap">
             {BUILDER_TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value}>
                 {t.label}

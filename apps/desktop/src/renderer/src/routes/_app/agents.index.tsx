@@ -320,7 +320,7 @@ function AgentsPage() {
                           type="button"
                           onClick={() => sortBy(c.key)}
                           className={cn(
-                            'inline-flex cursor-pointer items-center gap-1 hover:text-ink',
+                            'inline-flex cursor-pointer items-center gap-1 whitespace-nowrap hover:text-ink',
                             active && 'text-ink',
                           )}
                         >
@@ -368,7 +368,11 @@ function AgentsPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-2 py-2 text-ink-2 xl:table-cell">{team}</td>
+                    <td className="hidden px-2 py-2 text-ink-2 xl:table-cell">
+                      <span className="block max-w-[170px] truncate" title={team}>
+                        {team}
+                      </span>
+                    </td>
                     <td className="px-2 py-2">
                       <span className="block max-w-[160px] truncate">
                         {workspaceNames.join(', ') || '—'}

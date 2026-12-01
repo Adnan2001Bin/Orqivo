@@ -58,11 +58,11 @@ export function TestPanel({
     <Card className="flex min-h-[420px] flex-col gap-3 lg:sticky lg:top-0">
       <div className="flex items-center gap-2">
         <FlaskConical className="size-4 text-c1" aria-hidden />
-        <h2 className="min-w-0 flex-1 font-display text-xs caps">Test this agent</h2>
-        <Chip tone="teal">read-only sandbox</Chip>
+        <h2 className="min-w-0 flex-1 truncate font-display text-xs caps">Test this agent</h2>
+        <Chip tone="teal">sandbox</Chip>
       </div>
       <p className="text-xs text-ink-2">
-        Uses your unsaved changes. Nothing is saved, and edits, commands and sends are blocked.
+        Read-only: uses your unsaved changes, saves nothing, and blocks edits, commands and sends.
       </p>
 
       <ol
@@ -115,22 +115,22 @@ function TurnView({ prompt, events }: { prompt: string; events: TaskEvent[] }) {
     <li className="flex flex-col gap-2">
       <p className="self-end rounded-in bg-accent/12 px-3 py-2 text-[13px]">{prompt}</p>
       {[...tools.values()].map((t, i) => (
-        <p
+        <div
           key={i}
-          className="flex items-center gap-2 rounded-in border border-line bg-surface-2 px-2.5 py-1.5 text-xs"
+          className="flex flex-col gap-0.5 rounded-in border border-line bg-surface-2 px-2.5 py-1.5 text-xs"
         >
-          <span className="min-w-0 flex-1 truncate font-mono">{t.summary}</span>
-          {t.ok === undefined ? (
-            <span className="text-ink-2">…</span>
-          ) : t.ok ? (
-            <Check className="size-3.5 text-ok-ink" aria-label="done" />
-          ) : (
-            <span className="flex items-center gap-1 text-bad-ink">
-              <X className="size-3.5" aria-hidden />
-              {t.result}
-            </span>
-          )}
-        </p>
+          <p className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate font-mono">{t.summary}</span>
+            {t.ok === undefined ? (
+              <span className="text-ink-2">…</span>
+            ) : t.ok ? (
+              <Check className="size-3.5 text-ok-ink" aria-label="done" />
+            ) : (
+              <X className="size-3.5 text-bad-ink" aria-hidden />
+            )}
+          </p>
+          {t.ok === false ? <p className="text-bad-ink">{t.result}</p> : null}
+        </div>
       ))}
       {text ? <p className="text-[13px] leading-relaxed">{text}</p> : null}
       {!done ? <p className="text-xs text-ink-2">Working…</p> : null}
