@@ -43,10 +43,10 @@ Agents are the product’s main object; the builder makes the safety model concr
 - [x] Permissions tab
 - [x] Test panel (mock stream)
 - [x] Delete confirm
-- [x] Tests (unit + component pass locally; F07 E2E written, waits for CI)
+- [x] Tests (unit + component + F07 E2E, green in CI)
 
 ## Done when
-- [ ] **F07**: create an agent → a new table row shows the chosen permission chip; edits persist; delete removes the row. *(passes as a component test; the Playwright spec still has to pass in CI)*
+- [x] **F07**: create an agent → a new table row shows the chosen permission chip; edits persist; delete removes the row. *(green in CI, [run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418))*
 - [x] Sorting and filters work (unit test on the table model); the builder blocks save without a name; protected paths can’t be granted.
 
 ## Handoff notes
@@ -58,3 +58,4 @@ Agents are the product’s main object; the builder makes the safety model concr
   - **Gotcha:** clicks in a Radix menu portal bubble through React to the table row's `onClick`; the row handler ignores events whose target isn't in its DOM.
   - **Not done:** no Playwriter pass in the owner's Brave this session (only unit/component tests); the mock policy doesn't read `askBefore` yet (C20 does it for real).
   - **Next step:** owner OK to push → CI runs F07 (+ F01 update) → fix → owner reviews `/agents` and the builder → 🔁 → ✅.
+- 2026-12-01 (session 2): Playwriter pass in the owner's Brave (dev server): table (sort, filters, teams), create → edit → reload → test panel → access tree → delete, light + dark, no console errors; owner's localStorage backed up and restored, tabs closed. Polish from it: table headers and team names no longer wrap; the test panel puts a blocked tool's reason on its own line (chip now “sandbox”); builder tabs wrap instead of showing a scrollbar. CI green ([run 46634747418](https://github.com/Adnan2001Bin/Orqivo/actions/runs/46634747418): 59 E2E + 3 visual). Owner said “if all ok then push and merge”: C07 ✅, merged into `main`. Known small things for C14: breadcrumb shows the agent id (`docs-helper`), the row highlight is in-memory only, and Playwriter runs need `--timeout`.

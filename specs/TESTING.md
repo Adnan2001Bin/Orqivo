@@ -52,7 +52,7 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F04 | Onboarding end to end → running first session | C05 | ⬜ | |
 | F05 | Create a task from Home → session opens and streams | C06, C08 | 🟨 C06 Home part ✅ in CI (composer Enter → session log streams; KPI link filters Tasks; live feed during S2; axe on Home dark/light). C08 adds the full session | `apps/desktop/e2e/F05-home-task.spec.ts` |
 | F06 | Failed task → detail → retry | C06 | ✅ in CI (S3 → Why it failed → grant write → Retry → Running → Completed; axe on Tasks + drawer; CSV export) | `apps/desktop/e2e/F06-task-retry.spec.ts` |
-| F07 | Create / edit / delete an agent | C07 | 🟨 written; passes as a component test (`agents.test.tsx`), Playwright run in CI pending | `apps/desktop/e2e/F07-agents.spec.ts` |
+| F07 | Create / edit / delete an agent | C07 | ✅ in CI (create/edit/delete, protected paths locked, sandbox test panel, axe on table + builder tabs) | `apps/desktop/e2e/F07-agents.spec.ts` |
 | F08 | Session: answer an agent question | C08 | ⬜ | |
 | F09 | Session: approve an edit → change listed → revert | C08 | ⬜ | |
 | F10 | Session: deny with note; cancel; retry | C08 | ⬜ | |
