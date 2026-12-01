@@ -176,7 +176,7 @@ function ToolCall({ item }: { item: Extract<TranscriptItem, { kind: 'tool' }> })
   );
 }
 
-function QuestionCard({
+export function QuestionCard({
   item,
   taskId,
 }: {

@@ -6,6 +6,7 @@ import {
   TERMINAL_TASK_STATUSES,
   WorkflowInput,
   limitsFor,
+  rulePatternFor,
   type Agent,
   type Approval,
   type ApprovalDecision,
@@ -583,7 +584,7 @@ ${ev.diff}`
         agentId: a.agentId,
         workspaceId: a.workspaceId,
         kind: a.kind,
-        pattern: a.command ?? (a.files[0] ? `${a.files[0].path.split('/')[0]}/**` : '**'),
+        pattern: rulePatternFor(a),
         createdAt: this.now(),
         sourceApprovalId: a.id,
       });

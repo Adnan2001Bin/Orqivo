@@ -446,7 +446,7 @@ export function NeedsYou({
               risk={a.risk}
               action={
                 <Button asChild size="sm">
-                  <Link to="/inbox/$approvalId" params={{ approvalId: a.id }}>
+                  <Link to="/inbox/$itemId" params={{ itemId: a.id }}>
                     Review
                   </Link>
                 </Button>

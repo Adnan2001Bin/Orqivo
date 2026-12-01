@@ -25,7 +25,7 @@ import { Route as AppAgentsIndexRouteImport } from './routes/_app/agents.index'
 import { Route as AppAgentsAgentIdRouteImport } from './routes/_app/agents.$agentId'
 import { Route as AppAgentsNewRouteImport } from './routes/_app/agents.new'
 import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox.index'
-import { Route as AppInboxApprovalIdRouteImport } from './routes/_app/inbox.$approvalId'
+import { Route as AppInboxItemIdRouteImport } from './routes/_app/inbox.$itemId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings.account'
 import { Route as AppSettingsAdvancedRouteImport } from './routes/_app/settings.advanced'
@@ -121,9 +121,9 @@ const AppInboxIndexRoute = AppInboxIndexRouteImport.update({
   path: '/inbox/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInboxApprovalIdRoute = AppInboxApprovalIdRouteImport.update({
-  id: '/inbox/$approvalId',
-  path: '/inbox/$approvalId',
+const AppInboxItemIdRoute = AppInboxItemIdRouteImport.update({
+  id: '/inbox/$itemId',
+  path: '/inbox/$itemId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
@@ -218,7 +218,7 @@ export interface FileRoutesByFullPath {
   '/dev/ui': typeof DevUiRoute
   '/agents/$agentId': typeof AppAgentsAgentIdRoute
   '/agents/new': typeof AppAgentsNewRoute
-  '/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/inbox/$itemId': typeof AppInboxItemIdRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/advanced': typeof AppSettingsAdvancedRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
@@ -250,7 +250,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/agents/$agentId': typeof AppAgentsAgentIdRoute
   '/agents/new': typeof AppAgentsNewRoute
-  '/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/inbox/$itemId': typeof AppInboxItemIdRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/advanced': typeof AppSettingsAdvancedRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
@@ -285,7 +285,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/agents/$agentId': typeof AppAgentsAgentIdRoute
   '/_app/agents/new': typeof AppAgentsNewRoute
-  '/_app/inbox/$approvalId': typeof AppInboxApprovalIdRoute
+  '/_app/inbox/$itemId': typeof AppInboxItemIdRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/advanced': typeof AppSettingsAdvancedRoute
   '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
@@ -320,7 +320,7 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/agents/$agentId'
     | '/agents/new'
-    | '/inbox/$approvalId'
+    | '/inbox/$itemId'
     | '/settings/account'
     | '/settings/advanced'
     | '/settings/appearance'
@@ -352,7 +352,7 @@ export interface FileRouteTypes {
     | '/'
     | '/agents/$agentId'
     | '/agents/new'
-    | '/inbox/$approvalId'
+    | '/inbox/$itemId'
     | '/settings/account'
     | '/settings/advanced'
     | '/settings/appearance'
@@ -386,7 +386,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/agents/$agentId'
     | '/_app/agents/new'
-    | '/_app/inbox/$approvalId'
+    | '/_app/inbox/$itemId'
     | '/_app/settings/account'
     | '/_app/settings/advanced'
     | '/_app/settings/appearance'
@@ -526,11 +526,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInboxIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/inbox/$approvalId': {
-      id: '/_app/inbox/$approvalId'
-      path: '/inbox/$approvalId'
-      fullPath: '/inbox/$approvalId'
-      preLoaderRoute: typeof AppInboxApprovalIdRouteImport
+    '/_app/inbox/$itemId': {
+      id: '/_app/inbox/$itemId'
+      path: '/inbox/$itemId'
+      fullPath: '/inbox/$itemId'
+      preLoaderRoute: typeof AppInboxItemIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/': {
@@ -679,7 +679,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsAgentIdRoute: typeof AppAgentsAgentIdRoute
   AppAgentsNewRoute: typeof AppAgentsNewRoute
-  AppInboxApprovalIdRoute: typeof AppInboxApprovalIdRoute
+  AppInboxItemIdRoute: typeof AppInboxItemIdRoute
   AppTasksTaskIdRoute: typeof AppTasksTaskIdRoute
   AppWorkflowsWorkflowIdRoute: typeof AppWorkflowsWorkflowIdRoute
   AppWorkspacesWorkspaceIdRoute: typeof AppWorkspacesWorkspaceIdRoute
@@ -700,7 +700,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsAgentIdRoute: AppAgentsAgentIdRoute,
   AppAgentsNewRoute: AppAgentsNewRoute,
-  AppInboxApprovalIdRoute: AppInboxApprovalIdRoute,
+  AppInboxItemIdRoute: AppInboxItemIdRoute,
   AppTasksTaskIdRoute: AppTasksTaskIdRoute,
   AppWorkflowsWorkflowIdRoute: AppWorkflowsWorkflowIdRoute,
   AppWorkspacesWorkspaceIdRoute: AppWorkspacesWorkspaceIdRoute,

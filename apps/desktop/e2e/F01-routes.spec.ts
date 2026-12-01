@@ -19,7 +19,7 @@ const ROUTES: ReadonlyArray<[string, string, 'shell' | 'rail' | 'bare']> = [
   ['/workflows', 'Workflows', 'shell'],
   ['/workflows/blog-pipeline', 'Workflow editor', 'rail'],
   ['/inbox', 'Inbox', 'shell'],
-  ['/inbox/A-1', 'Approval', 'shell'],
+  ['/inbox/A-1', 'Inbox', 'shell'],
   ['/integrations', 'Integrations', 'shell'],
   ['/memory', 'Memory', 'shell'],
   ['/marketplace', 'Marketplace', 'shell'],

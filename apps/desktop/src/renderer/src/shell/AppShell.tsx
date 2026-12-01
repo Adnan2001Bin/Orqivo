@@ -1,5 +1,6 @@
 import { Outlet, useMatches } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { AttentionAlerts } from './attention-alerts';
 import { CommandMenu } from './CommandMenu';
 import { NewTaskProvider, useNewTask } from './new-task';
 import { Sidebar } from './Sidebar';
@@ -67,6 +68,7 @@ function ShellFrame() {
         <StatusBar />
       </div>
       <CommandMenu open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <AttentionAlerts />
     </div>
   );
 }

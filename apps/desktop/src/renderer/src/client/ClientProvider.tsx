@@ -1,7 +1,7 @@
 import type { MockControls } from '@orqivo/mock';
 import type { ClientEvent, EntityKind, OrqivoClient, TaskEvent } from '@orqivo/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { keys } from './keys';
 
 interface ClientContextValue {
@@ -84,4 +84,21 @@ export function useEventStream(listener: (e: ClientEvent) => void): void {
     ref.current = listener;
   });
   useEffect(() => client.subscribe((e) => ref.current(e)), [client]);
+}
+
+/**
+ * The backend's “now”, re-read every `ms`: the mock's virtual clock in Phase 1 (so countdowns
+ * follow 5× speed, Skip ahead and tests), the real clock with the Local Core.
+ */
+export function useBackendNow(ms = 1000): number {
+  const controls = useMockControls();
+  const read = () => controls?.clock.now() ?? Date.now();
+  const [now, setNow] = useState(read);
+  useEffect(() => {
+    const tick = () => setNow(controls?.clock.now() ?? Date.now());
+    tick();
+    const id = setInterval(tick, ms);
+    return () => clearInterval(id);
+  }, [controls, ms]);
+  return now;
 }

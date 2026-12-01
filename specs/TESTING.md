@@ -56,8 +56,8 @@ Update the status when a flow is written (🟨) and when it passes in CI (✅).
 | F08 | Session: answer an agent question | C08 | ✅ in CI | `apps/desktop/e2e/F08-question.spec.ts` |
 | F09 | Session: approve an edit → change listed → revert | C08 | ✅ in CI | `apps/desktop/e2e/F09-approve-and-revert.spec.ts` |
 | F10 | Session: deny with note; cancel; retry | C08 | ✅ in CI | `apps/desktop/e2e/F10-deny-cancel-retry.spec.ts` |
-| F11 | Inbox: approve resumes the session; always-allow creates a rule | C09 | ⬜ | |
-| F12 | Approval timeout auto-denies | C09 | ⬜ | |
+| F11 | Inbox: approve resumes the session; always-allow creates a rule | C09 | 🟨 written, not run yet (CI only, not pushed). RTL versions pass locally | `apps/desktop/e2e/F11-inbox-approve.spec.ts` |
+| F12 | Approval timeout auto-denies | C09 | 🟨 written, not run yet (CI only, not pushed). RTL version (virtual clock) passes locally | `apps/desktop/e2e/F12-approval-timeout.spec.ts` |
 | F13 | Workspace folder access edit is reflected in the builder | C10 | ⬜ | |
 | F14 | Memory suggestion approved into the right scope | C10 | ⬜ | |
 | F15 | Connect an integration → tools selectable | C11 | ⬜ | |

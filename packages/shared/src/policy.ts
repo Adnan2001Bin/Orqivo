@@ -44,3 +44,40 @@ export function isProtectedPath(path: string, patterns: readonly string[]): bool
     return false;
   });
 }
+
+/** The parts of an approval that decide what an “Always allow” rule covers. */
+export interface RuleSource {
+  kind: 'edit' | 'command' | 'external' | 'delete' | 'outside' | 'workflow';
+  title: string;
+  command: string | null;
+  files: ReadonlyArray<{ path: string }>;
+}
+
+/**
+ * Pattern of the rule that “Always allow” saves: the command for commands, the top folder of the
+ * first file as a glob for file actions (`src/**`; a root file stays itself), else the action title.
+ */
+export function rulePatternFor(a: RuleSource): string {
+  if (a.command) return a.command;
+  const first = a.files[0]?.path ? normalize(a.files[0].path) : '';
+  if (first) {
+    const slash = first.indexOf('/');
+    return slash > 0 ? `${first.slice(0, slash)}/**` : first;
+  }
+  return a.title;
+}
+
+const RULE_VERB: Record<RuleSource['kind'], string> = {
+  edit: 'edits in',
+  delete: 'deletes in',
+  outside: 'access to',
+  command: 'the command',
+  external: '',
+  workflow: '',
+};
+
+/** Short label for the button and the Security list, e.g. “Always allow edits in src/**”. */
+export function ruleLabel(kind: RuleSource['kind'], pattern: string): string {
+  const verb = RULE_VERB[kind];
+  return verb ? `Always allow ${verb} ${pattern}` : `Always allow “${pattern}”`;
+}

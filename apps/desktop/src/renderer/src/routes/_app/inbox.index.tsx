@@ -1,19 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { Inbox } from 'lucide-react';
-import { PagePlaceholder } from '@/shell/states';
+import { InboxPage } from '@/inbox/InboxPage';
+import { validateInboxSearch } from '@/inbox/inbox-logic';
 
 export const Route = createFileRoute('/_app/inbox/')({
   staticData: { crumbs: [{ label: 'Inbox' }] },
-  component: InboxPage,
+  validateSearch: validateInboxSearch,
+  component: InboxIndex,
 });
 
-function InboxPage() {
-  return (
-    <PagePlaceholder
-      icon={<Inbox aria-hidden />}
-      title="Inbox"
-      chunk="C09"
-      description="Approvals, questions and notifications in one place."
-    />
-  );
+function InboxIndex() {
+  const { filter } = Route.useSearch();
+  return <InboxPage itemId={null} filter={filter ?? 'all'} />;
 }
